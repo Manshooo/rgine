@@ -4,7 +4,7 @@ use engine_render::{
     canvas::Vec2,
     scene::{Mesh, MeshKey, MeshRegistry, Scene, SceneCamera, SceneObject},
 };
-use engine_scene::ObjectId;
+use engine_scene::{ObjectId, TruthError};
 
 use crate::document::Document;
 
@@ -130,20 +130,23 @@ impl Preview {
 
         let mut fallback_index = 0;
         let compilation = document.truth().compile(|id, object, _| {
-            let position = if let Some(position) = object.property("position") {
-                let position = position
-                    .read::<[f32; 3]>()
-                    .map(Vec3::from_array)
-                    .map_err(|error| format!("position: {error}"))?;
-                if !position.is_finite() {
-                    return Err("position must contain finite coordinates".to_owned());
+            let authored = object
+                .property("position")
+                .map(|value| value.read::<[f32; 3]>());
+            let position = match authored.transpose() {
+                Ok(Some(position)) => Vec3::from_array(position),
+                // The preview interprets only the world-space tuple. Other schemas may
+                // use this name for a property that has no meaning to the preview.
+                Ok(None) | Err(TruthError::PropertyType { .. }) => {
+                    let index = fallback_index;
+                    fallback_index += 1;
+                    Vec3::new((index % 8) as f32 * 1.5, 0.0, (index / 8) as f32 * 1.5)
                 }
-                position
-            } else {
-                let index = fallback_index;
-                fallback_index += 1;
-                Vec3::new((index % 8) as f32 * 1.5, 0.0, (index / 8) as f32 * 1.5)
+                Err(error) => return Err(format!("position: {error}")),
             };
+            if !position.is_finite() {
+                return Err("position must contain finite coordinates".to_owned());
+            }
             Ok(PreviewNode { id, position })
         });
         let world = compilation

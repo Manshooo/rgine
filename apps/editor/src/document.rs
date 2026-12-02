@@ -1,16 +1,28 @@
 use std::{
+    any::TypeId,
     fs,
     io::Write,
     path::{Path, PathBuf},
 };
 
-use engine_core::{Reflect, TypeRegistry};
+use engine_core::{
+    Reflect, TypeRegistry,
+    reflection::{Field, TypeRegistration, TypeShape},
+};
 use engine_scene::{ObjectId, SceneTypeName, Truth, TruthError};
+
+use crate::inspector::{field_editor, register_fields};
 
 #[allow(dead_code)]
 #[derive(Reflect)]
+#[reflect(display_name = "Level node")]
 struct LevelNode {
+    #[reflect(display_name = "Name", tooltip = "Name shown in the hierarchy.")]
     name: String,
+    #[reflect(
+        display_name = "Position",
+        tooltip = "World-space coordinates as (x, y, z)."
+    )]
     position: [f32; 3],
 }
 
@@ -19,6 +31,7 @@ pub fn registry() -> TypeRegistry {
     registry
         .register_reflect::<LevelNode>()
         .insert_metadata(SceneTypeName("rgine.level_node"));
+    register_fields(&mut registry);
     registry
 }
 
@@ -57,6 +70,46 @@ impl<'registry> Document<'registry> {
         &self.truth
     }
 
+    pub fn registration(&self, id: ObjectId) -> Option<&'registry TypeRegistration> {
+        self.truth
+            .registry()
+            .get_by_key(self.truth.object(id)?.type_key())
+    }
+
+    pub fn fields(&self, id: ObjectId) -> &'registry [Field] {
+        match self
+            .registration(id)
+            .and_then(TypeRegistration::schema)
+            .map(|schema| &schema.shape)
+        {
+            Some(TypeShape::Struct(fields)) => fields,
+            _ => &[],
+        }
+    }
+
+    pub fn can_rename(&self, id: ObjectId) -> bool {
+        self.fields(id).iter().any(is_name_field)
+    }
+
+    pub fn edit_field(&mut self, id: ObjectId, name: &str, input: &str) -> Result<(), String> {
+        let field = self
+            .fields(id)
+            .iter()
+            .find(|field| field.name == name)
+            .ok_or_else(|| format!("The selected object has no field {name}."))?;
+        if is_name_field(field) {
+            return self.rename(id, input);
+        }
+        let editor = field_editor(self.truth.registry(), field)
+            .ok_or_else(|| format!("No editor is registered for {}.", field.type_name))?;
+        let before = self.truth.journal().len();
+        (editor.edit)(&mut self.truth, id, field, input)?;
+        if self.truth.journal().len() != before {
+            self.revision += 1;
+        }
+        Ok(())
+    }
+
     pub fn revision(&self) -> u64 {
         self.revision
     }
@@ -77,8 +130,11 @@ impl<'registry> Document<'registry> {
             // Truth decodes fragments lazily. Check the editor's names before
             // replacing the current document so invalid files remain repairable.
             for (_, node) in truth.objects() {
-                if let Some(name) = node.property("name") {
-                    name.read::<String>()?;
+                if let Some(name) = node.property("name")
+                    && let Err(error) = name.read::<String>()
+                    && !matches!(error, TruthError::PropertyType { .. })
+                {
+                    return Err(error.into());
                 }
             }
             Ok((path, truth))
@@ -142,10 +198,13 @@ impl<'registry> Document<'registry> {
         if name.is_empty() || name.chars().any(char::is_control) {
             return Err("Enter a nonempty name without control characters.".into());
         }
+        let before = self.truth.journal().len();
         self.truth
             .set_property(id, "name", &name.to_owned())
             .map_err(|error| error.to_string())?;
-        self.revision += 1;
+        if self.truth.journal().len() != before {
+            self.revision += 1;
+        }
         Ok(())
     }
 
@@ -192,6 +251,10 @@ impl<'registry> Document<'registry> {
     pub fn len(&self) -> usize {
         self.truth.objects().len()
     }
+}
+
+fn is_name_field(field: &Field) -> bool {
+    field.name == "name" && field.type_id == TypeId::of::<String>()
 }
 
 #[cfg(test)]
