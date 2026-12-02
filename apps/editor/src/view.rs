@@ -12,7 +12,10 @@ use engine_ui::{
     },
 };
 
-use crate::hierarchy::{Action, Hierarchy, contains};
+use crate::{
+    hierarchy::{Action, Hierarchy, contains},
+    inspector::{field_editor, label},
+};
 
 const TEXT: [f32; 4] = [0.82, 0.88, 0.94, 1.0];
 const MUTED: [f32; 4] = [0.45, 0.54, 0.66, 1.0];
@@ -26,6 +29,7 @@ pub(crate) struct Layout {
     size: Vec2,
     pub rows: Rect,
     pub scene: Rect,
+    pub inspector: Rect,
     dialog: Rect,
 }
 
@@ -34,21 +38,32 @@ impl Layout {
         let width = (size.x - 32.0).max(0.0);
         let height = (size.y - 208.0).max(0.0);
         let dialog_width = width.min(580.0);
-        let (rows, scene) = if size.x >= 700.0 {
+        let (rows, scene, inspector) = if size.x >= 860.0 {
             let sidebar = (width * 0.38).min(340.0);
+            let inspector = (width * 0.25).min(280.0);
             (
                 rect(16.0, 146.0, sidebar, height),
-                rect(32.0 + sidebar, 146.0, width - sidebar - 16.0, height),
+                rect(
+                    32.0 + sidebar,
+                    146.0,
+                    width - sidebar - inspector - 32.0,
+                    height,
+                ),
+                rect(16.0 + width - inspector, 146.0, inspector, height),
             )
         } else {
-            let rows_height = height * 0.35;
+            let content = (height - 64.0).max(0.0);
+            let rows_height = (content * 0.25).min(156.0);
+            let inspector_height = (content * 0.30).min(156.0);
+            let scene_height = content - rows_height - inspector_height;
             (
                 rect(16.0, 146.0, width, rows_height),
+                rect(16.0, 178.0 + rows_height, width, scene_height),
                 rect(
                     16.0,
-                    178.0 + rows_height,
+                    210.0 + rows_height + scene_height,
                     width,
-                    (height - rows_height - 32.0).max(0.0),
+                    inspector_height,
                 ),
             )
         };
@@ -56,6 +71,7 @@ impl Layout {
             size,
             rows,
             scene,
+            inspector,
             dialog: rect(
                 (size.x - dialog_width) * 0.5,
                 (size.y * 0.24).min(150.0),
@@ -68,6 +84,10 @@ impl Layout {
     pub fn visible_rows(&self) -> usize {
         ((self.rows.max.y - self.rows.min.y) / ROW_HEIGHT).floor() as usize
     }
+
+    pub fn visible_fields(&self) -> usize {
+        ((self.inspector.max.y - self.inspector.min.y) / ROW_HEIGHT).floor() as usize
+    }
 }
 
 struct Item {
@@ -75,7 +95,7 @@ struct Item {
     label: String,
     indent: f32,
     color: [f32; 4],
-    action: Action,
+    action: Option<Action>,
 }
 
 #[derive(Default)]
@@ -108,13 +128,13 @@ impl Actions {
         let selected = state.document.selected;
         let tools = if state.moving.is_some() {
             vec![("Move to root", Action::Root), ("Cancel", Action::Cancel)]
-        } else if selected.is_some() {
-            vec![
-                ("Add child", Action::Add),
-                ("Rename", Action::Rename),
-                ("Move", Action::Move),
-                ("Delete", Action::Delete),
-            ]
+        } else if let Some(id) = selected {
+            let mut tools = vec![("Add child", Action::Add)];
+            if state.document.can_rename(id) {
+                tools.push(("Rename", Action::Rename));
+            }
+            tools.extend([("Move", Action::Move), ("Delete", Action::Delete)]);
+            tools
         } else {
             vec![("Add root", Action::Add)]
         };
@@ -151,10 +171,50 @@ impl Actions {
                 } else {
                     PANEL
                 },
-                action: Action::Select(Some(row.id)),
+                action: Some(Action::Select(Some(row.id))),
             });
         }
+        if let Some(id) = selected {
+            list.inspector(state, layout, id);
+        }
         list
+    }
+
+    fn inspector(&mut self, state: &Hierarchy<'_>, layout: &Layout, id: engine_scene::ObjectId) {
+        let truth = state.document.truth();
+        let Some(object) = truth.object(id) else {
+            return;
+        };
+        let fields = state.document.fields(id);
+        let visible = layout.visible_fields();
+        let first = state
+            .inspector_offset
+            .min(fields.len().saturating_sub(visible));
+        for (index, field) in fields.iter().skip(first).take(visible).enumerate() {
+            let editor = field_editor(truth.registry(), field);
+            let value = match (editor, object.property(field.name)) {
+                (None, _) => "Read only".to_owned(),
+                (Some(_), None) => "Unset".to_owned(),
+                (Some(editor), Some(value)) => {
+                    (editor.format)(value).unwrap_or_else(|_| "Invalid value".to_owned())
+                }
+            };
+            let action = editor
+                .filter(|_| state.moving.is_none())
+                .map(|_| Action::EditField(id, field.name));
+            self.0.push(Item {
+                bounds: rect(
+                    layout.inspector.min.x,
+                    layout.inspector.min.y + ROW_HEIGHT * index as f32,
+                    layout.inspector.max.x - layout.inspector.min.x,
+                    ROW_HEIGHT - 1.0,
+                ),
+                label: format!("{}  ·  {value}", label(field)),
+                indent: 9.0,
+                color: if action.is_some() { BUTTON } else { PANEL },
+                action,
+            });
+        }
     }
 
     fn buttons(&mut self, start: Vec2, width: f32, items: &[(&str, Action)]) {
@@ -169,7 +229,7 @@ impl Actions {
                 label: label.into(),
                 indent: 9.0,
                 color: BUTTON,
-                action,
+                action: Some(action),
             });
         }
     }
@@ -178,7 +238,7 @@ impl Actions {
         self.0
             .iter()
             .find(|item| contains(item.bounds, point))
-            .map(|item| item.action)
+            .and_then(|item| item.action)
     }
 }
 
@@ -277,6 +337,47 @@ impl View {
             }
         }
         text.fill(layout.rows, PANEL);
+        if layout.inspector.min.cmplt(layout.inspector.max).all() {
+            let width = layout.inspector.max.x - layout.inspector.min.x;
+            let selected = state.document.selected;
+            let schema = selected
+                .and_then(|id| state.document.registration(id))
+                .and_then(|registration| registration.schema());
+            let heading = schema
+                .and_then(|schema| schema.editor.display_name)
+                .map_or_else(
+                    || "Inspector".to_owned(),
+                    |name| format!("Inspector  ·  {name}"),
+                );
+            text.line(
+                &heading,
+                rect(
+                    layout.inspector.min.x,
+                    layout.inspector.min.y - 25.0,
+                    width,
+                    22.0,
+                ),
+                TEXT,
+            )?;
+            text.fill(layout.inspector, PANEL);
+            if selected.is_none() || selected.is_some_and(|id| state.document.fields(id).is_empty())
+            {
+                text.line(
+                    if selected.is_none() {
+                        "Select an object"
+                    } else {
+                        "No properties"
+                    },
+                    rect(
+                        layout.inspector.min.x + 9.0,
+                        layout.inspector.min.y + 4.0,
+                        width - 18.0,
+                        22.0,
+                    ),
+                    MUTED,
+                )?;
+            }
+        }
         if layout.visible_rows() != 0 && state.document.len() == 0 {
             text.line(
                 "Add a root node to start the level",
@@ -325,9 +426,12 @@ impl View {
                     TEXT,
                 )?;
             }
+            if let Some(help) = dialog.help() {
+                text.line(help, rect(origin.x, origin.y + 74.0, width, 20.0), MUTED)?;
+            }
             text.line(
                 &state.notice,
-                rect(origin.x, origin.y + 81.0, width, 42.0),
+                rect(origin.x, origin.y + 98.0, width, 30.0),
                 ERROR,
             )?;
         } else {

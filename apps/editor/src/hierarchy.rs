@@ -6,6 +6,7 @@ use engine_scene::ObjectId;
 
 use crate::{
     document::Document,
+    inspector::{field_editor, label},
     preview::Preview,
     view::{Actions, Layout},
 };
@@ -21,6 +22,7 @@ pub(crate) enum Action {
     Root,
     Delete,
     Select(Option<ObjectId>),
+    EditField(ObjectId, &'static str),
     Cancel,
     Confirm,
 }
@@ -31,6 +33,12 @@ enum Prompt {
     Open,
     Save,
     Rename(ObjectId),
+    EditField {
+        id: ObjectId,
+        name: &'static str,
+        label: &'static str,
+        help: &'static str,
+    },
     Delete(ObjectId),
     Quit,
 }
@@ -49,6 +57,7 @@ impl Dialog {
             Prompt::Open => "Open level",
             Prompt::Save => "Save level",
             Prompt::Rename(_) => "Rename node",
+            Prompt::EditField { label, .. } => label,
             Prompt::Delete(_) => "Delete this node and its descendants?",
             Prompt::Quit => "Discard unsaved changes and close?",
         }
@@ -60,8 +69,16 @@ impl Dialog {
             Prompt::Open => "Open",
             Prompt::Save => "Save",
             Prompt::Rename(_) => "Rename",
+            Prompt::EditField { .. } => "Apply",
             Prompt::Delete(_) => "Delete",
             Prompt::Quit => "Close",
+        }
+    }
+
+    pub fn help(&self) -> Option<&'static str> {
+        match self.prompt {
+            Prompt::EditField { help, .. } => Some(help),
+            _ => None,
         }
     }
 }
@@ -72,6 +89,7 @@ pub(crate) struct Hierarchy<'registry> {
     pub moving: Option<ObjectId>,
     pub dialog: Option<Dialog>,
     pub offset: usize,
+    pub inspector_offset: usize,
     pub exit: bool,
     pointer: Option<Vec2>,
 }
@@ -84,6 +102,7 @@ impl<'registry> Hierarchy<'registry> {
             moving: None,
             dialog: None,
             offset: 0,
+            inspector_offset: 0,
             exit: false,
             pointer: None,
         }
@@ -123,9 +142,11 @@ impl<'registry> Hierarchy<'registry> {
                 self.document.open(Path::new(entry))?;
                 self.moving = None;
                 self.offset = 0;
+                self.inspector_offset = 0;
             }
             Prompt::Save => self.document.save(Path::new(entry))?,
             Prompt::Rename(id) => self.document.rename(id, entry)?,
+            Prompt::EditField { id, name, .. } => self.document.edit_field(id, name, entry)?,
             Prompt::Delete(id) => self
                 .document
                 .delete(id)
@@ -140,6 +161,7 @@ impl<'registry> Hierarchy<'registry> {
         self.document.reset();
         self.moving = None;
         self.offset = 0;
+        self.inspector_offset = 0;
     }
 
     fn path_text(&self) -> String {
@@ -162,8 +184,34 @@ impl<'registry> Hierarchy<'registry> {
             },
             Action::Add => self.document.add().map_err(|error| error.to_string())?,
             Action::Rename => {
-                if let Some(id) = selected {
+                if let Some(id) = selected.filter(|&id| self.document.can_rename(id)) {
                     self.prompt(Prompt::Rename(id), Some(self.document.name(id)));
+                }
+            }
+            Action::EditField(id, name) => {
+                if let Some(field) = self
+                    .document
+                    .fields(id)
+                    .iter()
+                    .find(|field| field.name == name)
+                    && let Some(editor) = field_editor(self.document.truth().registry(), field)
+                {
+                    let value = self
+                        .document
+                        .truth()
+                        .object(id)
+                        .and_then(|object| object.property(name))
+                        .and_then(|value| (editor.format)(value).ok())
+                        .unwrap_or_default();
+                    self.prompt(
+                        Prompt::EditField {
+                            id,
+                            name,
+                            label: label(field),
+                            help: field.editor.tooltip.unwrap_or(field.type_name),
+                        },
+                        Some(value),
+                    );
                 }
             }
             Action::Delete => {
@@ -196,8 +244,12 @@ impl<'registry> Hierarchy<'registry> {
     }
 
     fn apply(&mut self, action: Action) -> bool {
+        let selected = self.document.selected;
         if let Err(error) = self.act(action) {
             self.notice = error;
+        }
+        if self.document.selected != selected {
+            self.inspector_offset = 0;
         }
         true
     }
@@ -287,21 +339,35 @@ impl<'registry> Hierarchy<'registry> {
             }
             Input::Scroll { delta, .. } if self.dialog.is_none() => {
                 let layout = Layout::new(viewport.logical_size());
-                if !self
-                    .pointer
-                    .is_some_and(|point| contains(layout.rows, point / scale))
-                {
+                let Some(point) = self.pointer.map(|point| point / scale) else {
                     return false;
-                }
+                };
                 let rows = match delta {
                     ScrollDelta::Lines(_, y) => (y * 3.0).round() as isize,
                     ScrollDelta::Pixels(_, y) => (y / (26.0 * f64::from(scale))).round() as isize,
                 };
-                self.offset = self.offset.saturating_add_signed(rows.saturating_neg());
-                self.offset = self
-                    .offset
-                    .min(self.document.len().saturating_sub(layout.visible_rows()));
-                rows != 0
+                let (offset, max) = if contains(layout.rows, point) {
+                    (
+                        &mut self.offset,
+                        self.document.len().saturating_sub(layout.visible_rows()),
+                    )
+                } else if contains(layout.inspector, point)
+                    && let Some(id) = self.document.selected
+                {
+                    (
+                        &mut self.inspector_offset,
+                        self.document
+                            .fields(id)
+                            .len()
+                            .saturating_sub(layout.visible_fields()),
+                    )
+                } else {
+                    return false;
+                };
+                let next = offset.saturating_add_signed(rows.saturating_neg()).min(max);
+                let changed = next != *offset;
+                *offset = next;
+                changed
             }
             Input::Key {
                 key: PhysicalKey::Code(key),
@@ -415,6 +481,164 @@ mod tests {
         assert_eq!(state.document.selected, Some(root));
         assert_eq!(state.document.name(root), "Старт");
         assert_eq!(state.document.hierarchy()[1].id, child);
+    }
+
+    #[test]
+    fn inspector_uses_registered_fields_and_preserves_rejected_values() {
+        use engine_core::Reflect;
+        use engine_scene::{Change, SceneTypeName, Truth};
+        use serde::{Deserialize, Serialize};
+
+        #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+        enum Mode {
+            Idle,
+            Ready,
+        }
+
+        #[allow(dead_code)]
+        #[derive(Reflect)]
+        struct Fixture {
+            #[reflect(display_name = "Pickup count", range = 0..=10)]
+            count: u32,
+            mode: Mode,
+        }
+
+        let mut registry = crate::document::registry();
+        registry
+            .register_reflect::<Fixture>()
+            .insert_metadata(SceneTypeName("fixture.pickup"));
+        crate::inspector::register_ron::<Mode>(&mut registry, |_| Ok(()));
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("inspector.scene.ron");
+        let mut fixture = Truth::new(&registry);
+        let id = ObjectId::from_u128(1);
+        fixture.create::<Fixture>(id, None).unwrap();
+        fixture.set_property(id, "count", &2u32).unwrap();
+        std::fs::write(&path, fixture.to_ron().unwrap()).unwrap();
+        let mut state = Hierarchy::new(Document::new(&registry));
+        let mut preview = Preview::new();
+        state.document.open(&path).unwrap();
+        assert!(click(&mut state, &mut preview, 32.0, 155.0)); // Select the fixture.
+
+        let layout = Layout::new(Vec2::new(960.0, 630.0));
+        let x = f64::from(layout.inspector.min.x + 12.0);
+        let y = f64::from(layout.inspector.min.y + 10.0);
+        assert!(click(&mut state, &mut preview, x, y));
+        assert_eq!(
+            state.dialog.as_ref().unwrap().heading(false),
+            "Pickup count"
+        );
+        assert_eq!(state.dialog.as_ref().unwrap().entry.as_deref(), Some("2"));
+        let revision = state.document.revision();
+        assert!(state.text("11"));
+        assert!(state.key(KeyCode::Enter));
+        assert!(state.notice.contains("0 to 10"));
+        assert!(state.dialog.is_some());
+        assert!(!state.document.is_dirty());
+        assert_eq!(state.document.revision(), revision);
+        assert_eq!(
+            state
+                .document
+                .truth()
+                .object(id)
+                .unwrap()
+                .property("count")
+                .unwrap()
+                .read::<u32>()
+                .unwrap(),
+            2
+        );
+        assert!(state.key(KeyCode::Escape));
+
+        assert!(click(&mut state, &mut preview, x, y + 26.0));
+        assert!(state.text("Ready"));
+        assert!(state.key(KeyCode::Enter));
+        assert!(state.notice.is_empty());
+        assert_eq!(state.document.selected, Some(id));
+        let history = state.document.truth().journal();
+        assert_eq!(history.len(), 1);
+        assert!(matches!(
+            history[0].change,
+            Change::Property { name: "mode", .. }
+        ));
+        state.document.save(&path).unwrap();
+        state.document.open(&path).unwrap();
+        assert_eq!(
+            state
+                .document
+                .truth()
+                .object(id)
+                .unwrap()
+                .property("mode")
+                .unwrap()
+                .read::<Mode>()
+                .unwrap(),
+            Mode::Ready
+        );
+    }
+
+    #[test]
+    #[ignore = "run directly to measure the inspector latency budget"]
+    fn inspector_viewport_latency() {
+        use engine_core::glam::Vec3;
+        use std::time::{Duration, Instant};
+
+        let registry = crate::document::registry();
+        let mut state = Hierarchy::new(Document::new(&registry));
+        for _ in 0..64 {
+            state.document.selected = None;
+            state.document.add().unwrap();
+        }
+        let id = state.document.selected.unwrap();
+        let index = state
+            .document
+            .truth()
+            .objects()
+            .position(|(candidate, _)| candidate == id)
+            .unwrap();
+        let viewport = Viewport::new([960, 630], 1.0).unwrap();
+        let layout = Layout::new(viewport.logical_size());
+        let region = viewport.pixel_rect(layout.scene);
+        let mut preview = Preview::new();
+        assert_eq!(preview.update(&state.document, region), None);
+
+        let mut samples = [Duration::ZERO; 32];
+        for (iteration, sample) in samples.iter_mut().enumerate() {
+            let position = 16 + iteration;
+            assert!(click_pixel(
+                &mut state,
+                &mut preview,
+                viewport,
+                f64::from(layout.inspector.min.x + 12.0),
+                f64::from(layout.inspector.min.y + 35.0),
+            ));
+            assert!(state.text(&format!("({position}, 2, 0)")));
+            let start = Instant::now();
+            assert!(state.input(
+                Input::Key {
+                    key: PhysicalKey::Code(KeyCode::Enter),
+                    pressed: true,
+                    repeat: false
+                },
+                viewport,
+                &mut preview,
+            ));
+            assert_eq!(preview.update(&state.document, region), None);
+            *sample = start.elapsed();
+            assert!(state.notice.is_empty(), "{}", state.notice);
+            assert_eq!(preview.scene.objects.len(), 64);
+            assert_eq!(
+                preview.scene.objects[index].transform.w_axis.truncate(),
+                Vec3::new(position as f32, 2.0, 0.0)
+            );
+        }
+        samples.sort_unstable();
+        let p95 = samples[30];
+        println!("inspector acceptance to viewport scene update (64 nodes, 32 edits): p95 {p95:?}");
+        assert!(
+            p95 < Duration::from_millis(16),
+            "inspector p95 exceeded 16 ms"
+        );
     }
 
     #[test]

@@ -29,3 +29,24 @@ preserves that property when saving.
 Click a cube to select its node in the hierarchy. The selected cube turns
 amber when chosen in either view. Click the viewport background to clear the
 selection. While moving a node, you can also pick its new parent in the viewport.
+
+The **Inspector** lists the selected node's reflected fields. Click a row to
+edit it and press Enter or **Apply** to commit one Truth journal entry.
+Use plain text for **Name** and a tuple such as `(3, 0, -2)` for **Position**.
+Unset fields show **Unset**. Invalid input keeps the editor open and preserves
+the previous authored value. Escape cancels the edit.
+
+Register an authored struct with `register_reflect` and its stable `SceneTypeName`.
+The inspector uses the reflected declaration order, display names, tooltips, and
+numeric ranges. Text, booleans, 32- and 64-bit numbers, and three-component
+`f32` tuples have shared value editors. A custom serde type can use
+`inspector::register_ron` to opt into RON editing with typed validation.
+
+The CI fixture warms the 960 × 630 preview with 64 cubes, then commits
+32 position changes through the inspector. It checks transformation publication
+and requires the 95th percentile from Enter to the updated viewport scene
+to stay under 16 ms. The measurement ends when the scene is ready for rendering.
+
+```sh
+cargo test --locked -p engine-editor inspector_viewport_latency -- --ignored --nocapture
+```

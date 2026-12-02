@@ -57,6 +57,17 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
       - run: cargo xtask check-deps
 
+  editor-inspector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - name: Check the inspector to viewport latency budget
+        run: cargo test --locked -p engine-editor inspector_viewport_latency -- --ignored --nocapture
+
   msrv:
     runs-on: ubuntu-latest
     steps:

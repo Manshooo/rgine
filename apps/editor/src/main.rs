@@ -9,6 +9,7 @@ use engine_render::{DrawOutcome, Drawable, canvas::Canvas};
 
 mod document;
 mod hierarchy;
+mod inspector;
 mod preview;
 mod view;
 
