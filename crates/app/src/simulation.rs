@@ -173,11 +173,6 @@ impl Simulation {
             .div_duration_f64(self.fixed_step.duration) as f32
     }
 
-    /// Extracts the current renderable scene for a host-owned viewport.
-    pub fn extract_scene(&self, scene: &mut engine_render::scene::Scene) {
-        crate::scene::extract_into(&self.world, scene, self.interpolation_alpha());
-    }
-
     fn run_step(&mut self, mut profile: Option<&mut Pending>) {
         let start = profile.as_ref().map(|_| Instant::now());
         if let Some(profile) = &mut profile {

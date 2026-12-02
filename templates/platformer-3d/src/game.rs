@@ -9,11 +9,9 @@ use engine_app::platform::{Input, KeyCode, PhysicalKey, WindowDesc};
 use engine_app::scene::{Camera, Mesh, MeshRegistry, Renderable, Transform};
 use engine_app::{ActionBinding, App, InputActions, InputContext, StepContext};
 use engine_ecs::{Commands, Component, Entity, World};
-use engine_scene::CompiledScene;
 use engine_ui::input::InputResult;
 
 use crate::level::{self, Checkpoint, Coin};
-use crate::level_data::Piece;
 use crate::tuning::Tuning;
 use crate::ui::{Interaction, MenuAction, TouchButton};
 
@@ -52,17 +50,12 @@ pub struct Game {
 
 impl Game {
     pub fn build() -> Result<Self, Box<dyn Error>> {
-        const COMPILED: &str = include_str!(concat!(env!("OUT_DIR"), "/level.ron"));
-        Self::from_scene(&ron::from_str(COMPILED)?)
-    }
-
-    pub fn from_scene(scene: &CompiledScene<Piece>) -> Result<Self, Box<dyn Error>> {
         let mut meshes = MeshRegistry::default();
         let level::Level {
             mut world,
             start,
             coin_total,
-        } = level::load(scene, &mut meshes)?;
+        } = level::load(&mut meshes)?;
         let player = world.spawn_empty();
         world.insert(player, player_body(start)).unwrap();
         world

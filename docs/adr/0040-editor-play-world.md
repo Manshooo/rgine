@@ -1,6 +1,6 @@
 # ADR 0040: Isolated Play World for authored levels
 
-- Status: Accepted
+- Status: Withdrawn. [#193](https://github.com/Manshooo/rgine/issues/193) tracks a project-owned Play interface.
 - Date: 2026-12-02
 - Issues: [#99](https://github.com/Manshooo/rgine/issues/99), [#100](https://github.com/Manshooo/rgine/issues/100)
 

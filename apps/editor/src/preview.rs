@@ -1,19 +1,19 @@
 use std::collections::HashMap;
 
-use engine_asset::{AssetGuid, ImportCache};
+use engine_asset::{AssetGuid, ImportCache, gltf_prop};
 use engine_core::glam::{Mat4, Vec3};
 use engine_ecs::Component;
 use engine_render::{
     canvas::Vec2,
     scene::{Mesh, MeshKey, MeshRegistry, Scene, SceneCamera, SceneObject},
 };
-use engine_scene::ObjectId;
-use platformer_3d::Kind;
+use engine_scene::{ObjectId, TruthError, TruthObject};
+use serde::de::DeserializeOwned;
 
 use crate::{
     assets::MeshAsset,
-    document::{Document, optional_field},
-    gizmo::Pose,
+    document::Document,
+    gizmo::{Pose, Scale},
 };
 
 const NODE_COLOR: [f32; 4] = [0.12, 0.42, 0.67, 1.0];
@@ -25,7 +25,6 @@ struct PreviewNode {
     id: ObjectId,
     pose: Pose,
     mesh: Option<AssetGuid>,
-    kind: Kind,
 }
 
 #[derive(Clone, Copy)]
@@ -217,25 +216,34 @@ impl Preview {
         self.bounds = None;
 
         let mut fallback_index = 0;
-        let compilation = document
-            .truth()
-            .compile(|id, object, _| -> Result<_, String> {
-                let pose = Pose::from_authored(object, &mut fallback_index)?;
-                let kind = optional_field::<Kind>(object, "kind")?.unwrap_or(Kind::Decoration);
-                let mesh = match optional_field::<MeshAsset>(object, "mesh") {
-                    Ok(mesh) => mesh.map(|asset| asset.0),
-                    Err(error) => {
-                        self.diagnostics.push((id, error));
-                        return Ok(None);
-                    }
-                };
-                Ok(Some(PreviewNode {
-                    id,
-                    pose,
-                    mesh,
-                    kind,
-                }))
-            });
+        let compilation = document.truth().compile(|id, object, _| {
+            let position = match optional_field::<[f32; 3]>(object, "position")? {
+                Some(position) => Vec3::from_array(position),
+                None => {
+                    let index = fallback_index;
+                    fallback_index += 1;
+                    Vec3::new((index % 8) as f32 * 1.5, 0.0, (index / 8) as f32 * 1.5)
+                }
+            };
+            let pose = Pose {
+                position,
+                rotation: optional_field::<[f32; 3]>(object, "rotation")?
+                    .map_or(Vec3::ZERO, Vec3::from_array),
+                scale: optional_field::<Scale>(object, "scale")?
+                    .map_or(Vec3::ONE, |scale| Vec3::from_array(scale.0)),
+            };
+            if !pose.matrix().is_finite() || pose.scale.min_element() <= 0.0 {
+                return Err("expected a finite transform with positive scale".to_owned());
+            }
+            let mesh = match optional_field::<MeshAsset>(object, "mesh") {
+                Ok(mesh) => mesh.map(|asset| asset.0),
+                Err(error) => {
+                    self.diagnostics.push((id, error));
+                    return Ok(None);
+                }
+            };
+            Ok(Some(PreviewNode { id, pose, mesh }))
+        });
         let world = compilation
             .map_err(|error| error.to_string())?
             .into_compiled()
@@ -250,9 +258,6 @@ impl Preview {
             .map_err(|error| error.to_string())?;
         world.query::<&PreviewNode>().for_each(|_, node| {
             self.poses.insert(node.id, node.pose);
-            if node.kind == Kind::Group && node.mesh.is_none() {
-                return;
-            }
             let transform = node.pose.matrix();
             if let Some(guid) = node.mesh {
                 let prop = self.props.entry(guid).or_insert_with(|| {
@@ -280,13 +285,7 @@ impl Preview {
                     object: SceneObject {
                         mesh: self.mesh,
                         transform: Mat4::IDENTITY,
-                        color: match node.kind {
-                            Kind::Start => [0.11, 0.85, 0.74, 1.0],
-                            Kind::Platform => [0.23, 0.39, 0.61, 1.0],
-                            Kind::Coin => [1.0, 0.67, 0.11, 1.0],
-                            Kind::Checkpoint => [0.54, 0.31, 0.94, 1.0],
-                            Kind::Decoration | Kind::Group => NODE_COLOR,
-                        },
+                        color: NODE_COLOR,
                     },
                     bounds: (Vec3::splat(-0.5), Vec3::splat(0.5)),
                 };
@@ -303,6 +302,20 @@ impl Preview {
         });
         self.diagnostics.sort_unstable();
         Ok(())
+    }
+}
+
+fn optional_field<T: DeserializeOwned + 'static>(
+    object: &TruthObject,
+    name: &str,
+) -> Result<Option<T>, String> {
+    match object
+        .property(name)
+        .map(|value| value.read::<T>())
+        .transpose()
+    {
+        Err(TruthError::PropertyType { .. }) => Ok(None),
+        result => result.map_err(|error| format!("{name}: {error}")),
     }
 }
 
@@ -339,11 +352,13 @@ fn load_prop(
     cache_dir: &mut Option<tempfile::TempDir>,
     meshes: &mut MeshRegistry,
 ) -> std::io::Result<Vec<Geometry>> {
+    let (path, source) = document.assets.mesh(guid)?;
     if cache_dir.is_none() {
         *cache_dir = Some(tempfile::tempdir()?);
     }
     let cache = ImportCache::new(cache_dir.as_ref().unwrap().path());
-    let prop = document.assets.import_mesh(guid, &cache)?;
+    let artifact = gltf_prop::import(&path, &cache, &source.importer_settings)?;
+    let prop = gltf_prop::Prop::load(&artifact)?;
     let instances = meshes.register_prop(&prop)?;
     if instances.is_empty() {
         return Err(std::io::Error::other("no renderable glTF geometry"));

@@ -16,31 +16,22 @@ mod document;
 mod gizmo;
 mod hierarchy;
 mod inspector;
-mod play;
 mod preview;
 mod view;
 
 use document::Document;
 use hierarchy::Hierarchy;
-use play::PlayWorld;
 use preview::Preview;
 use view::{Layout, View};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let started = Instant::now();
     let mut args = std::env::args_os().skip(1);
-    const USAGE: &str =
-        "usage: engine-editor [level.scene.ron | --startup-check | --play-check level.scene.ron]";
-    let (initial_path, verification) = match args.next() {
-        Some(arg) if arg == "--startup-check" => (None, Some(Verification::Startup(started))),
-        Some(arg) if arg == "--play-check" => (
-            Some(PathBuf::from(args.next().ok_or(USAGE)?)),
-            Some(Verification::ReadyForPlay),
-        ),
-        path => (path.map(PathBuf::from), None),
-    };
+    let first = args.next();
+    let startup_check = first.as_ref().is_some_and(|arg| arg == "--startup-check");
+    let initial_path = first.filter(|_| !startup_check).map(PathBuf::from);
     if args.next().is_some() {
-        return Err(USAGE.into());
+        return Err("usage: engine-editor [level.scene.ron | --startup-check]".into());
     }
     engine_core::init_logging();
     let registry = document::registry();
@@ -48,28 +39,24 @@ fn main() -> Result<(), Box<dyn Error>> {
     if let Some(path) = initial_path
         && let Err(error) = hierarchy.document.open(&path)
     {
-        if verification.is_some() {
-            return Err(error.into());
-        }
         hierarchy.notice = error;
     }
     let mut editor = Editor {
         hierarchy,
         preview: Preview::new(),
-        play: None,
         view: View::new()?,
         canvas: Canvas::default(),
         window: None,
         surface: None,
         error: None,
-        verification,
+        startup_check: startup_check.then_some(started),
     };
     engine_platform::run(&mut editor)?;
     if let Some(error) = editor.error {
         return Err(error);
     }
-    if editor.verification.is_some() {
-        return Err("editor exited before presenting the verification frame".into());
+    if editor.startup_check.is_some() {
+        return Err("editor exited before the first frame".into());
     }
     Ok(())
 }
@@ -77,60 +64,15 @@ fn main() -> Result<(), Box<dyn Error>> {
 struct Editor<'registry> {
     hierarchy: Hierarchy<'registry>,
     preview: Preview,
-    play: Option<PlayWorld>,
     view: View,
     canvas: Canvas,
     window: Option<WindowId>,
     surface: Option<Drawable>,
     error: Option<Box<dyn Error>>,
-    verification: Option<Verification>,
-}
-
-enum Verification {
-    Startup(Instant),
-    ReadyForPlay,
-    Play(Instant),
+    startup_check: Option<Instant>,
 }
 
 impl Editor<'_> {
-    fn enter_play(&mut self) -> Result<(), String> {
-        self.play = Some(PlayWorld::new(&self.hierarchy.document)?);
-        Ok(())
-    }
-
-    fn presented(&mut self, commands: &mut Commands, window: WindowId) {
-        let (started, budget, label) = match self.verification.take() {
-            Some(Verification::Startup(started)) => (started, 3, "empty editor startup"),
-            Some(Verification::Play(started)) => (started, 2, "entering Play"),
-            Some(Verification::ReadyForPlay) => {
-                let started = Instant::now();
-                match self.enter_play() {
-                    Ok(()) => {
-                        self.verification = Some(Verification::Play(started));
-                        commands.request_redraw(&[window]);
-                    }
-                    Err(error) => {
-                        self.error = Some(error.into());
-                        commands.exit();
-                    }
-                }
-                return;
-            }
-            None => {
-                if self.play.is_some() {
-                    commands.request_redraw(&[window]);
-                }
-                return;
-            }
-        };
-        let elapsed = started.elapsed();
-        println!("{label} to first presented frame: {elapsed:?}");
-        if elapsed >= Duration::from_secs(budget) {
-            self.error = Some(format!("{label} exceeded {budget} seconds").into());
-        }
-        commands.exit();
-    }
-
     fn draw(&mut self) -> Result<DrawOutcome, Box<dyn Error>> {
         let Some(surface) = self.surface.as_mut() else {
             return Ok(DrawOutcome::Idle);
@@ -139,28 +81,10 @@ impl Editor<'_> {
             return Ok(DrawOutcome::Idle);
         };
         let layout = Layout::new(viewport.logical_size());
-        let clear = [0.022, 0.029, 0.042, 1.0];
-        self.canvas.clear();
-        if let Some(play) = &mut self.play {
-            play.advance();
-            self.view.draw_play(
-                &layout,
-                viewport,
-                surface.resources(),
-                &mut self.canvas,
-                play.game.coins(),
-            )?;
-            return Ok(surface.draw_scene_in_region(
-                clear,
-                &play.game.meshes,
-                &play.scene,
-                layout.play_scene,
-                &self.canvas,
-            )?);
-        }
         self.preview
             .update(&self.hierarchy.document, viewport.pixel_rect(layout.scene));
         self.preview.show_gesture(self.hierarchy.gizmo.preview());
+        self.canvas.clear();
         self.view.draw(
             &self.hierarchy,
             &layout,
@@ -169,6 +93,7 @@ impl Editor<'_> {
             &mut self.canvas,
             &self.preview,
         )?;
+        let clear = [0.022, 0.029, 0.042, 1.0];
         if self.preview.scene.camera.is_none() {
             return Ok(surface.draw_with_canvas(clear, &self.canvas)?);
         }
@@ -226,7 +151,6 @@ impl PlatformApp for &mut Editor<'_> {
                     event,
                 } if *target == window => match event {
                     WindowEvent::CloseRequested => {
-                        self.play = None;
                         self.hierarchy.close();
                         dirty = true;
                     }
@@ -247,21 +171,9 @@ impl PlatformApp for &mut Editor<'_> {
                         .as_ref()
                         .and_then(|surface| surface.canvas_viewport().ok())
                     {
-                        if let Some(play) = &mut self.play {
-                            if play.input(*event, viewport) {
-                                self.play = None;
-                                dirty = true;
-                            }
-                        } else {
-                            dirty |= self
-                                .hierarchy
-                                .input(event.input, viewport, &mut self.preview);
-                            if std::mem::take(&mut self.hierarchy.play_requested)
-                                && let Err(error) = self.enter_play()
-                            {
-                                self.hierarchy.notice = error;
-                            }
-                        }
+                        dirty |= self
+                            .hierarchy
+                            .input(event.input, viewport, &mut self.preview);
                     }
                 }
                 Event::TextInput {
@@ -282,7 +194,14 @@ impl PlatformApp for &mut Editor<'_> {
         }
         if draw {
             match self.draw() {
-                Ok(DrawOutcome::Presented) => self.presented(commands, window),
+                Ok(DrawOutcome::Presented) if self.startup_check.is_some() => {
+                    let elapsed = self.startup_check.take().unwrap().elapsed();
+                    println!("empty editor startup to first presented frame: {elapsed:?}");
+                    if elapsed >= Duration::from_secs(3) {
+                        self.error = Some("editor startup exceeded 3 seconds".into());
+                    }
+                    commands.exit();
+                }
                 Ok(DrawOutcome::Retry) => commands.request_redraw(&[window]),
                 Ok(_) => {}
                 Err(error) => {

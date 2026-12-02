@@ -60,7 +60,6 @@ fn lower(object: &TruthObject) -> io::Result<Piece> {
         kind: field(object, "kind")?,
         position: field(object, "position")?,
         size: field(object, "size")?,
-        rotation: [0.0; 3],
     };
     if piece.position.into_iter().all(f32::is_finite)
         && piece
