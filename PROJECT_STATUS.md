@@ -60,9 +60,9 @@ The [acceptance report](docs/phase-3-exit.md) records the save and load round-tr
 
 The [platformer verification](docs/phase-4-exit.md) records the desktop and Android runs, including coin collection, checkpoints, pause, and live tuning and HUD reload.
 
-## Phase 5 exit
+## Phase 5 editor
 
-The [editor verification](docs/phase-5-exit.md) covers building, editing, saving, reopening and playing a level. Undo and redo replay the Truth journal. Asset references use stable GUIDs, and a fresh Play session restores the authored start state. The dependency check covers the release game's boundary to the editor.
+The [editor verification](docs/phase-5-exit.md) covers authoring, saving and reopening scenes. Undo and redo replay the Truth journal, and asset references use stable GUIDs. [Issue #193](https://github.com/Manshooo/rgine/issues/193) tracks opening game projects and running them in a general-purpose editor.
 
 ## Next
 

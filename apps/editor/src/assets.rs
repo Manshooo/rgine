@@ -3,7 +3,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use engine_asset::{AssetGuid, AssetIndex, ImportCache, SourceAsset, gltf_prop};
+use engine_asset::{AssetGuid, AssetIndex, SourceAsset};
 use engine_core::reflection::Field;
 use serde::{Deserialize, Serialize};
 
@@ -78,14 +78,5 @@ impl Assets {
             ));
         }
         Ok((self.root.join(&source.path), source))
-    }
-
-    pub fn import_mesh(
-        &self,
-        guid: AssetGuid,
-        cache: &ImportCache,
-    ) -> std::io::Result<gltf_prop::Prop> {
-        let (path, source) = self.mesh(guid)?;
-        gltf_prop::Prop::load(&gltf_prop::import(&path, cache, &source.importer_settings)?)
     }
 }

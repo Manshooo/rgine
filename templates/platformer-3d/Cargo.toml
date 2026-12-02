@@ -8,7 +8,6 @@ publish = false
 
 [features]
 dev-reload = ["engine-app/hot-reload", "engine-app/ui"]
-hosted-play = []
 
 [dependencies]
 engine-app = { workspace = true, features = ["physics"] }

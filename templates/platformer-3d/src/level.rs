@@ -1,6 +1,6 @@
 use std::{error::Error, io};
 
-use engine_app::core::glam::{EulerRot, Quat, Vec3};
+use engine_app::core::glam::{Quat, Vec3};
 use engine_app::physics::{Collider, ColliderShape, PhysicsPose};
 use engine_app::scene::{Mesh, MeshRegistry, PbrMaterial, Renderable, Transform};
 use engine_ecs::{Component, World};
@@ -29,39 +29,26 @@ pub struct Level {
     pub coin_total: usize,
 }
 
-pub fn load(
-    scene: &CompiledScene<Piece>,
-    meshes: &mut MeshRegistry,
-) -> Result<Level, Box<dyn Error>> {
+pub fn load(meshes: &mut MeshRegistry) -> Result<Level, Box<dyn Error>> {
+    const COMPILED: &str = include_str!(concat!(env!("OUT_DIR"), "/level.ron"));
+    let scene: CompiledScene<Piece> = ron::from_str(COMPILED)?;
     let platform = meshes.insert(Mesh::cube().with_checkerboard());
     let coin_mesh = meshes.insert(Mesh::cylinder().with_pbr_material(PbrMaterial::new(0.45, 0.34)));
     let marker = meshes.insert(Mesh::cylinder());
-    let decoration = meshes.insert(Mesh::cube());
     let mut start = None;
     let mut coin_total = 0;
     let mut checkpoints = 0;
     let world = scene.instantiate(|world, entity, piece, _| {
         let position = Vec3::from_array(piece.position);
         let scale = Vec3::from_array(piece.size);
-        if !position.is_finite()
-            || !scale.is_finite()
-            || scale.min_element() <= 0.0
-            || piece.rotation.iter().any(|angle| !angle.is_finite())
-        {
-            return Err(io::Error::other(
-                "expected a finite transform with positive scale",
-            ));
-        }
-        let [x, y, z] = piece.rotation.map(f32::to_radians);
-        let rotation = Quat::from_euler(EulerRot::XYZ, x, y, z);
         let mut transform = Transform {
             translation: position,
-            rotation,
             scale,
+            ..Transform::default()
         };
         let pose = PhysicsPose {
             translation: position,
-            rotation,
+            ..PhysicsPose::default()
         };
         let (visual, collider) = match piece.kind {
             Kind::Start => {
@@ -78,7 +65,7 @@ pub fn load(
                 Collider::new(ColliderShape::Cuboid(scale * 0.5), pose, false),
             ),
             Kind::Coin => {
-                transform.rotation *= Quat::from_rotation_x(std::f32::consts::FRAC_PI_2);
+                transform.rotation = Quat::from_rotation_x(std::f32::consts::FRAC_PI_2);
                 let visual = Renderable {
                     mesh: coin_mesh,
                     color: [1.0, 0.67, 0.11, 1.0],
@@ -115,20 +102,6 @@ pub fn load(
                 checkpoints += 1;
                 (visual, sensor)
             }
-            Kind::Decoration => {
-                world.insert(entity, transform).unwrap();
-                world
-                    .insert(
-                        entity,
-                        Renderable {
-                            mesh: decoration,
-                            color: [0.12, 0.42, 0.67, 1.0],
-                        },
-                    )
-                    .unwrap();
-                return Ok(());
-            }
-            Kind::Group => return Ok(()),
         };
         world.insert(entity, transform).unwrap();
         world.insert(entity, visual).unwrap();

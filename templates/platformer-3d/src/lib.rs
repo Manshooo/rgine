@@ -12,49 +12,6 @@ mod tests;
 use game::{Game, Run};
 use ui::Overlay;
 
-#[cfg(feature = "hosted-play")]
-pub use level_data::{Kind, Piece};
-
-/// A level driven by a host event loop using the same simulation as the game.
-#[cfg(feature = "hosted-play")]
-pub struct Playtest {
-    /// Advances and reads the isolated level simulation.
-    pub simulation: engine_app::Simulation,
-    /// Contains the CPU geometry used by the runtime scene.
-    pub meshes: engine_app::scene::MeshRegistry,
-    player: engine_ecs::Entity,
-}
-
-#[cfg(feature = "hosted-play")]
-impl Playtest {
-    /// Builds a fresh instance of a compiled platformer level.
-    pub fn new(
-        scene: &engine_scene::CompiledScene<Piece>,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
-        let Game {
-            app,
-            meshes,
-            player,
-            ..
-        } = Game::from_scene(scene)?;
-        Ok(Self {
-            simulation: app.into_simulation(),
-            meshes,
-            player,
-        })
-    }
-
-    /// Returns collected and total coins in the current simulation.
-    pub fn coins(&self) -> (usize, usize) {
-        let run = self
-            .simulation
-            .world()
-            .get::<Run>(self.player)
-            .expect("platformer player");
-        (run.coins, run.total)
-    }
-}
-
 #[cfg(target_os = "android")]
 engine_app::platform::android_entrypoint!(run_android);
 

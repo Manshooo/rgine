@@ -20,7 +20,7 @@ open file. **Open** accepts a scene path. Reopening the current file keeps
 the selection when its object still exists. The selected UUID is shown
 below the hierarchy. The editor asks before discarding unsaved edits.
 
-The **Viewport** shows the open scene using cubes for nodes without a mesh.
+The **Viewport** shows a cube for each `rgine.level_node` in the open scene.
 It reframes on hierarchy edits and window resize. Older nodes with only a
 name appear in a grid ordered by object ID. A node can also specify a
 world-space `"position": (x, y, z)` property in the scene file. The editor
@@ -55,25 +55,11 @@ and scale factors are positive. The Inspector also accepts these values.
 **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y) apply to hierarchy operations, Inspector
 changes, and gizmo drags in the same order. Each completed drag is one edit.
 
-Set **Level role** in the Inspector to create a playable platformer. A level
-needs exactly one `Start`, a `Platform` to stand on, and at least one
-`Coin` and `Checkpoint`. `Decoration` is the default and supports optional
-meshes. `Group` provides a hierarchy node without visible geometry.
-Click **Play**, move with A/D or the arrow keys, and jump with Space. **Stop**
-or Escape returns to the editor. Each launch starts with every coin in place.
-See the [Phase 5 exit workflow](../../docs/phase-5-exit.md) for example values.
-
 Register an authored struct with `register_reflect` and its stable `SceneTypeName`.
 The inspector uses the reflected declaration order, display names, tooltips, and
 numeric ranges. Text, booleans, 32- and 64-bit numbers, and three-component
 `f32` tuples have shared value editors. A custom serde type can use
 `inspector::register_ron` to opt into RON editing with typed validation.
 
-The CI fixture warms the 960 × 630 preview with 64 cubes, then commits
-32 position changes through the inspector. It checks transformation publication
-and requires the 95th percentile from Enter to the updated viewport scene
-to stay under 16 ms. The measurement ends when the scene is ready for rendering.
-
-```sh
-cargo test --locked -p engine-editor inspector_viewport_latency -- --ignored --nocapture
-```
+See the [editor checks](../../docs/phase-5-exit.md) for the current authoring
+workflow and startup verification.

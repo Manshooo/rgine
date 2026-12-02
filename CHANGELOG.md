@@ -8,7 +8,6 @@ Entries are written in the pull request that makes the change, under `Unreleased
 
 ### Added
 - The editor assigns glTF meshes by GUID and reports broken references in its console. Viewport gizmos, Inspector edits and hierarchy changes share the Truth undo history.
-- Play starts a fresh platformer simulation from the editor's authored level. Stopping restores the editor view and preserves the authored level.
 - The desktop editor creates and opens RON levels, edits the hierarchy through Truth and saves stable object IDs.
 - The desktop `platformer-3d` template runs a four-coin level with a checkpoint, live HUD, pause and restart. Fixed sensors report overlaps with kinematic characters.
 - Authored UI can display game-published text and dispatch typed button actions through pointer, touch and keyboard focus (ADR 0035).
