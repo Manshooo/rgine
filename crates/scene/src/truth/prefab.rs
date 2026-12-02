@@ -259,9 +259,8 @@ impl<'registry> Truth<'registry> {
         'registry: 'source,
     {
         let mut resolved = Self {
-            registry: self.registry,
             objects: self.objects.clone(),
-            journal: Vec::new(),
+            ..Self::new(self.registry)
         };
         let Some(prefab_type) = self.prefab_type() else {
             return Ok(resolved);

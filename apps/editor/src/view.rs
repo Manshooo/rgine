@@ -13,8 +13,10 @@ use engine_ui::{
 };
 
 use crate::{
-    hierarchy::{Action, Hierarchy, contains},
+    gizmo::{Handles, Mode},
+    hierarchy::{Action, Hierarchy, Panel, contains},
     inspector::{field_editor, label},
+    preview::Preview,
 };
 
 const TEXT: [f32; 4] = [0.82, 0.88, 0.94, 1.0];
@@ -24,12 +26,16 @@ const BUTTON: [f32; 4] = [0.067, 0.093, 0.13, 1.0];
 const ACTIVE: [f32; 4] = [0.031, 0.20, 0.27, 1.0];
 const ERROR: [f32; 4] = [1.0, 0.46, 0.22, 1.0];
 const ROW_HEIGHT: f32 = 26.0;
+const PANEL_ROW_HEIGHT: f32 = 45.0;
 
 pub(crate) struct Layout {
     size: Vec2,
     pub rows: Rect,
     pub scene: Rect,
     pub inspector: Rect,
+    pub panel: Rect,
+    pub play_scene: Rect,
+    pub stop_play: Rect,
     dialog: Rect,
 }
 
@@ -72,6 +78,9 @@ impl Layout {
             rows,
             scene,
             inspector,
+            panel: rect(16.0, 79.0, width, (size.y - 121.0).max(0.0)),
+            play_scene: rect(16.0, 65.0, width, (size.y - 81.0).max(0.0)),
+            stop_play: rect(16.0, 15.0, 103.0, 32.0),
             dialog: rect(
                 (size.x - dialog_width) * 0.5,
                 (size.y * 0.24).min(150.0),
@@ -88,11 +97,25 @@ impl Layout {
     pub fn visible_fields(&self) -> usize {
         ((self.inspector.max.y - self.inspector.min.y) / ROW_HEIGHT).floor() as usize
     }
+
+    pub fn visible_panel_rows(&self) -> usize {
+        ((self.panel.max.y - self.panel.min.y - 78.0) / PANEL_ROW_HEIGHT).floor() as usize
+    }
+
+    fn panel_row(&self, index: usize) -> Rect {
+        rect(
+            self.panel.min.x + 12.0,
+            self.panel.min.y + 70.0 + PANEL_ROW_HEIGHT * index as f32,
+            self.panel.max.x - self.panel.min.x - 24.0,
+            PANEL_ROW_HEIGHT - 2.0,
+        )
+    }
 }
 
 struct Item {
     bounds: Rect,
     label: String,
+    detail: Option<String>,
     indent: f32,
     color: [f32; 4],
     action: Option<Action>,
@@ -116,15 +139,74 @@ impl Actions {
             );
             return list;
         }
+        if let Some(panel) = state.panel {
+            let origin = layout.panel.min + Vec2::new(12.0, 34.0);
+            let width = ((layout.panel.max.x - origin.x - 12.0) / 3.0).min(130.0);
+            match panel {
+                Panel::Console => list.buttons(origin, width, &[("Close", Action::Cancel)]),
+                Panel::Assets(target) => {
+                    let mut tools = vec![
+                        ("Close", Action::Cancel),
+                        ("Refresh", Action::RefreshAssets),
+                    ];
+                    if target.is_some() {
+                        tools.push(("Clear mesh", Action::AssignMesh(None)));
+                    }
+                    list.buttons(origin, width, &tools);
+                    let entries = state.document.assets.entries(target.is_some());
+                    let visible = layout.visible_panel_rows();
+                    let first = state
+                        .panel_offset
+                        .min(entries.len().saturating_sub(visible));
+                    for (index, (guid, asset)) in
+                        entries.into_iter().skip(first).take(visible).enumerate()
+                    {
+                        list.0.push(Item {
+                            bounds: layout.panel_row(index),
+                            label: asset.path.display().to_string(),
+                            detail: Some(guid.to_string()),
+                            indent: 9.0,
+                            color: BUTTON,
+                            action: target.map(|_| Action::AssignMesh(Some(guid))),
+                        });
+                    }
+                }
+            }
+            return list;
+        }
+        let toolbar_width = (layout.size.x - 32.0).max(0.0);
+        let file_width = (toolbar_width * 0.63).min(496.0);
         list.buttons(
             Vec2::new(16.0, 39.0),
-            (layout.size.x - 32.0).clamp(0.0, 496.0) / 3.0,
+            file_width / 3.0,
             &[
                 ("New level", Action::New),
                 ("Open", Action::Open),
                 ("Save", Action::Save),
             ],
         );
+        list.buttons(
+            Vec2::new(16.0 + file_width, 39.0),
+            ((toolbar_width - file_width) / 5.0).min(105.0),
+            &[
+                ("Assets", Action::BrowseAssets),
+                ("Console", Action::Console),
+                ("Undo", Action::Undo),
+                ("Redo", Action::Redo),
+                ("Play", Action::Play),
+            ],
+        );
+        for item in &mut list.0 {
+            let disabled = match item.action {
+                Some(Action::Undo) => state.document.truth().journal().is_empty(),
+                Some(Action::Redo) => !state.document.truth().can_redo(),
+                _ => false,
+            };
+            if disabled {
+                item.action = None;
+                item.color = PANEL;
+            }
+        }
         let selected = state.document.selected;
         let tools = if state.moving.is_some() {
             vec![("Move to root", Action::Root), ("Cancel", Action::Cancel)]
@@ -163,6 +245,7 @@ impl Actions {
                     ROW_HEIGHT - 1.0,
                 ),
                 label: state.document.name(row.id),
+                detail: None,
                 indent: (row.depth as f32 * 16.0)
                     .min((layout.rows.max.x - layout.rows.min.x) * 0.7)
                     + 14.0,
@@ -176,6 +259,28 @@ impl Actions {
         }
         if let Some(id) = selected {
             list.inspector(state, layout, id);
+            if state.moving.is_none() {
+                let tools: Vec<_> = [
+                    ("Move", Mode::Translate),
+                    ("Rotate", Mode::Rotate),
+                    ("Scale", Mode::Scale),
+                ]
+                .into_iter()
+                .filter(|(_, mode)| state.document.can_transform(id, *mode))
+                .map(|(label, mode)| (label, Action::Gizmo(mode)))
+                .collect();
+                let start = layout.scene.min + Vec2::new(82.0, -30.0);
+                let width = ((layout.scene.max.x - start.x) / 3.0).clamp(0.0, 85.0);
+                let first = list.0.len();
+                list.buttons(start, width, &tools);
+                for item in &mut list.0[first..] {
+                    if let Some(Action::Gizmo(mode)) = item.action
+                        && state.gizmo.mode == Some(mode)
+                    {
+                        item.color = ACTIVE;
+                    }
+                }
+            }
         }
         list
     }
@@ -210,6 +315,7 @@ impl Actions {
                     ROW_HEIGHT - 1.0,
                 ),
                 label: format!("{}  ·  {value}", label(field)),
+                detail: None,
                 indent: 9.0,
                 color: if action.is_some() { BUTTON } else { PANEL },
                 action,
@@ -227,6 +333,7 @@ impl Actions {
                     28.0,
                 ),
                 label: label.into(),
+                detail: None,
                 indent: 9.0,
                 color: BUTTON,
                 action: Some(action),
@@ -279,8 +386,9 @@ impl View {
         viewport: Viewport,
         resources: &mut ResourceTable,
         canvas: &mut Canvas,
-        preview_error: Option<&str>,
+        preview: &Preview,
     ) -> Result<(), Box<dyn Error>> {
+        let preview_error = preview.error();
         let mut text = Labels {
             fonts: &self.fonts,
             glyphs: self.atlas.begin_frame(resources)?,
@@ -334,6 +442,22 @@ impl View {
                     },
                     color,
                 )?;
+            }
+            if state.moving.is_none()
+                && let Some(mode) = state.gizmo.mode
+                && let Some(id) = state.document.selected
+                && state.document.can_transform(id, mode)
+                && let Some(pose) = state
+                    .gizmo
+                    .preview()
+                    .map(|(_, pose)| pose)
+                    .or_else(|| preview.pose(id))
+                && let Some(camera) = preview.scene.camera
+                && let Some(region) = viewport.pixel_rect(layout.scene)
+                && let Some(handles) =
+                    Handles::project(camera, region, viewport.display_scale(), pose, mode)
+            {
+                handles.draw(text.canvas, layout.scene);
             }
         }
         text.fill(layout.rows, PANEL);
@@ -434,6 +558,77 @@ impl View {
                 rect(origin.x, origin.y + 98.0, width, 30.0),
                 ERROR,
             )?;
+        } else if let Some(panel) = state.panel {
+            text.fill(
+                Rect::from_min_size(Vec2::ZERO, layout.size),
+                [0.01, 0.015, 0.025, 0.82],
+            );
+            text.fill(layout.panel, PANEL);
+            let origin = layout.panel.min + Vec2::new(12.0, 8.0);
+            let width = layout.panel.max.x - origin.x - 12.0;
+            let heading = match panel {
+                Panel::Assets(Some(_)) => "Asset Browser  ·  Choose a mesh",
+                Panel::Assets(None) => "Asset Browser",
+                Panel::Console => "Console",
+            };
+            text.line(heading, rect(origin.x, origin.y, width, 22.0), TEXT)?;
+            match panel {
+                Panel::Assets(target) => {
+                    if let Some(error) = &state.document.assets.error {
+                        text.line(error, layout.panel_row(0), ERROR)?;
+                    } else if state.document.assets.entries(target.is_some()).is_empty() {
+                        text.line(
+                            "No matching files in the project assets directory.",
+                            layout.panel_row(0),
+                            MUTED,
+                        )?;
+                    }
+                }
+                Panel::Console => {
+                    let visible = layout.visible_panel_rows();
+                    let first = state
+                        .panel_offset
+                        .min(preview.diagnostics.len().saturating_sub(visible));
+                    for (index, (id, error)) in preview
+                        .diagnostics
+                        .iter()
+                        .skip(first)
+                        .take(visible)
+                        .enumerate()
+                    {
+                        let bounds = layout.panel_row(index);
+                        text.line(
+                            &format!("{}  ·  {id}", state.document.name(*id)),
+                            bounds,
+                            TEXT,
+                        )?;
+                        text.line(
+                            error,
+                            Rect {
+                                min: bounds.min + Vec2::new(0.0, 20.0),
+                                ..bounds
+                            },
+                            ERROR,
+                        )?;
+                    }
+                    if preview.diagnostics.is_empty() {
+                        text.line(
+                            preview_error.unwrap_or("No scene diagnostics."),
+                            layout.panel_row(0),
+                            if preview_error.is_some() {
+                                ERROR
+                            } else {
+                                MUTED
+                            },
+                        )?;
+                    }
+                }
+            }
+            text.line(
+                &state.notice,
+                rect(16.0, layout.size.y - 30.0, layout.size.x - 32.0, 24.0),
+                ERROR,
+            )?;
         } else {
             text.line(
                 &state.notice,
@@ -451,7 +646,46 @@ impl View {
                 },
                 TEXT,
             )?;
+            if let Some(detail) = item.detail {
+                text.line(
+                    &detail,
+                    Rect {
+                        min: item.bounds.min + Vec2::new(item.indent, 23.0),
+                        max: item.bounds.max - Vec2::new(5.0, 0.0),
+                    },
+                    MUTED,
+                )?;
+            }
         }
+        Ok(())
+    }
+
+    pub fn draw_play(
+        &mut self,
+        layout: &Layout,
+        viewport: Viewport,
+        resources: &mut ResourceTable,
+        canvas: &mut Canvas,
+        (collected, total): (usize, usize),
+    ) -> Result<(), Box<dyn Error>> {
+        let mut text = Labels {
+            fonts: &self.fonts,
+            glyphs: self.atlas.begin_frame(resources)?,
+            viewport,
+            canvas,
+        };
+        text.fill(layout.stop_play, ACTIVE);
+        text.line("Stop  ·  Esc", rect(24.0, 21.0, 95.0, 23.0), TEXT)?;
+        text.line(
+            &format!("Coins  {collected}/{total}"),
+            rect(135.0, 21.0, 145.0, 23.0),
+            TEXT,
+        )?;
+        text.line(
+            "A / D  Move     Space  Jump",
+            rect(295.0, 21.0, 200.0, 23.0),
+            MUTED,
+        )?;
         Ok(())
     }
 }

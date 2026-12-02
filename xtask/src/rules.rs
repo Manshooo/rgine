@@ -253,6 +253,11 @@ mod tests {
             ),
             krate("engine-devtools", "crates/devtools/Cargo.toml", &[]),
             krate(
+                "platformer-3d",
+                "templates/platformer-3d/Cargo.toml",
+                &[dependency("engine-app", DependencyKind::Normal)],
+            ),
+            krate(
                 "engine-editor",
                 "apps/editor/Cargo.toml",
                 &[
@@ -302,6 +307,20 @@ mod tests {
                 .iter()
                 .any(|detail| detail.starts_with("`engine-platform` reaches"))
         );
+    }
+
+    #[test]
+    fn the_release_game_rejects_a_runtime_edge_to_the_editor() {
+        let graph = with_extra(
+            "engine-app",
+            dependency("engine-editor", DependencyKind::Normal),
+        );
+        assert!(check(&graph).iter().any(|violation| {
+            violation.rule == "editor-side crates are unreachable from runtime crates"
+                && violation
+                    .detail
+                    .contains("platformer-3d -> engine-app -> engine-editor")
+        }));
     }
 
     #[test]

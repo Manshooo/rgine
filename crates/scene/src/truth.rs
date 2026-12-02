@@ -225,6 +225,13 @@ pub struct Truth<'registry> {
     registry: &'registry TypeRegistry,
     objects: BTreeMap<ObjectId, TruthObject>,
     journal: Vec<JournalEntry>,
+    undone: Vec<Undone>,
+}
+
+#[derive(Debug)]
+struct Undone {
+    entry: JournalEntry,
+    removed: Option<TruthObject>,
 }
 
 impl<'registry> Truth<'registry> {
@@ -234,6 +241,7 @@ impl<'registry> Truth<'registry> {
             registry,
             objects: BTreeMap::new(),
             journal: Vec::new(),
+            undone: Vec::new(),
         }
     }
 
@@ -255,6 +263,48 @@ impl<'registry> Truth<'registry> {
     /// Successful edits in application order.
     pub fn journal(&self) -> &[JournalEntry] {
         &self.journal
+    }
+
+    /// Whether a previously undone edit can be applied again.
+    pub fn can_redo(&self) -> bool {
+        !self.undone.is_empty()
+    }
+
+    /// Reverses the last edit and retains it for redo.
+    pub fn undo(&mut self) -> bool {
+        let Some(entry) = self.journal.pop() else {
+            return false;
+        };
+        let removed = self.revert(&entry);
+        self.undone.push(Undone { entry, removed });
+        true
+    }
+
+    /// Reapplies the next undone edit. A new edit clears the redo history.
+    pub fn redo(&mut self) -> bool {
+        let Some(Undone { entry, removed }) = self.undone.pop() else {
+            return false;
+        };
+        let object = entry.object;
+        match &entry.change {
+            Change::Created { parent, .. } | Change::PrefabCreated { parent, .. } => {
+                self.objects
+                    .insert(object, removed.expect("undo retained the object"));
+                self.attach(object, *parent);
+            }
+            Change::Reparented { new, .. } => self.set_parent(object, *new),
+            Change::Property { name, new, .. } => {
+                self.replace_property(object, name, new.clone());
+            }
+            Change::Deleted { old } => {
+                self.detach(object, self.objects[&object].parent);
+                for (id, _) in old {
+                    self.objects.remove(id);
+                }
+            }
+        }
+        self.journal.push(entry);
+        true
     }
 
     /// Creates an empty object with an explicit ID and an optional existing parent.
@@ -370,23 +420,30 @@ impl<'registry> Truth<'registry> {
             });
         }
         while self.journal.len() > len {
-            let JournalEntry { object, change } = self.journal.pop().expect("entry exists");
-            match change {
-                Change::Created { parent, .. } | Change::PrefabCreated { parent, .. } => {
-                    self.detach(object, parent);
-                    self.objects.remove(&object);
-                }
-                Change::Reparented { old, .. } => self.set_parent(object, old),
-                Change::Property { name, old, .. } => {
-                    self.replace_property(object, name, old);
-                }
-                Change::Deleted { old } => {
-                    self.objects.extend(old);
-                    self.attach(object, self.objects[&object].parent);
-                }
+            let entry = self.journal.pop().expect("entry exists");
+            self.revert(&entry);
+        }
+        self.undone.clear();
+        Ok(())
+    }
+
+    fn revert(&mut self, entry: &JournalEntry) -> Option<TruthObject> {
+        let object = entry.object;
+        match &entry.change {
+            Change::Created { parent, .. } | Change::PrefabCreated { parent, .. } => {
+                self.detach(object, *parent);
+                return self.objects.remove(&object);
+            }
+            Change::Reparented { old, .. } => self.set_parent(object, *old),
+            Change::Property { name, old, .. } => {
+                self.replace_property(object, name, old.clone());
+            }
+            Change::Deleted { old } => {
+                self.objects.extend(old.iter().cloned());
+                self.attach(object, self.objects[&object].parent);
             }
         }
-        Ok(())
+        None
     }
 
     fn require_object(&self, id: ObjectId) -> Result<&TruthObject, TruthError> {
@@ -490,6 +547,7 @@ impl<'registry> Truth<'registry> {
     }
 
     fn record(&mut self, object: ObjectId, change: Change) {
+        self.undone.clear();
         self.journal.push(JournalEntry { object, change });
     }
 }

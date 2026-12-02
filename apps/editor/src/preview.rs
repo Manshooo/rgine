@@ -1,12 +1,20 @@
+use std::collections::HashMap;
+
+use engine_asset::{AssetGuid, ImportCache};
 use engine_core::glam::{Mat4, Vec3};
 use engine_ecs::Component;
 use engine_render::{
     canvas::Vec2,
     scene::{Mesh, MeshKey, MeshRegistry, Scene, SceneCamera, SceneObject},
 };
-use engine_scene::{ObjectId, TruthError};
+use engine_scene::ObjectId;
+use platformer_3d::Kind;
 
-use crate::document::Document;
+use crate::{
+    assets::MeshAsset,
+    document::{Document, optional_field},
+    gizmo::Pose,
+};
 
 const NODE_COLOR: [f32; 4] = [0.12, 0.42, 0.67, 1.0];
 const SELECTED_COLOR: [f32; 4] = [1.0, 0.62, 0.12, 1.0];
@@ -15,7 +23,15 @@ const VERTICAL_FOV: f32 = std::f32::consts::FRAC_PI_3;
 #[derive(Clone, Copy, Component)]
 struct PreviewNode {
     id: ObjectId,
-    position: Vec3,
+    pose: Pose,
+    mesh: Option<AssetGuid>,
+    kind: Kind,
+}
+
+#[derive(Clone, Copy)]
+struct Geometry {
+    object: SceneObject,
+    bounds: (Vec3, Vec3),
 }
 
 pub(crate) struct Preview {
@@ -23,10 +39,18 @@ pub(crate) struct Preview {
     pub scene: Scene,
     mesh: MeshKey,
     object_ids: Vec<ObjectId>,
+    geometry: Vec<Geometry>,
+    poses: HashMap<ObjectId, Pose>,
+    gesture: Option<(ObjectId, Pose)>,
     highlighted: Option<ObjectId>,
     revision: Option<u64>,
+    assets_revision: Option<u64>,
+    cache_dir: Option<tempfile::TempDir>,
+    props: HashMap<AssetGuid, Result<Vec<Geometry>, String>>,
+    pub diagnostics: Vec<(ObjectId, String)>,
     bounds: Option<(Vec3, Vec3)>,
     compile_error: Option<String>,
+    camera_error: bool,
 }
 
 impl Preview {
@@ -38,10 +62,18 @@ impl Preview {
             scene: Scene::default(),
             mesh,
             object_ids: Vec::new(),
+            geometry: Vec::new(),
+            poses: HashMap::new(),
+            gesture: None,
             highlighted: None,
             revision: None,
+            assets_revision: None,
+            cache_dir: None,
+            props: HashMap::new(),
+            diagnostics: Vec::new(),
             bounds: None,
             compile_error: None,
+            camera_error: false,
         }
     }
 
@@ -54,25 +86,60 @@ impl Preview {
             return Some(error);
         }
         if self.highlighted != document.selected {
-            for (&id, object) in self.object_ids.iter().zip(&mut self.scene.objects) {
-                if Some(id) == self.highlighted {
-                    object.color = NODE_COLOR;
-                } else if Some(id) == document.selected {
-                    object.color = SELECTED_COLOR;
-                }
+            for ((&id, object), geometry) in self
+                .object_ids
+                .iter()
+                .zip(&mut self.scene.objects)
+                .zip(&self.geometry)
+            {
+                object.color = if Some(id) == document.selected {
+                    SELECTED_COLOR
+                } else {
+                    geometry.object.color
+                };
             }
             self.highlighted = document.selected;
         }
         self.scene.camera = None;
+        self.camera_error = false;
         if let Some(((min, max), [_, _, width, height])) = self.bounds.zip(region) {
             let center = min * 0.5 + max * 0.5;
             let radius = ((max - center).length() + 0.87).max(1.0);
             self.scene.camera = frame_camera(center, radius, width as f32 / height as f32);
-            if self.scene.camera.is_none() {
-                return Some("The scene positions exceed the preview camera range.");
+            self.camera_error = self.scene.camera.is_none();
+        }
+        self.error()
+    }
+
+    pub fn error(&self) -> Option<&str> {
+        self.compile_error.as_deref().or_else(|| {
+            self.camera_error
+                .then_some("The scene positions exceed the preview camera range.")
+        })
+    }
+
+    pub fn pose(&self, id: ObjectId) -> Option<Pose> {
+        self.poses.get(&id).copied()
+    }
+
+    pub fn show_gesture(&mut self, next: Option<(ObjectId, Pose)>) {
+        if self.gesture == next {
+            return;
+        }
+        let previous = self.gesture.map(|(id, _)| id);
+        for ((&id, object), geometry) in self
+            .object_ids
+            .iter()
+            .zip(&mut self.scene.objects)
+            .zip(&self.geometry)
+        {
+            if let Some((_, pose)) = next.filter(|(dragged, _)| *dragged == id) {
+                object.transform = pose.matrix() * geometry.object.transform;
+            } else if Some(id) == previous {
+                object.transform = self.poses[&id].matrix() * geometry.object.transform;
             }
         }
-        None
+        self.gesture = next;
     }
 
     pub fn pick(
@@ -108,10 +175,19 @@ impl Preview {
 
         let mut closest = None;
         let mut distance = f32::INFINITY;
-        for (&id, object) in self.object_ids.iter().zip(&self.scene.objects) {
-            // Every preview node uses the same unit cube with a translation-only pose.
-            let local_origin = near - object.transform.w_axis.truncate();
-            if let Some(hit) = cube_hit(local_origin, ray)
+        for ((&id, object), geometry) in self
+            .object_ids
+            .iter()
+            .zip(&self.scene.objects)
+            .zip(&self.geometry)
+        {
+            let inverse = object.transform.inverse();
+            if !inverse.is_finite() {
+                continue;
+            }
+            let local_origin = inverse.transform_point3(near);
+            let local_ray = inverse.transform_vector3(ray);
+            if let Some(hit) = box_hit(local_origin, local_ray, geometry.bounds)
                 && hit < distance
             {
                 closest = Some(id);
@@ -122,71 +198,189 @@ impl Preview {
     }
 
     fn rebuild(&mut self, document: &Document<'_>) -> Result<(), String> {
+        if self.assets_revision != Some(document.assets.revision) {
+            if !self.props.is_empty() {
+                self.props.clear();
+                self.meshes = MeshRegistry::default();
+                self.mesh = self.meshes.insert(Mesh::cube());
+            }
+            self.assets_revision = Some(document.assets.revision);
+        }
         self.object_ids.clear();
+        self.geometry.clear();
+        self.poses.clear();
+        self.gesture = None;
+        self.diagnostics.clear();
         self.highlighted = None;
         self.scene.objects.clear();
         self.scene.camera = None;
         self.bounds = None;
 
         let mut fallback_index = 0;
-        let compilation = document.truth().compile(|id, object, _| {
-            let authored = object
-                .property("position")
-                .map(|value| value.read::<[f32; 3]>());
-            let position = match authored.transpose() {
-                Ok(Some(position)) => Vec3::from_array(position),
-                // The preview interprets only the world-space tuple. Other schemas may
-                // use this name for a property that has no meaning to the preview.
-                Ok(None) | Err(TruthError::PropertyType { .. }) => {
-                    let index = fallback_index;
-                    fallback_index += 1;
-                    Vec3::new((index % 8) as f32 * 1.5, 0.0, (index / 8) as f32 * 1.5)
-                }
-                Err(error) => return Err(format!("position: {error}")),
-            };
-            if !position.is_finite() {
-                return Err("position must contain finite coordinates".to_owned());
-            }
-            Ok(PreviewNode { id, position })
-        });
+        let compilation = document
+            .truth()
+            .compile(|id, object, _| -> Result<_, String> {
+                let pose = Pose::from_authored(object, &mut fallback_index)?;
+                let kind = optional_field::<Kind>(object, "kind")?.unwrap_or(Kind::Decoration);
+                let mesh = match optional_field::<MeshAsset>(object, "mesh") {
+                    Ok(mesh) => mesh.map(|asset| asset.0),
+                    Err(error) => {
+                        self.diagnostics.push((id, error));
+                        return Ok(None);
+                    }
+                };
+                Ok(Some(PreviewNode {
+                    id,
+                    pose,
+                    mesh,
+                    kind,
+                }))
+            });
         let world = compilation
             .map_err(|error| error.to_string())?
             .into_compiled()
             .instantiate(|world, entity, &node, _| {
-                world
-                    .insert(entity, node)
-                    .map(|_| ())
-                    .map_err(|_| "preview entity disappeared during loading")
+                if let Some(node) = node {
+                    world
+                        .insert(entity, node)
+                        .map_err(|_| "preview entity disappeared during loading")?;
+                }
+                Ok::<_, &str>(())
             })
             .map_err(|error| error.to_string())?;
         world.query::<&PreviewNode>().for_each(|_, node| {
-            let position = node.position;
-            self.bounds = Some(self.bounds.map_or((position, position), |(min, max)| {
-                (min.min(position), max.max(position))
-            }));
-            self.object_ids.push(node.id);
-            self.scene.objects.push(SceneObject {
-                mesh: self.mesh,
-                transform: Mat4::from_translation(position),
-                color: NODE_COLOR,
-            });
+            self.poses.insert(node.id, node.pose);
+            if node.kind == Kind::Group && node.mesh.is_none() {
+                return;
+            }
+            let transform = node.pose.matrix();
+            if let Some(guid) = node.mesh {
+                let prop = self.props.entry(guid).or_insert_with(|| {
+                    load_prop(document, guid, &mut self.cache_dir, &mut self.meshes)
+                        .map_err(|error| format!("mesh {guid}: {error}"))
+                });
+                match prop {
+                    Ok(geometry) => {
+                        for &part in geometry.iter() {
+                            push_geometry(
+                                &mut self.geometry,
+                                &mut self.scene.objects,
+                                &mut self.object_ids,
+                                &mut self.bounds,
+                                node.id,
+                                transform,
+                                part,
+                            );
+                        }
+                    }
+                    Err(error) => self.diagnostics.push((node.id, error.clone())),
+                }
+            } else {
+                let cube = Geometry {
+                    object: SceneObject {
+                        mesh: self.mesh,
+                        transform: Mat4::IDENTITY,
+                        color: match node.kind {
+                            Kind::Start => [0.11, 0.85, 0.74, 1.0],
+                            Kind::Platform => [0.23, 0.39, 0.61, 1.0],
+                            Kind::Coin => [1.0, 0.67, 0.11, 1.0],
+                            Kind::Checkpoint => [0.54, 0.31, 0.94, 1.0],
+                            Kind::Decoration | Kind::Group => NODE_COLOR,
+                        },
+                    },
+                    bounds: (Vec3::splat(-0.5), Vec3::splat(0.5)),
+                };
+                push_geometry(
+                    &mut self.geometry,
+                    &mut self.scene.objects,
+                    &mut self.object_ids,
+                    &mut self.bounds,
+                    node.id,
+                    transform,
+                    cube,
+                );
+            }
         });
+        self.diagnostics.sort_unstable();
         Ok(())
     }
 }
 
-fn cube_hit(origin: Vec3, ray: Vec3) -> Option<f32> {
+fn push_geometry(
+    geometry: &mut Vec<Geometry>,
+    objects: &mut Vec<SceneObject>,
+    ids: &mut Vec<ObjectId>,
+    scene_bounds: &mut Option<(Vec3, Vec3)>,
+    id: ObjectId,
+    transform: Mat4,
+    part: Geometry,
+) {
+    let mut object = part.object;
+    object.transform = transform * object.transform;
+    let (min, max) = part.bounds;
+    for x in [min.x, max.x] {
+        for y in [min.y, max.y] {
+            for z in [min.z, max.z] {
+                let point = object.transform.transform_point3(Vec3::new(x, y, z));
+                *scene_bounds = Some(scene_bounds.map_or((point, point), |(min, max)| {
+                    (min.min(point), max.max(point))
+                }));
+            }
+        }
+    }
+    geometry.push(part);
+    ids.push(id);
+    objects.push(object);
+}
+
+fn load_prop(
+    document: &Document<'_>,
+    guid: AssetGuid,
+    cache_dir: &mut Option<tempfile::TempDir>,
+    meshes: &mut MeshRegistry,
+) -> std::io::Result<Vec<Geometry>> {
+    if cache_dir.is_none() {
+        *cache_dir = Some(tempfile::tempdir()?);
+    }
+    let cache = ImportCache::new(cache_dir.as_ref().unwrap().path());
+    let prop = document.assets.import_mesh(guid, &cache)?;
+    let instances = meshes.register_prop(&prop)?;
+    if instances.is_empty() {
+        return Err(std::io::Error::other("no renderable glTF geometry"));
+    }
+    let local_bounds = prop.instances.iter().flat_map(|instance| {
+        prop.meshes[instance.mesh].iter().map(|primitive| {
+            primitive
+                .positions
+                .iter()
+                .copied()
+                .map(Vec3::from_array)
+                .fold(
+                    (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY)),
+                    |(min, max), point| (min.min(point), max.max(point)),
+                )
+        })
+    });
+    Ok(instances
+        .into_iter()
+        .zip(local_bounds)
+        .map(|(object, bounds)| Geometry { object, bounds })
+        .collect())
+}
+
+fn box_hit(origin: Vec3, ray: Vec3, (min, max): (Vec3, Vec3)) -> Option<f32> {
     let mut enter = 0.0_f32;
     let mut exit = 1.0_f32;
-    for (origin, direction) in origin.to_array().into_iter().zip(ray.to_array()) {
+    for axis in 0..3 {
+        let (origin, direction) = (origin[axis], ray[axis]);
         if direction == 0.0 {
-            if !(-0.5..=0.5).contains(&origin) {
+            if !(min[axis]..=max[axis]).contains(&origin) {
                 return None;
             }
             continue;
         }
-        let a = (-0.5 - origin) / direction;
-        let b = (0.5 - origin) / direction;
+        let a = (min[axis] - origin) / direction;
+        let b = (max[axis] - origin) / direction;
         enter = enter.max(a.min(b));
         exit = exit.min(a.max(b));
         if enter > exit {
