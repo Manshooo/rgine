@@ -211,7 +211,7 @@ engine-cli migrate ./my-project ./my-project-v2
 
 The command validates the manifest and authored scene and prefab files before writing a copy. A failure names the source or destination path and leaves the original project intact. The copy includes project files and asset sidecars. The checkout's root `.git` entry stays with the original.
 
-Run the command against a migrated project to verify that it is up to date. This returns success without creating a copy. See [ADR 0021](adr/0021-authored-scene-migration.md) for the supported scene versions.
+Run the command against a migrated project to verify that it is up to date. This returns success without creating a copy. See [ADR 0021](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0021-authored-scene-migration.md) for the supported scene versions.
 
 ## Draw a screen-space canvas
 
@@ -219,7 +219,7 @@ Run the command against a migrated project to verify that it is up to date. This
 cargo run --locked -p engine-app --example canvas_overlay
 ```
 
-Resize the window to see the canvas stay centered over the 3D cube. The example builds translucent panels, a rotated texture and lines clipped by two intersecting rectangles. `RUST_LOG=engine_render::drawable=debug` reports `canvas_draw_calls` for presented frames. [ADR 0030](adr/0030-screen-space-canvas.md) defines the coordinates, blending and batching.
+Resize the window to see the canvas stay centered over the 3D cube. The example builds translucent panels, a rotated texture and lines clipped by two intersecting rectangles. `RUST_LOG=engine_render::drawable=debug` reports `canvas_draw_calls` for presented frames. [ADR 0030](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0030-screen-space-canvas.md) defines the coordinates, blending and batching.
 
 Run the native pixel fixture with `cargo test --locked -p engine-render canvas_batches_preserve_order_clipping_and_scale_over_a_3d_scene -- --ignored`. On Windows, set `WGPU_BACKEND` to `dx12` to select Direct3D 12 for the offscreen test.
 
@@ -261,9 +261,9 @@ Copy the sample scene and the glTF fixture with its external buffer to a working
 cargo run --locked -p engine-app --features hot-reload --example hot_reload -- ./level.scene.ron ./marker.gltf
 ```
 
-The sample scene is in [the app fixtures](../crates/app/examples/fixtures/hot-reload.scene.ron). The model and its buffer are in [the asset fixtures](../crates/asset/tests/fixtures). Edit the model, buffer or scene while the window is open. Supply a KTX2 file as the optional third argument to watch the base-color texture. [ADR 0023](adr/0023-development-asset-reload.md) describes the refresh.
+The sample scene is in [the app fixtures](../crates/app/examples/fixtures/hot-reload.scene.ron). The model and its buffer are in [the asset fixtures](../crates/asset/tests/fixtures). Edit the model, buffer or scene while the window is open. Supply a KTX2 file as the optional third argument to watch the base-color texture. [ADR 0023](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0023-development-asset-reload.md) describes the refresh.
 
-Append `--shaders ./crates/render/src/scene` to watch the scene WGSL files. Edit the fragment in `primitive_classic.wgsl` when running with `RGINE_FORCE_CLASSIC=1`, or edit `primitive.wgsl` to change lighting in either binding mode. The app reports shader errors on stderr and keeps drawing with its last working pipelines. [ADR 0024](adr/0024-development-shader-reload.md) describes the pipeline update.
+Append `--shaders ./crates/render/src/scene` to watch the scene WGSL files. Edit the fragment in `primitive_classic.wgsl` when running with `RGINE_FORCE_CLASSIC=1`, or edit `primitive.wgsl` to change lighting in either binding mode. The app reports shader errors on stderr and keeps drawing with its last working pipelines. [ADR 0024](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0024-development-shader-reload.md) describes the pipeline update.
 
 To measure asset, scene and shader reload through the first changed frame on Windows, run in an interactive desktop session and keep the sample window visible.
 

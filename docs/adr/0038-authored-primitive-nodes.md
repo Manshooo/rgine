@@ -1,0 +1,96 @@
+# ADR 0038: Authored primitive nodes for greybox scenes
+
+- Status: Accepted
+- Date: 2026-12-02
+- Issue: [#167](https://github.com/Manshooo/rgine/issues/167)
+
+## Context
+
+A scene describes a particular arrangement of objects, their hierarchy,
+properties and prefab placements. A prefab is a reusable authored hierarchy.
+Each placement can override individual properties while inheriting the rest.
+
+Signal Run defines pose and color fields in its game schema and maps colored
+nodes to cube meshes at load time. Platformer fixtures and editor blockouts
+need the same geometry. A game still owns the meaning of a spawn marker and
+can choose how to draw an entity when its gameplay state changes.
+
+## Authored contract
+
+Register one opt-in reflected scene type, `rgine.primitive`, version 1.
+Each row is an independently overridable prefab property. Defaults apply
+when a property is absent after prefab resolution.
+
+| Property | Authored value | Default |
+| --- | --- | --- |
+| `shape` | Case-sensitive string: `cube`, `plane`, `cylinder`, or `sphere` | `"cube"` |
+| `translation` | Three finite f32 values, in parent-local units | `(0, 0, 0)` |
+| `rotation` | Four finite f32 quaternion components in x, y, z, w order | `(0, 0, 0, 1)` |
+| `scale` | Three finite f32 multipliers on the mesh's native axes | `(1, 1, 1)` |
+| `tint` | Four linear RGBA f32 values in the inclusive range 0 to 1 | `(1, 1, 1, 1)` |
+
+Zero and negative scale are valid. Normalize a nonzero rotation during
+lowering and reject the zero quaternion. Pass tint directly to the opaque
+renderable's color field. Alpha does not select a blending mode.
+Reject unknown shapes, malformed values and out-of-range components.
+Report the resolved object's UUID, property name and reason, including for
+an invalid placement override. An invalid supplied value fails compilation.
+
+## Compilation and runtime ownership
+
+`engine-scene` owns the serializable primitive payload: a symbolic shape
+enum, local translation, unit rotation, scale and linear tint. Its
+`authoring` feature supplies the reflected schema, registration helper and
+lowering function. A build tool registers the primitive and its game types
+in one `TypeRegistry`, loads the scene and prefab sources with it, then
+resolves placements before compiling the resulting Truth.
+[ADR 0020](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0020-prefab-placements.md)
+
+The game chooses the payload type for `CompiledScene<T>`. For example, its
+enum can contain `Primitive(PrimitiveSpawn)` and `Marker(GameMarker)`.
+The game's lowering callback dispatches on the registered type, delegates
+primitive nodes to the built-in lowerer and handles game types itself. At
+load time its install callback matches the same enum, delegates primitive
+installation and receives the marker data and the existing entity lookup
+for its own components. This uses the hierarchy and reference resolution
+already defined by [ADR 0019](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0019-compiled-scene-runtime.md).
+
+`engine-app` supplies the primitive installer through an opt-in dependency
+on runtime-only `engine-scene`. A shipped game can decode the same payload
+and call the installer with scene authoring and hot reload disabled.
+The scene crate needs no renderer dependency. The cooked artifact stores
+neither mesh buffers nor process-local keys.
+
+The installer resolves each shape through the active `MeshRegistry`. On
+first use in that registry, insert the corresponding existing constructor
+(`Mesh::cube`, `Mesh::plane`, `Mesh::cylinder` or `Mesh::sphere`) and retain
+the key for subsequent instances. Registry ownership matters because a
+`MeshKey` is valid only in the registry that issued it. Install a
+`Renderable` with that key and tint and a `LocalTransform` on the entity
+already allocated by the loader. A spatial prefab root provides its own
+local pose. Inherited poses depend on
+[ADR 0037](0037-runtime-transform-hierarchies.md) and
+[#166](https://github.com/Manshooo/rgine/issues/166).
+
+## Verification
+
+- Cook a prefab with a translated game-defined root, a primitive child and
+  a game marker sibling. Place it twice and override one child's tint.
+  Load the artifact in a separate build with scene authoring disabled.
+  Check the extracted draw objects' mesh keys, composed matrices and
+  individual colors. Query both markers and verify their game data.
+- Exercise all four shapes and a node with every property omitted. Check
+  that repeated shapes share a key and a fresh registry resolves its own
+  keys. Compare default pose and tint with the table above.
+- Compile fixtures with an unknown shape, a malformed translation, a zero
+  rotation, a non-finite scale and a tint override outside the range.
+  Assert that each error names the affected object and property.
+
+Editor viewport integration is tracked in
+[#95](https://github.com/Manshooo/rgine/issues/95). Primitive creation supplies
+visual geometry by default. Games and tools can explicitly call a separate
+function to generate a matching collider from the primitive's shape and
+dimensions. Verify the default and explicit paths for all four shapes.
+The editor may invoke the same function through an off-by-default creation
+preference. [Collider generation](https://github.com/Manshooo/rgine/issues/188)
+and [editor preference](https://github.com/Manshooo/rgine/issues/189).
