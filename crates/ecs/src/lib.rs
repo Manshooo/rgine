@@ -6,7 +6,7 @@
 //! The data model is [ADR 0010]. [`World`] stores table components in dense
 //! archetype columns and sparse components in separate sets.
 //!
-//! [ADR 0010]: https://github.com/Manshooo/rgine/blob/master/docs/adr/0010-ecs-data-model.md
+//! [ADR 0010]: https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0010-ecs-data-model.md
 
 extern crate self as engine_ecs;
 

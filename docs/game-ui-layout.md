@@ -44,7 +44,7 @@ Pass a lookup for game-published strings to `engine_ui::geometry::layout_with_te
 
 Enable `engine-ui`'s `input` feature to use `UiInput<A>`, where `A` is your game's action type. Call `set_layout` with the rendered widget geometry, display scale and a lookup that maps each `action` name and widget path to a typed value. Return `None` for a disabled control. Use `UiInput::state` when resolving the next styles and supply disabled flags from the game. Both attribute names take case-sensitive tokens.
 
-Call `UiInput::route` from the `App::set_input_actions` interceptor. Dispatch any returned action and return the result's `consumed()` flag. The game can push a modal `InputContext` as it opens a menu and pop it as it closes. [ADR 0035](adr/0035-game-ui-input-and-bindings.md).
+Call `UiInput::route` from the `App::set_input_actions` interceptor. Dispatch any returned action and return the result's `consumed()` flag. The game can push a modal `InputContext` as it opens a menu and pop it as it closes. [ADR 0035](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0035-game-ui-input-and-bindings.md).
 
 The parser runs independently of layout and rendering. The headless tests load the same fixture.
 
