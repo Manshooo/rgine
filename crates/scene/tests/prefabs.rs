@@ -223,6 +223,16 @@ fn invalid_links_report_the_placement_and_keep_authored_state() {
             ..
         })
     ));
+    let edited = scene.to_ron().unwrap();
+    let edits = scene.journal().len();
+    for _ in 0..edits {
+        assert!(scene.undo());
+    }
+    assert!(scene.object(LEFT).is_none());
+    for _ in 0..edits {
+        assert!(scene.redo());
+    }
+    assert_eq!(scene.to_ron().unwrap(), edited);
     scene.rewind(0).unwrap();
     assert!(scene.object(LEFT).is_none());
 }

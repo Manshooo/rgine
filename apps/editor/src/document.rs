@@ -13,6 +13,7 @@ use engine_scene::{ObjectId, SceneTypeName, Truth, TruthError};
 
 use crate::{
     assets::{Assets, MeshAsset},
+    gizmo::{Mode, Scale},
     inspector::{field_editor, register_fields, register_ron},
 };
 
@@ -29,6 +30,10 @@ struct LevelNode {
     position: [f32; 3],
     #[reflect(display_name = "Mesh", tooltip = "Static glTF asset from the project.")]
     mesh: MeshAsset,
+    #[reflect(display_name = "Rotation", tooltip = "Euler X, Y, Z in degrees.")]
+    rotation: [f32; 3],
+    #[reflect(display_name = "Scale", tooltip = "Positive X, Y, Z scale factors.")]
+    scale: Scale,
 }
 
 pub fn registry() -> TypeRegistry {
@@ -38,6 +43,14 @@ pub fn registry() -> TypeRegistry {
         .insert_metadata(SceneTypeName("rgine.level_node"));
     register_fields(&mut registry);
     register_ron::<MeshAsset>(&mut registry, |_| Ok(()));
+    register_ron::<Scale>(&mut registry, |scale| {
+        scale
+            .0
+            .iter()
+            .all(|value| value.is_finite() && *value > 0.0)
+            .then_some(())
+            .ok_or("Enter positive, finite scale factors.")
+    });
     registry
 }
 
@@ -49,7 +62,7 @@ pub struct Row {
 pub struct Document<'registry> {
     truth: Truth<'registry>,
     path: Option<PathBuf>,
-    saved_at: usize,
+    saved_at: Option<usize>,
     revision: u64,
     pub selected: Option<ObjectId>,
     pub assets: Assets,
@@ -60,7 +73,7 @@ impl<'registry> Document<'registry> {
         Self {
             truth: Truth::new(registry),
             path: None,
-            saved_at: 0,
+            saved_at: Some(0),
             revision: 0,
             selected: None,
             assets: Assets::default(),
@@ -101,6 +114,12 @@ impl<'registry> Document<'registry> {
         self.fields(id).iter().any(is_name_field)
     }
 
+    pub fn can_transform(&self, id: ObjectId, mode: Mode) -> bool {
+        self.fields(id)
+            .iter()
+            .any(|field| field.name == mode.field() && field.type_id == mode.field_type())
+    }
+
     pub fn edit_field(&mut self, id: ObjectId, name: &str, input: &str) -> Result<(), String> {
         let field = self
             .fields(id)
@@ -114,14 +133,33 @@ impl<'registry> Document<'registry> {
             .ok_or_else(|| format!("No editor is registered for {}.", field.type_name))?;
         let before = self.truth.journal().len();
         (editor.edit)(&mut self.truth, id, field, input)?;
-        if self.truth.journal().len() != before {
-            self.revision += 1;
-        }
+        self.finish_edit(before);
         Ok(())
     }
 
     pub fn revision(&self) -> u64 {
         self.revision
+    }
+
+    pub fn history(&mut self, redo: bool) {
+        let changed = if redo {
+            self.truth.redo()
+        } else {
+            self.truth.undo()
+        };
+        if changed {
+            self.selected = self.selected.filter(|&id| self.truth.object(id).is_some());
+            self.revision += 1;
+        }
+    }
+
+    fn finish_edit(&mut self, before: usize) {
+        if self.truth.journal().len() != before {
+            if self.saved_at.is_some_and(|saved| saved > before) {
+                self.saved_at = None;
+            }
+            self.revision += 1;
+        }
     }
 
     pub fn refresh_assets(&mut self) {
@@ -151,9 +189,7 @@ impl<'registry> Document<'registry> {
             None => self.truth.clear_property(id, name),
         }
         .map_err(|error| error.to_string())?;
-        if self.truth.journal().len() != before {
-            self.revision += 1;
-        }
+        self.finish_edit(before);
         Ok(())
     }
 
@@ -162,7 +198,7 @@ impl<'registry> Document<'registry> {
     }
 
     pub fn is_dirty(&self) -> bool {
-        self.truth.journal().len() != self.saved_at
+        Some(self.truth.journal().len()) != self.saved_at
     }
 
     pub fn open(&mut self, path: &Path) -> Result<(), String> {
@@ -189,7 +225,7 @@ impl<'registry> Document<'registry> {
             .filter(|&id| self.path.as_ref() == Some(&path) && truth.object(id).is_some());
         self.truth = truth;
         self.path = Some(path);
-        self.saved_at = 0;
+        self.saved_at = Some(0);
         self.refresh_assets();
         Ok(())
     }
@@ -220,15 +256,16 @@ impl<'registry> Document<'registry> {
         if changed_path {
             self.refresh_assets();
         }
-        self.saved_at = self.truth.journal().len();
+        self.saved_at = Some(self.truth.journal().len());
         Ok(())
     }
 
     pub fn add(&mut self) -> Result<(), TruthError> {
         let id = ObjectId::new_v4();
+        let before = self.truth.journal().len();
         self.truth.create::<LevelNode>(id, self.selected)?;
         self.selected = Some(id);
-        self.revision += 1;
+        self.finish_edit(before);
         Ok(())
     }
 
@@ -249,22 +286,22 @@ impl<'registry> Document<'registry> {
         self.truth
             .set_property(id, "name", &name.to_owned())
             .map_err(|error| error.to_string())?;
-        if self.truth.journal().len() != before {
-            self.revision += 1;
-        }
+        self.finish_edit(before);
         Ok(())
     }
 
     pub fn reparent(&mut self, id: ObjectId, parent: Option<ObjectId>) -> Result<(), TruthError> {
+        let before = self.truth.journal().len();
         self.truth.reparent(id, parent)?;
-        self.revision += 1;
+        self.finish_edit(before);
         Ok(())
     }
 
     pub fn delete(&mut self, id: ObjectId) -> Result<(), TruthError> {
         let parent = self.truth.object(id).and_then(|node| node.parent());
+        let before = self.truth.journal().len();
         self.truth.delete(id)?;
-        self.revision += 1;
+        self.finish_edit(before);
         if self
             .selected
             .is_some_and(|id| self.truth.object(id).is_none())

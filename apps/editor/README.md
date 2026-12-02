@@ -47,6 +47,14 @@ The scene stores its GUID. **Clear mesh** restores the default cube. The
 Choose a replacement from the Inspector or restore the file and click
 **Refresh** in the Asset Browser to update the viewport and diagnostics.
 
+Select an object and choose **Move**, **Rotate**, or **Scale** in the Viewport
+toolbar. Drag a colored axis handle and release to commit the transform. Escape
+restores the preview and leaves the journal untouched. Rotation is in degrees
+and scale factors are positive. The Inspector also accepts these values.
+
+**Undo** (Ctrl+Z) and **Redo** (Ctrl+Y) apply to hierarchy operations, Inspector
+changes, and gizmo drags in the same order. Each completed drag is one edit.
+
 Register an authored struct with `register_reflect` and its stable `SceneTypeName`.
 The inspector uses the reflected declaration order, display names, tooltips, and
 numeric ranges. Text, booleans, 32- and 64-bit numbers, and three-component

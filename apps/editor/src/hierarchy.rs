@@ -8,6 +8,7 @@ use engine_scene::ObjectId;
 use crate::{
     assets::mesh_field,
     document::Document,
+    gizmo::{Gizmo, Handles, Mode},
     inspector::{field_editor, label},
     preview::Preview,
     view::{Actions, Layout},
@@ -29,6 +30,9 @@ pub(crate) enum Action {
     RefreshAssets,
     AssignMesh(Option<AssetGuid>),
     Console,
+    Gizmo(Mode),
+    Undo,
+    Redo,
     Cancel,
     Confirm,
 }
@@ -104,8 +108,10 @@ pub(crate) struct Hierarchy<'registry> {
     pub inspector_offset: usize,
     pub panel: Option<Panel>,
     pub panel_offset: usize,
+    pub gizmo: Gizmo,
     pub exit: bool,
     pointer: Option<Vec2>,
+    control_keys: [bool; 2],
 }
 
 impl<'registry> Hierarchy<'registry> {
@@ -119,8 +125,10 @@ impl<'registry> Hierarchy<'registry> {
             inspector_offset: 0,
             panel: None,
             panel_offset: 0,
+            gizmo: Gizmo::default(),
             exit: false,
             pointer: None,
+            control_keys: [false; 2],
         }
     }
 
@@ -140,6 +148,7 @@ impl<'registry> Hierarchy<'registry> {
     }
 
     pub fn close(&mut self) {
+        self.gizmo.cancel();
         if self.document.is_dirty() {
             self.prompt(Prompt::Quit, None);
         } else {
@@ -218,6 +227,13 @@ impl<'registry> Hierarchy<'registry> {
                 }
             }
             Action::Console => self.show_panel(Panel::Console),
+            Action::Gizmo(mode) => {
+                self.gizmo.mode = (self.gizmo.mode != Some(mode)).then_some(mode)
+            }
+            Action::Undo | Action::Redo => {
+                self.document.history(action == Action::Redo);
+                self.moving = None;
+            }
             Action::Rename => {
                 if let Some(id) = selected.filter(|&id| self.document.can_rename(id)) {
                     self.prompt(Prompt::Rename(id), Some(self.document.name(id)));
@@ -315,6 +331,9 @@ impl<'registry> Hierarchy<'registry> {
     }
 
     fn key(&mut self, key: KeyCode) -> bool {
+        if self.gizmo.preview().is_some() {
+            return key == KeyCode::Escape && self.gizmo.cancel();
+        }
         if let Some(dialog) = &mut self.dialog {
             return match key {
                 KeyCode::Escape => self.apply(Action::Cancel),
@@ -343,6 +362,8 @@ impl<'registry> Hierarchy<'registry> {
         }
         match key {
             KeyCode::Escape => self.apply(Action::Cancel),
+            KeyCode::KeyZ if self.control_keys.contains(&true) => self.apply(Action::Undo),
+            KeyCode::KeyY if self.control_keys.contains(&true) => self.apply(Action::Redo),
             KeyCode::F2 if self.moving.is_none() => self.apply(Action::Rename),
             KeyCode::Delete if self.moving.is_none() => self.apply(Action::Delete),
             _ => false,
@@ -354,16 +375,17 @@ impl<'registry> Hierarchy<'registry> {
         match input {
             Input::PointerMoved { x, y } => {
                 self.pointer = Some(Vec2::new(x as f32, y as f32));
-                false
+                self.gizmo.move_to(Vec2::new(x as f32, y as f32) / scale)
             }
             Input::Cancelled => {
                 self.pointer = None;
-                false
+                self.control_keys = [false; 2];
+                self.gizmo.cancel()
             }
             Input::MouseButton {
                 button: MouseButton::Left,
                 pressed: true,
-            } => {
+            } if self.gizmo.preview().is_none() => {
                 let Some(pixel) = self.pointer else {
                     return false;
                 };
@@ -379,11 +401,39 @@ impl<'registry> Hierarchy<'registry> {
                 if contains(layout.scene, pointer)
                     && let Some(region) = viewport.pixel_rect(layout.scene)
                 {
+                    if self.moving.is_none()
+                        && let Some(mode) = self.gizmo.mode
+                        && let Some(id) = self.document.selected
+                        && self.document.can_transform(id, mode)
+                        && preview.update(&self.document, Some(region)).is_none()
+                        && let Some(camera) = preview.scene.camera
+                        && let Some(pose) = preview.pose(id)
+                        && let Some(handles) = Handles::project(camera, region, scale, pose, mode)
+                        && self.gizmo.start(id, mode, pose, &handles, pointer)
+                    {
+                        self.notice.clear();
+                        return true;
+                    }
+                    preview.show_gesture(None);
                     return self.pick(preview, region, pixel, &layout);
                 }
                 self.moving.is_none()
                     && contains(layout.rows, pointer)
                     && self.apply(Action::Select(None))
+            }
+            Input::MouseButton {
+                button: MouseButton::Left,
+                pressed: false,
+            } if self.gizmo.preview().is_some() => {
+                if let Some((id, mode, values)) = self.gizmo.finish() {
+                    let result = ron::to_string(&values)
+                        .map_err(|error| error.to_string())
+                        .and_then(|value| self.document.edit_field(id, mode.field(), &value));
+                    if let Err(error) = result {
+                        self.notice = error;
+                    }
+                }
+                true
             }
             Input::Scroll { delta, .. } if self.dialog.is_none() => {
                 let layout = Layout::new(viewport.logical_size());
@@ -430,6 +480,14 @@ impl<'registry> Hierarchy<'registry> {
                 let changed = next != *offset;
                 *offset = next;
                 changed
+            }
+            Input::Key {
+                key: PhysicalKey::Code(key @ (KeyCode::ControlLeft | KeyCode::ControlRight)),
+                pressed,
+                ..
+            } => {
+                self.control_keys[usize::from(key == KeyCode::ControlRight)] = pressed;
+                false
             }
             Input::Key {
                 key: PhysicalKey::Code(key),
@@ -620,6 +678,108 @@ mod tests {
         assert_eq!(preview.update(&state.document, region), None);
         assert!(preview.diagnostics.is_empty());
         assert!(!preview.scene.objects.is_empty());
+    }
+
+    #[test]
+    fn gizmo_gestures_and_hierarchy_edits_share_the_truth_history() {
+        let registry = crate::document::registry();
+        let mut state = Hierarchy::new(Document::new(&registry));
+        let mut preview = Preview::new();
+        let viewport = Viewport::new([960, 630], 1.0).unwrap();
+        let layout = Layout::new(viewport.logical_size());
+        let region = viewport.pixel_rect(layout.scene).unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("transformed.scene.ron");
+        state.document.add().unwrap();
+        let root = state.document.selected.unwrap();
+        let baseline = state.document.truth().to_ron().unwrap();
+        let mut expected = Vec::new();
+        for mode in [Mode::Translate, Mode::Rotate, Mode::Scale, Mode::Translate] {
+            state.gizmo.mode = Some(mode);
+            assert_eq!(preview.update(&state.document, Some(region)), None);
+            let original = preview.pose(root).unwrap();
+            let (start, end) =
+                Handles::project(preview.scene.camera.unwrap(), region, 1.0, original, mode)
+                    .unwrap()
+                    .test_drag_points();
+            let count = state.document.truth().journal().len();
+            assert!(click_pixel(
+                &mut state,
+                &mut preview,
+                viewport,
+                start.x.into(),
+                start.y.into()
+            ));
+            for position in [start.lerp(end, 0.5), end] {
+                assert!(state.input(
+                    Input::PointerMoved {
+                        x: position.x.into(),
+                        y: position.y.into()
+                    },
+                    viewport,
+                    &mut preview
+                ));
+                preview.show_gesture(state.gizmo.preview());
+                assert_ne!(preview.scene.objects[0].transform, original.matrix());
+                assert_eq!(state.document.truth().journal().len(), count);
+            }
+            if expected.len() == 3 {
+                assert!(state.key(KeyCode::Escape));
+                preview.show_gesture(state.gizmo.preview());
+                assert_eq!(preview.scene.objects[0].transform, original.matrix());
+                assert_eq!(state.document.truth().journal().len(), count);
+            } else {
+                assert!(state.input(
+                    Input::MouseButton {
+                        button: MouseButton::Left,
+                        pressed: false
+                    },
+                    viewport,
+                    &mut preview
+                ));
+                assert!(state.notice.is_empty(), "{}", state.notice);
+                assert_eq!(state.document.truth().journal().len(), count + 1);
+                expected.push(state.document.truth().to_ron().unwrap());
+            }
+        }
+        state.document.add().unwrap();
+        let child = state.document.selected.unwrap();
+        state.document.rename(child, "Checkpoint").unwrap();
+        state.document.reparent(child, None).unwrap();
+        state.document.delete(child).unwrap();
+        let saved = state.document.truth().to_ron().unwrap();
+        state.document.save(&path).unwrap();
+        for _ in 0..4 {
+            assert!(state.apply(Action::Undo));
+        }
+        assert_eq!(state.document.truth().to_ron().unwrap(), expected[2]);
+        for _ in 0..3 {
+            assert!(state.apply(Action::Undo));
+        }
+        assert_eq!(state.document.truth().to_ron().unwrap(), baseline);
+        for _ in 0..7 {
+            assert!(state.apply(Action::Redo));
+        }
+        assert_eq!(state.document.truth().to_ron().unwrap(), saved);
+        assert!(!state.document.is_dirty());
+        assert!(state.apply(Action::Undo));
+        state.document.rename(child, "New branch").unwrap();
+        assert!(!state.document.truth().can_redo());
+        assert!(
+            state.document.is_dirty(),
+            "same journal length on a different branch"
+        );
+        state.document.open(&path).unwrap();
+        assert_eq!(state.document.truth().to_ron().unwrap(), saved);
+        assert_eq!(preview.update(&state.document, Some(region)), None);
+        assert_ne!(
+            preview.pose(root).unwrap().rotation,
+            engine_core::glam::Vec3::ZERO
+        );
+        assert_ne!(
+            preview.pose(root).unwrap().scale,
+            engine_core::glam::Vec3::ONE
+        );
     }
 
     #[test]

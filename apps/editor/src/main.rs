@@ -9,6 +9,7 @@ use engine_render::{DrawOutcome, Drawable, canvas::Canvas};
 
 mod assets;
 mod document;
+mod gizmo;
 mod hierarchy;
 mod inspector;
 mod preview;
@@ -67,6 +68,7 @@ impl Editor<'_> {
         let layout = Layout::new(viewport.logical_size());
         self.preview
             .update(&self.hierarchy.document, viewport.pixel_rect(layout.scene));
+        self.preview.show_gesture(self.hierarchy.gizmo.preview());
         self.canvas.clear();
         self.view.draw(
             &self.hierarchy,

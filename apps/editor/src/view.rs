@@ -13,6 +13,7 @@ use engine_ui::{
 };
 
 use crate::{
+    gizmo::{Handles, Mode},
     hierarchy::{Action, Hierarchy, Panel, contains},
     inspector::{field_editor, label},
     preview::Preview,
@@ -182,12 +183,25 @@ impl Actions {
         );
         list.buttons(
             Vec2::new(16.0 + file_width, 39.0),
-            ((toolbar_width - file_width) / 2.0).min(105.0),
+            ((toolbar_width - file_width) / 4.0).min(105.0),
             &[
                 ("Assets", Action::BrowseAssets),
                 ("Console", Action::Console),
+                ("Undo", Action::Undo),
+                ("Redo", Action::Redo),
             ],
         );
+        for item in &mut list.0 {
+            let disabled = match item.action {
+                Some(Action::Undo) => state.document.truth().journal().is_empty(),
+                Some(Action::Redo) => !state.document.truth().can_redo(),
+                _ => false,
+            };
+            if disabled {
+                item.action = None;
+                item.color = PANEL;
+            }
+        }
         let selected = state.document.selected;
         let tools = if state.moving.is_some() {
             vec![("Move to root", Action::Root), ("Cancel", Action::Cancel)]
@@ -240,6 +254,28 @@ impl Actions {
         }
         if let Some(id) = selected {
             list.inspector(state, layout, id);
+            if state.moving.is_none() {
+                let tools: Vec<_> = [
+                    ("Move", Mode::Translate),
+                    ("Rotate", Mode::Rotate),
+                    ("Scale", Mode::Scale),
+                ]
+                .into_iter()
+                .filter(|(_, mode)| state.document.can_transform(id, *mode))
+                .map(|(label, mode)| (label, Action::Gizmo(mode)))
+                .collect();
+                let start = layout.scene.min + Vec2::new(82.0, -30.0);
+                let width = ((layout.scene.max.x - start.x) / 3.0).clamp(0.0, 85.0);
+                let first = list.0.len();
+                list.buttons(start, width, &tools);
+                for item in &mut list.0[first..] {
+                    if let Some(Action::Gizmo(mode)) = item.action
+                        && state.gizmo.mode == Some(mode)
+                    {
+                        item.color = ACTIVE;
+                    }
+                }
+            }
         }
         list
     }
@@ -401,6 +437,22 @@ impl View {
                     },
                     color,
                 )?;
+            }
+            if state.moving.is_none()
+                && let Some(mode) = state.gizmo.mode
+                && let Some(id) = state.document.selected
+                && state.document.can_transform(id, mode)
+                && let Some(pose) = state
+                    .gizmo
+                    .preview()
+                    .map(|(_, pose)| pose)
+                    .or_else(|| preview.pose(id))
+                && let Some(camera) = preview.scene.camera
+                && let Some(region) = viewport.pixel_rect(layout.scene)
+                && let Some(handles) =
+                    Handles::project(camera, region, viewport.display_scale(), pose, mode)
+            {
+                handles.draw(text.canvas, layout.scene);
             }
         }
         text.fill(layout.rows, PANEL);

@@ -7,9 +7,14 @@ use engine_render::{
     canvas::Vec2,
     scene::{Mesh, MeshKey, MeshRegistry, Scene, SceneCamera, SceneObject},
 };
-use engine_scene::{ObjectId, TruthError};
+use engine_scene::{ObjectId, TruthError, TruthObject};
+use serde::de::DeserializeOwned;
 
-use crate::{assets::MeshAsset, document::Document};
+use crate::{
+    assets::MeshAsset,
+    document::Document,
+    gizmo::{Pose, Scale},
+};
 
 const NODE_COLOR: [f32; 4] = [0.12, 0.42, 0.67, 1.0];
 const SELECTED_COLOR: [f32; 4] = [1.0, 0.62, 0.12, 1.0];
@@ -18,7 +23,7 @@ const VERTICAL_FOV: f32 = std::f32::consts::FRAC_PI_3;
 #[derive(Clone, Copy, Component)]
 struct PreviewNode {
     id: ObjectId,
-    position: Vec3,
+    pose: Pose,
     mesh: Option<AssetGuid>,
 }
 
@@ -34,6 +39,8 @@ pub(crate) struct Preview {
     mesh: MeshKey,
     object_ids: Vec<ObjectId>,
     geometry: Vec<Geometry>,
+    poses: HashMap<ObjectId, Pose>,
+    gesture: Option<(ObjectId, Pose)>,
     highlighted: Option<ObjectId>,
     revision: Option<u64>,
     assets_revision: Option<u64>,
@@ -55,6 +62,8 @@ impl Preview {
             mesh,
             object_ids: Vec::new(),
             geometry: Vec::new(),
+            poses: HashMap::new(),
+            gesture: None,
             highlighted: None,
             revision: None,
             assets_revision: None,
@@ -106,6 +115,30 @@ impl Preview {
             self.camera_error
                 .then_some("The scene positions exceed the preview camera range.")
         })
+    }
+
+    pub fn pose(&self, id: ObjectId) -> Option<Pose> {
+        self.poses.get(&id).copied()
+    }
+
+    pub fn show_gesture(&mut self, next: Option<(ObjectId, Pose)>) {
+        if self.gesture == next {
+            return;
+        }
+        let previous = self.gesture.map(|(id, _)| id);
+        for ((&id, object), geometry) in self
+            .object_ids
+            .iter()
+            .zip(&mut self.scene.objects)
+            .zip(&self.geometry)
+        {
+            if let Some((_, pose)) = next.filter(|(dragged, _)| *dragged == id) {
+                object.transform = pose.matrix() * geometry.object.transform;
+            } else if Some(id) == previous {
+                object.transform = self.poses[&id].matrix() * geometry.object.transform;
+            }
+        }
+        self.gesture = next;
     }
 
     pub fn pick(
@@ -174,6 +207,8 @@ impl Preview {
         }
         self.object_ids.clear();
         self.geometry.clear();
+        self.poses.clear();
+        self.gesture = None;
         self.diagnostics.clear();
         self.highlighted = None;
         self.scene.objects.clear();
@@ -182,36 +217,32 @@ impl Preview {
 
         let mut fallback_index = 0;
         let compilation = document.truth().compile(|id, object, _| {
-            let authored = object
-                .property("position")
-                .map(|value| value.read::<[f32; 3]>());
-            let position = match authored.transpose() {
-                Ok(Some(position)) => Vec3::from_array(position),
-                // The preview interprets only the world-space tuple. Other schemas may
-                // use this name for a property that has no meaning to the preview.
-                Ok(None) | Err(TruthError::PropertyType { .. }) => {
+            let position = match optional_field::<[f32; 3]>(object, "position")? {
+                Some(position) => Vec3::from_array(position),
+                None => {
                     let index = fallback_index;
                     fallback_index += 1;
                     Vec3::new((index % 8) as f32 * 1.5, 0.0, (index / 8) as f32 * 1.5)
                 }
-                Err(error) => return Err(format!("position: {error}")),
             };
-            if !position.is_finite() {
-                return Err("position must contain finite coordinates".to_owned());
+            let pose = Pose {
+                position,
+                rotation: optional_field::<[f32; 3]>(object, "rotation")?
+                    .map_or(Vec3::ZERO, Vec3::from_array),
+                scale: optional_field::<Scale>(object, "scale")?
+                    .map_or(Vec3::ONE, |scale| Vec3::from_array(scale.0)),
+            };
+            if !pose.matrix().is_finite() || pose.scale.min_element() <= 0.0 {
+                return Err("expected a finite transform with positive scale".to_owned());
             }
-            let mesh = match object
-                .property("mesh")
-                .map(|value| value.read::<MeshAsset>())
-                .transpose()
-            {
+            let mesh = match optional_field::<MeshAsset>(object, "mesh") {
                 Ok(mesh) => mesh.map(|asset| asset.0),
-                Err(TruthError::PropertyType { .. }) => None,
                 Err(error) => {
-                    self.diagnostics.push((id, format!("mesh: {error}")));
+                    self.diagnostics.push((id, error));
                     return Ok(None);
                 }
             };
-            Ok(Some(PreviewNode { id, position, mesh }))
+            Ok(Some(PreviewNode { id, pose, mesh }))
         });
         let world = compilation
             .map_err(|error| error.to_string())?
@@ -226,7 +257,8 @@ impl Preview {
             })
             .map_err(|error| error.to_string())?;
         world.query::<&PreviewNode>().for_each(|_, node| {
-            let translation = Mat4::from_translation(node.position);
+            self.poses.insert(node.id, node.pose);
+            let transform = node.pose.matrix();
             if let Some(guid) = node.mesh {
                 let prop = self.props.entry(guid).or_insert_with(|| {
                     load_prop(document, guid, &mut self.cache_dir, &mut self.meshes)
@@ -240,8 +272,8 @@ impl Preview {
                                 &mut self.scene.objects,
                                 &mut self.object_ids,
                                 &mut self.bounds,
-                                *node,
-                                translation,
+                                node.id,
+                                transform,
                                 part,
                             );
                         }
@@ -262,8 +294,8 @@ impl Preview {
                     &mut self.scene.objects,
                     &mut self.object_ids,
                     &mut self.bounds,
-                    *node,
-                    translation,
+                    node.id,
+                    transform,
                     cube,
                 );
             }
@@ -273,12 +305,26 @@ impl Preview {
     }
 }
 
+fn optional_field<T: DeserializeOwned + 'static>(
+    object: &TruthObject,
+    name: &str,
+) -> Result<Option<T>, String> {
+    match object
+        .property(name)
+        .map(|value| value.read::<T>())
+        .transpose()
+    {
+        Err(TruthError::PropertyType { .. }) => Ok(None),
+        result => result.map_err(|error| format!("{name}: {error}")),
+    }
+}
+
 fn push_geometry(
     geometry: &mut Vec<Geometry>,
     objects: &mut Vec<SceneObject>,
     ids: &mut Vec<ObjectId>,
     scene_bounds: &mut Option<(Vec3, Vec3)>,
-    node: PreviewNode,
+    id: ObjectId,
     transform: Mat4,
     part: Geometry,
 ) {
@@ -296,7 +342,7 @@ fn push_geometry(
         }
     }
     geometry.push(part);
-    ids.push(node.id);
+    ids.push(id);
     objects.push(object);
 }
 
