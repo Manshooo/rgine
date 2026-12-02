@@ -104,15 +104,6 @@ pub(crate) struct Handles {
 }
 
 impl Handles {
-    #[cfg(test)]
-    pub fn test_drag_points(&self) -> (Vec2, Vec2) {
-        let direction = self.axes[0].unwrap().direction;
-        (
-            self.center + direction * 44.0,
-            self.center + direction * 64.0,
-        )
-    }
-
     pub fn project(
         camera: SceneCamera,
         region: [u32; 4],
