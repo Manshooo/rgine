@@ -33,11 +33,13 @@ cargo test --locked -p engine-editor play_entry_latency -- --ignored --nocapture
 cargo build --locked -p engine-editor
 ```
 
-The Play measurement covers Truth compilation, loading the isolated simulation,
-and extracting the first renderable scene for 68 nodes. It requires under
-2 seconds. CI runs `engine-editor --startup-check` as a fresh process under a
-virtual X11 display with the Vulkan software driver. The check requires under
-3 seconds from program entry to the first presented frame of an empty project.
+The headless Play measurement covers Truth compilation, loading the isolated
+simulation, and extracting the first renderable scene for 68 nodes. CI also
+runs the editor under a virtual X11 display with the Vulkan software driver.
+`--startup-check` requires under 3 seconds from program entry to the first
+presented frame of an empty project. `--play-check` uses the four-node
+[playable fixture](../apps/editor/tests/fixtures/playable.scene.ron) and
+requires under 2 seconds from entering Play to presenting the first game frame.
 
 ## Release dependency boundary
 
