@@ -9,7 +9,9 @@ use engine_core::{
     Reflect, TypeRegistry,
     reflection::{Field, TypeRegistration, TypeShape},
 };
-use engine_scene::{ObjectId, SceneTypeName, Truth, TruthError};
+use engine_scene::{ObjectId, SceneTypeName, Truth, TruthError, TruthObject};
+use platformer_3d::Kind;
+use serde::de::DeserializeOwned;
 
 use crate::{
     assets::{Assets, MeshAsset},
@@ -34,6 +36,11 @@ struct LevelNode {
     rotation: [f32; 3],
     #[reflect(display_name = "Scale", tooltip = "Positive X, Y, Z scale factors.")]
     scale: Scale,
+    #[reflect(
+        display_name = "Level role",
+        tooltip = "Start, Platform, Coin, Checkpoint, Decoration, or Group."
+    )]
+    kind: Kind,
 }
 
 pub fn registry() -> TypeRegistry {
@@ -43,6 +50,7 @@ pub fn registry() -> TypeRegistry {
         .insert_metadata(SceneTypeName("rgine.level_node"));
     register_fields(&mut registry);
     register_ron::<MeshAsset>(&mut registry, |_| Ok(()));
+    register_ron::<Kind>(&mut registry, |_| Ok(()));
     register_ron::<Scale>(&mut registry, |scale| {
         scale
             .0
@@ -339,6 +347,20 @@ impl<'registry> Document<'registry> {
 
 fn is_name_field(field: &Field) -> bool {
     field.name == "name" && field.type_id == TypeId::of::<String>()
+}
+
+pub(crate) fn optional_field<T: DeserializeOwned + 'static>(
+    object: &TruthObject,
+    name: &str,
+) -> Result<Option<T>, String> {
+    match object
+        .property(name)
+        .map(|value| value.read::<T>())
+        .transpose()
+    {
+        Err(TruthError::PropertyType { .. }) => Ok(None),
+        result => result.map_err(|error| format!("{name}: {error}")),
+    }
 }
 
 #[cfg(test)]

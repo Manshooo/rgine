@@ -33,6 +33,7 @@ pub(crate) enum Action {
     Gizmo(Mode),
     Undo,
     Redo,
+    Play,
     Cancel,
     Confirm,
 }
@@ -109,6 +110,7 @@ pub(crate) struct Hierarchy<'registry> {
     pub panel: Option<Panel>,
     pub panel_offset: usize,
     pub gizmo: Gizmo,
+    pub play_requested: bool,
     pub exit: bool,
     pointer: Option<Vec2>,
     control_keys: [bool; 2],
@@ -126,6 +128,7 @@ impl<'registry> Hierarchy<'registry> {
             panel: None,
             panel_offset: 0,
             gizmo: Gizmo::default(),
+            play_requested: false,
             exit: false,
             pointer: None,
             control_keys: [false; 2],
@@ -233,6 +236,11 @@ impl<'registry> Hierarchy<'registry> {
             Action::Undo | Action::Redo => {
                 self.document.history(action == Action::Redo);
                 self.moving = None;
+            }
+            Action::Play => {
+                self.moving = None;
+                self.control_keys = [false; 2];
+                self.play_requested = true;
             }
             Action::Rename => {
                 if let Some(id) = selected.filter(|&id| self.document.can_rename(id)) {

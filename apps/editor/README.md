@@ -20,7 +20,7 @@ open file. **Open** accepts a scene path. Reopening the current file keeps
 the selection when its object still exists. The selected UUID is shown
 below the hierarchy. The editor asks before discarding unsaved edits.
 
-The **Viewport** shows a cube for each `rgine.level_node` in the open scene.
+The **Viewport** shows the open scene using cubes for nodes without a mesh.
 It reframes on hierarchy edits and window resize. Older nodes with only a
 name appear in a grid ordered by object ID. A node can also specify a
 world-space `"position": (x, y, z)` property in the scene file. The editor
@@ -54,6 +54,14 @@ and scale factors are positive. The Inspector also accepts these values.
 
 **Undo** (Ctrl+Z) and **Redo** (Ctrl+Y) apply to hierarchy operations, Inspector
 changes, and gizmo drags in the same order. Each completed drag is one edit.
+
+Set **Level role** in the Inspector to create a playable platformer. A level
+needs exactly one `Start`, a `Platform` to stand on, and at least one
+`Coin` and `Checkpoint`. `Decoration` is the default and supports optional
+meshes. `Group` provides a hierarchy node without visible geometry.
+Click **Play**, move with A/D or the arrow keys, and jump with Space. **Stop**
+or Escape returns to the editor. Each launch starts with every coin in place.
+See the [Phase 5 exit workflow](../../docs/phase-5-exit.md) for example values.
 
 Register an authored struct with `register_reflect` and its stable `SceneTypeName`.
 The inspector uses the reflected declaration order, display names, tooltips, and

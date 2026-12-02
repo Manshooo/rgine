@@ -548,6 +548,7 @@ dependencies = [
 name = "engine-editor"
 version = "0.1.0"
 dependencies = [
+ "engine-app",
  "engine-asset",
  "engine-core",
  "engine-ecs",
@@ -555,6 +556,7 @@ dependencies = [
  "engine-render",
  "engine-scene",
  "engine-ui",
+ "platformer-3d",
  "ron",
  "serde",
  "tempfile",

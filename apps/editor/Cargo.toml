@@ -5,15 +5,18 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+publish = false
 
 [dependencies]
 engine-asset.workspace = true
+engine-app.workspace = true
 engine-core = { workspace = true, features = ["editor-metadata"] }
 engine-ecs.workspace = true
 engine-platform.workspace = true
 engine-render.workspace = true
 engine-scene = { workspace = true, features = ["authoring"] }
 engine-ui = { workspace = true, features = ["canvas"] }
+platformer-3d = { path = "../../templates/platformer-3d", features = ["hosted-play"] }
 ron = "0.10"
 serde.workspace = true
 tempfile = "3"

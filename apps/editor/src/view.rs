@@ -34,6 +34,8 @@ pub(crate) struct Layout {
     pub scene: Rect,
     pub inspector: Rect,
     pub panel: Rect,
+    pub play_scene: Rect,
+    pub stop_play: Rect,
     dialog: Rect,
 }
 
@@ -77,6 +79,8 @@ impl Layout {
             scene,
             inspector,
             panel: rect(16.0, 79.0, width, (size.y - 121.0).max(0.0)),
+            play_scene: rect(16.0, 65.0, width, (size.y - 81.0).max(0.0)),
+            stop_play: rect(16.0, 15.0, 103.0, 32.0),
             dialog: rect(
                 (size.x - dialog_width) * 0.5,
                 (size.y * 0.24).min(150.0),
@@ -183,12 +187,13 @@ impl Actions {
         );
         list.buttons(
             Vec2::new(16.0 + file_width, 39.0),
-            ((toolbar_width - file_width) / 4.0).min(105.0),
+            ((toolbar_width - file_width) / 5.0).min(105.0),
             &[
                 ("Assets", Action::BrowseAssets),
                 ("Console", Action::Console),
                 ("Undo", Action::Undo),
                 ("Redo", Action::Redo),
+                ("Play", Action::Play),
             ],
         );
         for item in &mut list.0 {
@@ -652,6 +657,35 @@ impl View {
                 )?;
             }
         }
+        Ok(())
+    }
+
+    pub fn draw_play(
+        &mut self,
+        layout: &Layout,
+        viewport: Viewport,
+        resources: &mut ResourceTable,
+        canvas: &mut Canvas,
+        (collected, total): (usize, usize),
+    ) -> Result<(), Box<dyn Error>> {
+        let mut text = Labels {
+            fonts: &self.fonts,
+            glyphs: self.atlas.begin_frame(resources)?,
+            viewport,
+            canvas,
+        };
+        text.fill(layout.stop_play, ACTIVE);
+        text.line("Stop  ·  Esc", rect(24.0, 21.0, 95.0, 23.0), TEXT)?;
+        text.line(
+            &format!("Coins  {collected}/{total}"),
+            rect(135.0, 21.0, 145.0, 23.0),
+            TEXT,
+        )?;
+        text.line(
+            "A / D  Move     Space  Jump",
+            rect(295.0, 21.0, 200.0, 23.0),
+            MUTED,
+        )?;
         Ok(())
     }
 }

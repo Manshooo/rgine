@@ -1,6 +1,6 @@
 # Project status
-**Date**: 2026-11-26
-**Milestone**: 4 - Physics + Game UI
+**Date**: 2026-12-02
+**Milestone**: 5 - Editor
 **Version**: 0.1.0-dev
 
 ## Phase 0 exit
@@ -56,11 +56,19 @@ The Linux CI host job enforces the 10-second incremental gameplay build budget u
 
 The [acceptance report](docs/phase-3-exit.md) records the save and load round-trip, three-way RON merge and hot reload in the running scene. The measured import, asset reload, shader reload and incremental build stayed within their budgets. The scripting review kept gameplay in Rust for 0.1, with tuning and transitions exposed as data.
 
+## Phase 4 exit
+
+The [platformer verification](docs/phase-4-exit.md) records the desktop and Android runs, including coin collection, checkpoints, pause, and live tuning and HUD reload.
+
+## Phase 5 exit
+
+The [editor verification](docs/phase-5-exit.md) covers building, editing, saving, reopening and playing a level. Undo and redo replay the Truth journal. Asset references use stable GUIDs, and a fresh Play session restores the authored start state. The dependency check covers the release game's boundary to the editor.
+
 ## Next
 
-[Phase 4](https://github.com/Manshooo/rgine/milestone/5) starts with [input actions](https://github.com/Manshooo/rgine/issues/68), [fixed-step physics](https://github.com/Manshooo/rgine/issues/85) and [XML widget trees](https://github.com/Manshooo/rgine/issues/88). Input and physics unblock game-owned movement. The widget tree unblocks CSS and layout. The phase verifies gameplay, input and UI on desktop and Android. A separate game can demonstrate these features after the phase.
+[Phase 6](https://github.com/Manshooo/rgine/milestone/7) covers the launcher, packaging and audio.
 
 ## Deferred
-- [ ] CI checks the incremental gameplay build budget. The remaining iteration budgets need editor and asset workflows before CI can measure them.
+- [ ] CI checks the incremental gameplay build budget.
 - [ ] `engine-cli new` creating a project from `templates/`. Not required by the phase 0 exit criterion; it belongs with the launcher and packaging work in phase 6, or earlier if the templates are needed to test the asset pipeline.
 - [ ] Public API and schema snapshot checks (ADR 0005), due with phase 7.

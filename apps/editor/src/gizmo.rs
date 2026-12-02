@@ -5,8 +5,10 @@ use engine_render::{
     canvas::{Affine2, Canvas, Rect, Vec2},
     scene::SceneCamera,
 };
-use engine_scene::ObjectId;
+use engine_scene::{ObjectId, TruthObject};
 use serde::{Deserialize, Serialize};
+
+use crate::document::optional_field;
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(transparent)]
@@ -20,6 +22,28 @@ pub(crate) struct Pose {
 }
 
 impl Pose {
+    pub fn from_authored(object: &TruthObject, fallback_index: &mut usize) -> Result<Self, String> {
+        let position = optional_field::<[f32; 3]>(object, "position")?.map_or_else(
+            || {
+                let index = *fallback_index;
+                *fallback_index += 1;
+                Vec3::new((index % 8) as f32 * 1.5, 0.0, (index / 8) as f32 * 1.5)
+            },
+            Vec3::from_array,
+        );
+        let pose = Self {
+            position,
+            rotation: optional_field::<[f32; 3]>(object, "rotation")?
+                .map_or(Vec3::ZERO, Vec3::from_array),
+            scale: optional_field::<Scale>(object, "scale")?
+                .map_or(Vec3::ONE, |scale| Vec3::from_array(scale.0)),
+        };
+        if !pose.matrix().is_finite() || pose.scale.min_element() <= 0.0 {
+            return Err("expected a finite transform with positive scale".to_owned());
+        }
+        Ok(pose)
+    }
+
     pub fn matrix(self) -> Mat4 {
         let rotation = self.rotation.map(f32::to_radians);
         Mat4::from_scale_rotation_translation(

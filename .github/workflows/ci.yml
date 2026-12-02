@@ -56,6 +56,7 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
       - run: cargo xtask check-deps
+      - run: cargo test --locked -p xtask
 
   editor-inspector:
     runs-on: ubuntu-latest
@@ -67,6 +68,21 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
       - name: Check the inspector to viewport latency budget
         run: cargo test --locked -p engine-editor inspector_viewport_latency -- --ignored --nocapture
+      - name: Verify the editor save and play workflow
+        run: cargo test --locked -p engine-editor
+      - name: Check the Play entry latency budget
+        run: cargo test --locked -p engine-editor play_entry_latency -- --ignored --nocapture
+      - name: Install the virtual display and Vulkan software driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
+      - name: Check the empty editor startup budget
+        env:
+          WGPU_BACKEND: vulkan
+          MESA_SHADER_CACHE_DISABLE: 'true'
+        run: |
+          cargo build --locked -p engine-editor
+          timeout 30s xvfb-run -a ./target/debug/engine-editor --startup-check
 
   msrv:
     runs-on: ubuntu-latest
