@@ -1,0 +1,10 @@
+(
+    schema_version: 1,
+    name: "Sprint track",
+    engine_version: "0.1",
+    editor: (
+        scene: Some("level.scene.ron"),
+        components: {"Vehicle": {"stride": Number(0.6)}},
+        play: Some((executable: "../../../../target/debug/examples/project_game", args: ["racer"])),
+    ),
+)

@@ -63,3 +63,35 @@ numeric ranges. Text, booleans, 32- and 64-bit numbers, and three-component
 
 See the [editor checks](../../docs/phase-5-exit.md) for the current authoring
 workflow and startup verification.
+
+## Open and play a project
+
+Build the sample game and open the first project from the workspace root.
+
+```sh
+cargo build --locked -p engine-app --example project_game
+cargo run --locked -p engine-editor -- apps/editor/projects/racer/project.ron
+```
+
+Choose a node. In the Inspector, **+ Vehicle** attaches the component to
+a new node. Edit **stride**, save and reopen. Press **Play** and use Space
+in the game window to advance. **Stop** in the editor closes the game.
+Open `apps/editor/projects/puzzle/project.ron` in the same editor. Its
+**Tile** component controls how far the piece rotates on Space.
+
+A version-one manifest may include an `editor` section. See the
+[racing project](projects/racer/project.ron) for the schema. Component and
+property names are stable persistence keys. Defaults support Number, Bool
+and Text. A component edit is one undoable operation. Reopen the project
+after changing its manifest. A scene can also be opened directly inside
+its project directory. New level retains the open project's registry.
+
+Play runs the configured executable in the project directory, passing its
+arguments followed by the absolute path of a temporary RON snapshot.
+A native game reads `engine_scene::CompiledScene<engine_scene::project::ProjectNode>`
+with the authoring feature disabled and instantiates its own world. Use an
+executable path relative to the manifest or an absolute path. For custom
+Cargo target directories update the sample executable path accordingly.
+
+See the [capability map and migration notes](CAPABILITIES.md) and
+[project contract](../../docs/adr/0041-project-editor-contract.md).

@@ -48,6 +48,19 @@ pub fn check(graph: &Graph) -> Vec<Violation> {
     let mut violations = Vec::new();
     editor_side_is_unreachable(graph, &mut violations);
     domain_crates_do_not_depend_on_apps(graph, &mut violations);
+    let templates: Vec<_> = graph
+        .members()
+        .iter()
+        .filter(|member| member.manifest_path.starts_with("templates/"))
+        .map(|member| member.name.as_str())
+        .collect();
+    if let Some(path) = graph.shortest_runtime_path("engine-editor", &templates) {
+        violations.push(Violation {
+            rule: "the editor is independent of game templates",
+            detail: path.join(" -> "),
+            remedy: "load game code through the project Play interface".into(),
+        });
+    }
     check_ownership(
         graph,
         &mut violations,
@@ -306,6 +319,19 @@ mod tests {
             reported
                 .iter()
                 .any(|detail| detail.starts_with("`engine-platform` reaches"))
+        );
+    }
+
+    #[test]
+    fn the_editor_rejects_an_indirect_game_template_dependency() {
+        let graph = with_extra(
+            "engine-app",
+            dependency("platformer-3d", DependencyKind::Normal),
+        );
+        assert!(
+            check(&graph)
+                .iter()
+                .any(|v| v.detail == "engine-editor -> engine-app -> platformer-3d")
         );
     }
 

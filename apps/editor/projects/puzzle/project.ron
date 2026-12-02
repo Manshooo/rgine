@@ -1,0 +1,10 @@
+(
+    schema_version: 1,
+    name: "Turn puzzle",
+    engine_version: "0.1",
+    editor: (
+        scene: Some("level.scene.ron"),
+        components: {"Tile": {"degrees": Number(45.0)}},
+        play: Some((executable: "../../../../target/debug/examples/project_game", args: ["puzzle"])),
+    ),
+)

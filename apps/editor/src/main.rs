@@ -17,6 +17,7 @@ mod gizmo;
 mod hierarchy;
 mod inspector;
 mod preview;
+mod project;
 mod view;
 
 use document::Document;
@@ -31,7 +32,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     let startup_check = first.as_ref().is_some_and(|arg| arg == "--startup-check");
     let initial_path = first.filter(|_| !startup_check).map(PathBuf::from);
     if args.next().is_some() {
-        return Err("usage: engine-editor [level.scene.ron | --startup-check]".into());
+        return Err(
+            "usage: engine-editor [project.ron | level.scene.ron | --startup-check]".into(),
+        );
     }
     engine_core::init_logging();
     let registry = document::registry();
@@ -142,7 +145,7 @@ impl PlatformApp for &mut Editor<'_> {
         }
         let Some(window) = self.window else { return };
         let text_input = self.hierarchy.accepts_text();
-        let mut dirty = false;
+        let mut dirty = self.hierarchy.poll_play();
         let mut draw = false;
         for event in events {
             match event {
@@ -209,7 +212,8 @@ impl PlatformApp for &mut Editor<'_> {
                     commands.exit();
                 }
             }
-        } else if dirty {
+        }
+        if dirty && !draw {
             commands.request_redraw(&[window]);
         }
     }
