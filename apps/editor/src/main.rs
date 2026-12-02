@@ -7,6 +7,7 @@ use engine_platform::{
 };
 use engine_render::{DrawOutcome, Drawable, canvas::Canvas};
 
+mod assets;
 mod document;
 mod hierarchy;
 mod inspector;
@@ -64,8 +65,7 @@ impl Editor<'_> {
             return Ok(DrawOutcome::Idle);
         };
         let layout = Layout::new(viewport.logical_size());
-        let preview_error = self
-            .preview
+        self.preview
             .update(&self.hierarchy.document, viewport.pixel_rect(layout.scene));
         self.canvas.clear();
         self.view.draw(
@@ -74,7 +74,7 @@ impl Editor<'_> {
             viewport,
             surface.resources(),
             &mut self.canvas,
-            preview_error,
+            &self.preview,
         )?;
         let clear = [0.022, 0.029, 0.042, 1.0];
         if self.preview.scene.camera.is_none() {

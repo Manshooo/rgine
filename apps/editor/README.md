@@ -36,6 +36,17 @@ Use plain text for **Name** and a tuple such as `(3, 0, -2)` for **Position**.
 Unset fields show **Unset**. Invalid input keeps the editor open and preserves
 the previous authored value. Escape cancels the edit.
 
+Place project assets in an `assets/` directory next to the scene file. An
+untitled scene uses `assets/` in the working directory. **Assets** lists source
+paths and their stable GUIDs. Keep the generated `.meta` sidecars with their
+sources so references survive moving or renaming files.
+
+Click **Mesh** in the Inspector to choose a static `.gltf` or `.glb` asset.
+The scene stores its GUID. **Clear mesh** restores the default cube. The
+**Console** identifies a broken mesh reference by object, property, and GUID.
+Choose a replacement from the Inspector or restore the file and click
+**Refresh** in the Asset Browser to update the viewport and diagnostics.
+
 Register an authored struct with `register_reflect` and its stable `SceneTypeName`.
 The inspector uses the reflected declaration order, display names, tooltips, and
 numeric ranges. Text, booleans, 32- and 64-bit numbers, and three-component

@@ -1,10 +1,12 @@
 use std::path::{Path, PathBuf};
 
+use engine_asset::AssetGuid;
 use engine_platform::{Input, KeyCode, MouseButton, PhysicalKey, ScrollDelta};
 use engine_render::canvas::{Rect, Vec2, Viewport};
 use engine_scene::ObjectId;
 
 use crate::{
+    assets::mesh_field,
     document::Document,
     inspector::{field_editor, label},
     preview::Preview,
@@ -23,8 +25,18 @@ pub(crate) enum Action {
     Delete,
     Select(Option<ObjectId>),
     EditField(ObjectId, &'static str),
+    BrowseAssets,
+    RefreshAssets,
+    AssignMesh(Option<AssetGuid>),
+    Console,
     Cancel,
     Confirm,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Panel {
+    Assets(Option<(ObjectId, &'static str)>),
+    Console,
 }
 
 #[derive(Clone, Copy)]
@@ -90,6 +102,8 @@ pub(crate) struct Hierarchy<'registry> {
     pub dialog: Option<Dialog>,
     pub offset: usize,
     pub inspector_offset: usize,
+    pub panel: Option<Panel>,
+    pub panel_offset: usize,
     pub exit: bool,
     pointer: Option<Vec2>,
 }
@@ -103,6 +117,8 @@ impl<'registry> Hierarchy<'registry> {
             dialog: None,
             offset: 0,
             inspector_offset: 0,
+            panel: None,
+            panel_offset: 0,
             exit: false,
             pointer: None,
         }
@@ -171,6 +187,11 @@ impl<'registry> Hierarchy<'registry> {
             .unwrap_or_default()
     }
 
+    fn show_panel(&mut self, panel: Panel) {
+        self.panel = Some(panel);
+        self.panel_offset = 0;
+    }
+
     fn act(&mut self, action: Action) -> Result<(), String> {
         self.notice.clear();
         let selected = self.document.selected;
@@ -183,6 +204,20 @@ impl<'registry> Hierarchy<'registry> {
                 None => self.prompt(Prompt::Save, Some("level.scene.ron".into())),
             },
             Action::Add => self.document.add().map_err(|error| error.to_string())?,
+            Action::BrowseAssets => {
+                if self.document.assets.revision == 0 {
+                    self.document.refresh_assets();
+                }
+                self.show_panel(Panel::Assets(None));
+            }
+            Action::RefreshAssets => self.document.refresh_assets(),
+            Action::AssignMesh(guid) => {
+                if let Some(Panel::Assets(Some((id, name)))) = self.panel {
+                    self.document.assign_mesh(id, name, guid)?;
+                    self.panel = None;
+                }
+            }
+            Action::Console => self.show_panel(Panel::Console),
             Action::Rename => {
                 if let Some(id) = selected.filter(|&id| self.document.can_rename(id)) {
                     self.prompt(Prompt::Rename(id), Some(self.document.name(id)));
@@ -196,6 +231,13 @@ impl<'registry> Hierarchy<'registry> {
                     .find(|field| field.name == name)
                     && let Some(editor) = field_editor(self.document.truth().registry(), field)
                 {
+                    if mesh_field(field) {
+                        if self.document.assets.revision == 0 {
+                            self.document.refresh_assets();
+                        }
+                        self.show_panel(Panel::Assets(Some((id, name))));
+                        return Ok(());
+                    }
                     let value = self
                         .document
                         .truth()
@@ -224,7 +266,10 @@ impl<'registry> Hierarchy<'registry> {
             Action::Select(parent) if self.moving.is_some() => return self.move_to(parent),
             Action::Select(id) => self.document.selected = id,
             Action::Cancel => {
-                if self.dialog.take().is_none() && self.moving.take().is_none() {
+                if self.dialog.take().is_none()
+                    && self.panel.take().is_none()
+                    && self.moving.take().is_none()
+                {
                     self.document.selected = None;
                 }
             }
@@ -293,6 +338,9 @@ impl<'registry> Hierarchy<'registry> {
                 _ => false,
             };
         }
+        if self.panel.is_some() {
+            return key == KeyCode::Escape && self.apply(Action::Cancel);
+        }
         match key {
             KeyCode::Escape => self.apply(Action::Cancel),
             KeyCode::F2 if self.moving.is_none() => self.apply(Action::Rename),
@@ -325,7 +373,7 @@ impl<'registry> Hierarchy<'registry> {
                 if let Some(action) = actions.hit(pointer) {
                     return self.apply(action);
                 }
-                if self.dialog.is_some() {
+                if self.dialog.is_some() || self.panel.is_some() {
                     return false;
                 }
                 if contains(layout.scene, pointer)
@@ -346,7 +394,21 @@ impl<'registry> Hierarchy<'registry> {
                     ScrollDelta::Lines(_, y) => (y * 3.0).round() as isize,
                     ScrollDelta::Pixels(_, y) => (y / (26.0 * f64::from(scale))).round() as isize,
                 };
-                let (offset, max) = if contains(layout.rows, point) {
+                let (offset, max) = if let Some(panel) = self.panel {
+                    if !contains(layout.panel, point) {
+                        return false;
+                    }
+                    let count = match panel {
+                        Panel::Assets(target) => {
+                            self.document.assets.entries(target.is_some()).len()
+                        }
+                        Panel::Console => preview.diagnostics.len(),
+                    };
+                    (
+                        &mut self.panel_offset,
+                        count.saturating_sub(layout.visible_panel_rows()),
+                    )
+                } else if contains(layout.rows, point) {
                     (
                         &mut self.offset,
                         self.document.len().saturating_sub(layout.visible_rows()),
@@ -481,6 +543,83 @@ mod tests {
         assert_eq!(state.document.selected, Some(root));
         assert_eq!(state.document.name(root), "Старт");
         assert_eq!(state.document.hierarchy()[1].id, child);
+    }
+
+    #[test]
+    fn assigns_a_mesh_by_guid_and_repairs_a_missing_reference() {
+        let registry = crate::document::registry();
+        let directory = tempfile::tempdir().unwrap();
+        let scene_path = directory.path().join("props.scene.ron");
+        let assets = directory.path().join("assets");
+        std::fs::create_dir(&assets).unwrap();
+        let mesh_path = assets.join("marker.gltf");
+        let source = include_bytes!("../../../crates/asset/tests/fixtures/marker.gltf");
+        std::fs::write(&mesh_path, source).unwrap();
+        std::fs::write(
+            assets.join("marker.bin"),
+            include_bytes!("../../../crates/asset/tests/fixtures/marker.bin"),
+        )
+        .unwrap();
+        std::fs::write(assets.join("notes.txt"), "Incompatible with a mesh field").unwrap();
+
+        let mut state = Hierarchy::new(Document::new(&registry));
+        state.document.add().unwrap();
+        let id = state.document.selected.unwrap();
+        state.document.rename(id, "Marker").unwrap();
+        state.document.save(&scene_path).unwrap();
+        let guid = state.document.assets.entries(true)[0].0;
+        assert_eq!(state.document.assets.entries(false).len(), 3);
+        assert_eq!(state.document.assets.entries(true).len(), 1);
+        let incompatible = state.document.assets.entries(false)[2].0;
+        assert!(
+            state
+                .document
+                .assign_mesh(id, "mesh", Some(incompatible))
+                .is_err()
+        );
+
+        let layout = Layout::new(Vec2::new(960.0, 630.0));
+        let mut preview = Preview::new();
+        assert!(click(
+            &mut state,
+            &mut preview,
+            f64::from(layout.inspector.min.x + 12.0),
+            f64::from(layout.inspector.min.y + 62.0),
+        ));
+        assert!(matches!(
+            state.panel,
+            Some(Panel::Assets(Some((_, "mesh"))))
+        ));
+        assert!(click(&mut state, &mut preview, 45.0, 160.0));
+        assert!(state.panel.is_none());
+        state.document.save(&scene_path).unwrap();
+        state.document.open(&scene_path).unwrap();
+        let saved = state
+            .document
+            .truth()
+            .object(id)
+            .unwrap()
+            .property("mesh")
+            .unwrap();
+        assert_eq!(saved.read::<crate::assets::MeshAsset>().unwrap().0, guid);
+
+        let region = Some([200, 140, 600, 400]);
+        assert_eq!(preview.update(&state.document, region), None);
+        assert!(!preview.scene.objects.is_empty());
+        std::fs::remove_file(&mesh_path).unwrap();
+        state.document.refresh_assets();
+        for _ in 0..2 {
+            assert_eq!(preview.update(&state.document, region), None);
+            assert!(preview.scene.objects.is_empty());
+            assert_eq!(preview.diagnostics.len(), 1);
+            assert_eq!(preview.diagnostics[0].0, id);
+            assert!(preview.diagnostics[0].1.contains(&format!("mesh {guid}")));
+        }
+        std::fs::write(&mesh_path, source).unwrap();
+        state.document.refresh_assets();
+        assert_eq!(preview.update(&state.document, region), None);
+        assert!(preview.diagnostics.is_empty());
+        assert!(!preview.scene.objects.is_empty());
     }
 
     #[test]

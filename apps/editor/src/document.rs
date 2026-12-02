@@ -11,7 +11,10 @@ use engine_core::{
 };
 use engine_scene::{ObjectId, SceneTypeName, Truth, TruthError};
 
-use crate::inspector::{field_editor, register_fields};
+use crate::{
+    assets::{Assets, MeshAsset},
+    inspector::{field_editor, register_fields, register_ron},
+};
 
 #[allow(dead_code)]
 #[derive(Reflect)]
@@ -24,6 +27,8 @@ struct LevelNode {
         tooltip = "World-space coordinates as (x, y, z)."
     )]
     position: [f32; 3],
+    #[reflect(display_name = "Mesh", tooltip = "Static glTF asset from the project.")]
+    mesh: MeshAsset,
 }
 
 pub fn registry() -> TypeRegistry {
@@ -32,6 +37,7 @@ pub fn registry() -> TypeRegistry {
         .register_reflect::<LevelNode>()
         .insert_metadata(SceneTypeName("rgine.level_node"));
     register_fields(&mut registry);
+    register_ron::<MeshAsset>(&mut registry, |_| Ok(()));
     registry
 }
 
@@ -46,6 +52,7 @@ pub struct Document<'registry> {
     saved_at: usize,
     revision: u64,
     pub selected: Option<ObjectId>,
+    pub assets: Assets,
 }
 
 impl<'registry> Document<'registry> {
@@ -56,12 +63,15 @@ impl<'registry> Document<'registry> {
             saved_at: 0,
             revision: 0,
             selected: None,
+            assets: Assets::default(),
         }
     }
 
     pub fn reset(&mut self) {
+        self.assets.refresh(None);
         *self = Self {
             revision: self.revision + 1,
+            assets: std::mem::take(&mut self.assets),
             ..Self::new(self.truth.registry())
         };
     }
@@ -114,6 +124,39 @@ impl<'registry> Document<'registry> {
         self.revision
     }
 
+    pub fn refresh_assets(&mut self) {
+        self.assets.refresh(self.path.as_deref());
+        self.revision += 1;
+    }
+
+    pub fn assign_mesh(
+        &mut self,
+        id: ObjectId,
+        name: &str,
+        guid: Option<engine_asset::AssetGuid>,
+    ) -> Result<(), String> {
+        if !self
+            .fields(id)
+            .iter()
+            .any(|field| field.name == name && crate::assets::mesh_field(field))
+        {
+            return Err(format!("{name} is not a mesh field."));
+        }
+        let before = self.truth.journal().len();
+        match guid {
+            Some(guid) => {
+                self.assets.mesh(guid).map_err(|error| error.to_string())?;
+                self.truth.set_property(id, name, &MeshAsset(guid))
+            }
+            None => self.truth.clear_property(id, name),
+        }
+        .map_err(|error| error.to_string())?;
+        if self.truth.journal().len() != before {
+            self.revision += 1;
+        }
+        Ok(())
+    }
+
     pub fn path(&self) -> Option<&Path> {
         self.path.as_deref()
     }
@@ -147,7 +190,7 @@ impl<'registry> Document<'registry> {
         self.truth = truth;
         self.path = Some(path);
         self.saved_at = 0;
-        self.revision += 1;
+        self.refresh_assets();
         Ok(())
     }
 
@@ -172,7 +215,11 @@ impl<'registry> Document<'registry> {
             Ok(path)
         })()
         .map_err(|error| format!("{}: {error}", path.display()))?;
+        let changed_path = self.path.as_ref() != Some(&saved);
         self.path = Some(saved);
+        if changed_path {
+            self.refresh_assets();
+        }
         self.saved_at = self.truth.journal().len();
         Ok(())
     }
