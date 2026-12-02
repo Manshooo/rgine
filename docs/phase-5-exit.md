@@ -24,6 +24,4 @@ CI runs the startup command in a fresh process under a virtual X11 display
 with a Vulkan software driver. The check requires the first presented frame
 of an empty project within three seconds.
 
-[Issue #193](https://github.com/Manshooo/rgine/issues/193) tracks project
-integration and isolated Play for games. See the
-[editor README](../apps/editor/README.md) for the current authoring workflow.
+See the [editor README](../apps/editor/README.md) for project Play checks.

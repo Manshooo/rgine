@@ -80,3 +80,5 @@ These are checked by `cargo xtask check-deps` in CI, not stated as convention:
 - a backend crate is named only by its owner. `engine-platform` owns `winit`, `engine-render` owns `wgpu`, and `engine-physics` owns `rapier3d` (ADR 0009, ADR 0014 and ADR 0026);
 - a macro crate (`engine-core-macros` or `engine-ecs-macros`) is named only by the crate that owns it, per ADR 0011;
 - the public API surface and serialized schemas match their recorded snapshots, per ADR 0005 (not yet implemented; due with Phase 7).
+
+The editor must build independently of game templates. The dependency check rejects transitive runtime paths from the editor into `templates/`. Games integrate through the [project Play contract](adr/0041-project-editor-contract.md).

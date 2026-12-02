@@ -6,6 +6,7 @@ mod compiled;
 mod compiler;
 #[cfg(feature = "authoring")]
 mod incremental;
+pub mod project;
 #[cfg(feature = "authoring")]
 mod truth;
 

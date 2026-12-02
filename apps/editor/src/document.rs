@@ -34,6 +34,7 @@ struct LevelNode {
     rotation: [f32; 3],
     #[reflect(display_name = "Scale", tooltip = "Positive X, Y, Z scale factors.")]
     scale: Scale,
+    components: engine_scene::project::ProjectComponents,
 }
 
 pub fn registry() -> TypeRegistry {
@@ -66,6 +67,7 @@ pub struct Document<'registry> {
     revision: u64,
     pub selected: Option<ObjectId>,
     pub assets: Assets,
+    pub project: crate::project::Project,
 }
 
 impl<'registry> Document<'registry> {
@@ -77,6 +79,7 @@ impl<'registry> Document<'registry> {
             revision: 0,
             selected: None,
             assets: Assets::default(),
+            project: Default::default(),
         }
     }
 
@@ -84,6 +87,7 @@ impl<'registry> Document<'registry> {
         self.assets.refresh(None);
         *self = Self {
             revision: self.revision + 1,
+            project: std::mem::take(&mut self.project),
             assets: std::mem::take(&mut self.assets),
             ..Self::new(self.truth.registry())
         };
@@ -133,6 +137,38 @@ impl<'registry> Document<'registry> {
             .ok_or_else(|| format!("No editor is registered for {}.", field.type_name))?;
         let before = self.truth.journal().len();
         (editor.edit)(&mut self.truth, id, field, input)?;
+        self.finish_edit(before);
+        Ok(())
+    }
+
+    pub fn component_values(
+        &self,
+        id: ObjectId,
+    ) -> Result<engine_scene::project::ProjectComponents, String> {
+        crate::project::attachments(self.truth.object(id).ok_or("Missing node")?)
+    }
+
+    pub fn update_component(
+        &mut self,
+        id: ObjectId,
+        index: usize,
+        edit: Option<(usize, &str)>,
+    ) -> Result<(), String> {
+        let (name, schema) = self.project.component(index)?;
+        let mut values = self.component_values(id)?;
+        if let Some((index, input)) = edit {
+            let (key, default) = schema.iter().nth(index).ok_or("Unknown field")?;
+            values
+                .get_mut(name)
+                .ok_or("Component is absent")?
+                .insert(key.clone(), crate::project::parse(default, input)?);
+        } else {
+            values.entry(name.clone()).or_insert_with(|| schema.clone());
+        }
+        let before = self.truth.journal().len();
+        self.truth
+            .set_property(id, "components", &values)
+            .map_err(|e| e.to_string())?;
         self.finish_edit(before);
         Ok(())
     }
@@ -202,6 +238,46 @@ impl<'registry> Document<'registry> {
     }
 
     pub fn open(&mut self, path: &Path) -> Result<(), String> {
+        let path = path
+            .canonicalize()
+            .map_err(|e| format!("{}: {e}", path.display()))?;
+        let manifest = if path.is_dir() {
+            path.join("project.ron")
+        } else {
+            path
+        };
+        if manifest
+            .file_name()
+            .is_some_and(|name| name == "project.ron")
+        {
+            let project = crate::project::Project::open(&manifest)?;
+            if let Some(scene) = &project.scene {
+                self.open_scene(&project.root.join(scene), Some(&project))?;
+            } else {
+                self.reset();
+            }
+            self.project = project;
+        } else {
+            let owner = manifest
+                .ancestors()
+                .skip(1)
+                .map(|dir| dir.join("project.ron"))
+                .find(|file| file.is_file());
+            let project = owner
+                .as_deref()
+                .map(crate::project::Project::open)
+                .transpose()?;
+            self.open_scene(&manifest, project.as_ref())?;
+            self.project = project.unwrap_or_default();
+        }
+        Ok(())
+    }
+
+    fn open_scene(
+        &mut self,
+        path: &Path,
+        project: Option<&crate::project::Project>,
+    ) -> Result<(), String> {
         let opened = (|| -> Result<_, Box<dyn std::error::Error>> {
             let path = fs::canonicalize(path)?;
             let scene = fs::read_to_string(&path)?;
@@ -209,6 +285,9 @@ impl<'registry> Document<'registry> {
             // Truth decodes fragments lazily. Check the editor's names before
             // replacing the current document so invalid files remain repairable.
             for (_, node) in truth.objects() {
+                if let Some(project) = project {
+                    project.validate(&crate::project::attachments(node)?)?;
+                }
                 if let Some(name) = node.property("name")
                     && let Err(error) = name.read::<String>()
                     && !matches!(error, TruthError::PropertyType { .. })

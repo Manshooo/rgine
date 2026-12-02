@@ -174,11 +174,15 @@ impl Actions {
         let file_width = (toolbar_width * 0.63).min(496.0);
         list.buttons(
             Vec2::new(16.0, 39.0),
-            file_width / 3.0,
+            file_width / 4.0,
             &[
                 ("New level", Action::New),
                 ("Open", Action::Open),
                 ("Save", Action::Save),
+                (
+                    if state.play.is_some() { "Stop" } else { "Play" },
+                    Action::Play,
+                ),
             ],
         );
         list.buttons(
@@ -193,6 +197,7 @@ impl Actions {
         );
         for item in &mut list.0 {
             let disabled = match item.action {
+                Some(Action::Play) => state.document.project.play.is_none(),
                 Some(Action::Undo) => state.document.truth().journal().is_empty(),
                 Some(Action::Redo) => !state.document.truth().can_redo(),
                 _ => false,
@@ -281,16 +286,39 @@ impl Actions {
     }
 
     fn inspector(&mut self, state: &Hierarchy<'_>, layout: &Layout, id: engine_scene::ObjectId) {
-        let truth = state.document.truth();
-        let Some(object) = truth.object(id) else {
-            return;
-        };
-        let fields = state.document.fields(id);
+        let rows = Self::inspector_rows(state, id);
         let visible = layout.visible_fields();
         let first = state
             .inspector_offset
-            .min(fields.len().saturating_sub(visible));
-        for (index, field) in fields.iter().skip(first).take(visible).enumerate() {
+            .min(rows.len().saturating_sub(visible));
+        for (index, (label, action)) in rows.into_iter().skip(first).take(visible).enumerate() {
+            self.0.push(Item {
+                bounds: rect(
+                    layout.inspector.min.x,
+                    layout.inspector.min.y + ROW_HEIGHT * index as f32,
+                    layout.inspector.max.x - layout.inspector.min.x,
+                    ROW_HEIGHT - 1.0,
+                ),
+                label,
+                detail: None,
+                indent: 9.0,
+                color: if action.is_some() { BUTTON } else { PANEL },
+                action,
+            });
+        }
+    }
+
+    pub fn inspector_rows(
+        state: &Hierarchy<'_>,
+        id: engine_scene::ObjectId,
+    ) -> Vec<(String, Option<Action>)> {
+        let truth = state.document.truth();
+        let Some(object) = truth.object(id) else {
+            return Vec::new();
+        };
+        let fields = state.document.fields(id);
+        let mut rows = Vec::new();
+        for field in fields.iter().filter(|field| field.name != "components") {
             let editor = field_editor(truth.registry(), field);
             let value = match (editor, object.property(field.name)) {
                 (None, _) => "Read only".to_owned(),
@@ -302,20 +330,28 @@ impl Actions {
             let action = editor
                 .filter(|_| state.moving.is_none())
                 .map(|_| Action::EditField(id, field.name));
-            self.0.push(Item {
-                bounds: rect(
-                    layout.inspector.min.x,
-                    layout.inspector.min.y + ROW_HEIGHT * index as f32,
-                    layout.inspector.max.x - layout.inspector.min.x,
-                    ROW_HEIGHT - 1.0,
-                ),
-                label: format!("{}  ·  {value}", label(field)),
-                detail: None,
-                indent: 9.0,
-                color: if action.is_some() { BUTTON } else { PANEL },
-                action,
-            });
+            rows.push((format!("{}  ·  {value}", label(field)), action));
         }
+        match state.document.component_values(id) {
+            Ok(values) => {
+                for (c, (name, schema)) in state.document.project.components.iter().enumerate() {
+                    if let Some(fields) = values.get(name) {
+                        rows.push((name.clone(), None));
+                        for (f, (key, default)) in schema.iter().enumerate() {
+                            let value = crate::project::display(fields.get(key).unwrap_or(default));
+                            rows.push((
+                                format!("{key}  ·  {value}"),
+                                Some(Action::Component(id, c, Some(f))),
+                            ));
+                        }
+                    } else {
+                        rows.push((format!("+ {name}"), Some(Action::Component(id, c, None))));
+                    }
+                }
+            }
+            Err(error) => rows.push((error, None)),
+        }
+        rows
     }
 
     fn buttons(&mut self, start: Vec2, width: f32, items: &[(&str, Action)]) {

@@ -26,6 +26,8 @@ pub(crate) enum Action {
     Delete,
     Select(Option<ObjectId>),
     EditField(ObjectId, &'static str),
+    Play,
+    Component(ObjectId, usize, Option<usize>),
     BrowseAssets,
     RefreshAssets,
     AssignMesh(Option<AssetGuid>),
@@ -45,6 +47,7 @@ pub(crate) enum Panel {
 
 #[derive(Clone, Copy)]
 enum Prompt {
+    Component(ObjectId, usize, usize),
     New,
     Open,
     Save,
@@ -68,9 +71,10 @@ pub(crate) struct Dialog {
 impl Dialog {
     pub fn heading(&self, dirty: bool) -> &'static str {
         match self.prompt {
+            Prompt::Component(..) => "Edit component property",
             Prompt::New => "Discard changes and create a new level?",
             Prompt::Open if dirty => "Open a level and discard unsaved changes?",
-            Prompt::Open => "Open level",
+            Prompt::Open => "Open project or scene",
             Prompt::Save => "Save level",
             Prompt::Rename(_) => "Rename node",
             Prompt::EditField { label, .. } => label,
@@ -85,7 +89,7 @@ impl Dialog {
             Prompt::Open => "Open",
             Prompt::Save => "Save",
             Prompt::Rename(_) => "Rename",
-            Prompt::EditField { .. } => "Apply",
+            Prompt::EditField { .. } | Prompt::Component(..) => "Apply",
             Prompt::Delete(_) => "Delete",
             Prompt::Quit => "Close",
         }
@@ -110,6 +114,7 @@ pub(crate) struct Hierarchy<'registry> {
     pub panel_offset: usize,
     pub gizmo: Gizmo,
     pub exit: bool,
+    pub play: Option<crate::project::Play>,
     pointer: Option<Vec2>,
     control_keys: [bool; 2],
 }
@@ -127,6 +132,7 @@ impl<'registry> Hierarchy<'registry> {
             panel_offset: 0,
             gizmo: Gizmo::default(),
             exit: false,
+            play: None,
             pointer: None,
             control_keys: [false; 2],
         }
@@ -162,9 +168,13 @@ impl<'registry> Hierarchy<'registry> {
         };
         let entry = dialog.entry.as_deref().unwrap_or_default();
         match dialog.prompt {
+            Prompt::Component(id, c, f) => {
+                self.document.update_component(id, c, Some((f, entry)))?
+            }
             Prompt::New => self.reset(),
             Prompt::Open => {
                 self.document.open(Path::new(entry))?;
+                self.play = None;
                 self.moving = None;
                 self.offset = 0;
                 self.inspector_offset = 0;
@@ -183,6 +193,7 @@ impl<'registry> Hierarchy<'registry> {
     }
 
     fn reset(&mut self) {
+        self.play = None;
         self.document.reset();
         self.moving = None;
         self.offset = 0;
@@ -205,6 +216,24 @@ impl<'registry> Hierarchy<'registry> {
         self.notice.clear();
         let selected = self.document.selected;
         match action {
+            Action::Play => {
+                if self.play.take().is_none() {
+                    self.play = Some(self.document.project.start(self.document.truth())?);
+                }
+            }
+            Action::Component(id, component, None) => {
+                self.document.update_component(id, component, None)?
+            }
+            Action::Component(id, component, Some(field)) => {
+                let (name, schema) = self.document.project.component(component)?;
+                let (key, default) = schema.iter().nth(field).ok_or("Unknown field")?;
+                let values = self.document.component_values(id)?;
+                let value = values.get(name).and_then(|v| v.get(key)).unwrap_or(default);
+                self.prompt(
+                    Prompt::Component(id, component, field),
+                    Some(crate::project::display(value)),
+                );
+            }
             Action::New if self.document.is_dirty() => self.prompt(Prompt::New, None),
             Action::New => self.reset(),
             Action::Open => self.prompt(Prompt::Open, Some(self.path_text())),
@@ -292,6 +321,19 @@ impl<'registry> Hierarchy<'registry> {
             Action::Confirm => return self.confirm(),
         }
         Ok(())
+    }
+
+    pub fn poll_play(&mut self) -> bool {
+        let Some(play) = &mut self.play else {
+            return false;
+        };
+        self.notice = match play.status() {
+            Ok(None) => return false,
+            Ok(Some(status)) => format!("Play exited with {status}"),
+            Err(error) => error.to_string(),
+        };
+        self.play = None;
+        true
     }
 
     fn move_to(&mut self, parent: Option<ObjectId>) -> Result<(), String> {
@@ -466,12 +508,10 @@ impl<'registry> Hierarchy<'registry> {
                 } else if contains(layout.inspector, point)
                     && let Some(id) = self.document.selected
                 {
+                    let count = Actions::inspector_rows(self, id).len();
                     (
                         &mut self.inspector_offset,
-                        self.document
-                            .fields(id)
-                            .len()
-                            .saturating_sub(layout.visible_fields()),
+                        count.saturating_sub(layout.visible_fields()),
                     )
                 } else {
                     return false;
