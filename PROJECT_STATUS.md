@@ -1,5 +1,5 @@
 # Project status
-**Date**: 2026-12-03
+**Date**: 2026-12-04
 **Milestone**: 6 - Launcher + Packaging + Audio
 **Version**: 0.1.0-dev
 
@@ -78,17 +78,15 @@ and its runtime payloads. The Android package includes the same payload layout
 under `assets/` and uses a project-local debug signature. See the
 [platformer packaging commands](templates/platformer-3d/README.md#android).
 
-The Windows x64 release opened the packaged level on DX12 after relocation.
-On native Linux x64, the relocated package opened the level on Vulkan
-llvmpipe. Coin collection produced one captured cue in each of two editor
-Play sessions and in the packaged game.
-[Linux verification](docs/phase-6-package-verification.md).
+The relocated Windows x64 and Linux x64 packages opened the level and
+produced the coin cue. Both signed Android APKs opened the level, accepted
+touch input and produced the cue on an Android 35 AVD. The arm64 APK ran
+with Android's ABI translation. The relocated macOS arm64 and Intel packages
+both rendered their first frame on Metal on GitHub's hosted VMs.
+[Package verification](docs/phase-6-package-verification.md)
 
-The Android arm64 APK passed signature and contents verification with Build
-Tools 35.0.0. Device execution and macOS packaging still need verification.
-
-Phase 6 remains open for the remaining package launches and hardware audio
-checks. [Phase 6 milestone](https://github.com/Manshooo/rgine/milestone/7)
+The package launch matrix has evidence for all six targets on `phase-6`.
+[Phase 6 milestone](https://github.com/Manshooo/rgine/milestone/7)
 [Package launch matrix](https://github.com/Manshooo/rgine/issues/106)
 
 ## Deferred
