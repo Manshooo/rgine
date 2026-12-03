@@ -1,4 +1,4 @@
-# ADR 0042: Moving reference frames for planetary surface poses
+# ADR 0042: Rigid poses in moving reference frames
 
 - Status: Proposed
 - Date: 2026-12-03
@@ -6,45 +6,47 @@
 
 ## Context
 
-In Arcanists a landing pad stays fixed on a rotating planet while the camera
-can follow another planet. Switching the expedition from one frame to another
-must preserve its position and attitude at the instant of the switch. Kilima's
-roughly 1,000 cells around the equator give a gameplay scale for judging a
-position error. [Arcanists milestone plan](../post-mvp-arcanists.md)
+A pose can be local to a moving object. A crate at rest on a ferry keeps its
+deck coordinates as the ferry turns. If a simulation starts tracking the
+crate relative to the harbour, the coordinates change while its physical
+position and orientation at that instant stay the same. The same operation
+lets a camera on shore view the crate without changing its attachment.
 
 ## Decision
 
 A simulation pose carries a frame ID, a position in metres and a unit
 quaternion mapping object-local axes into that frame. Use right-handed axes,
 active rotations, radians and double precision throughout the conversion.
-Each system has one star-centred root with fixed axes. Each body has a frame
-at its centre with axes that rotate with its surface. Identify it by its
-stable simulation body ID within the system. Reloading a scene or selecting
-a different camera preserves those IDs. An unknown ID or a conversion between
-unrelated roots is an error. Surface attachments retain their body-local pose.
+Each collection of related frames shares a reference frame called its root.
+The application chooses the root and defines the origin and axes of each
+moving frame. The conversion needs only a stable frame ID and the frame's
+rigid pose in the root at the requested instant. Frame IDs are scoped to
+their root and survive scene reloads and camera changes. An unknown frame or
+a conversion between unrelated roots is an error. An attachment keeps its
+local pose as its frame moves.
 
 Evaluate all frame origins, orientations and input poses at one explicit
 game instant. Tick zero is the initial state. For a completed fixed tick
 `n`, elapsed game time is `n * fixed_step_duration` from that epoch. A
 conversion reads one snapshot and never advances the clock. Two switches on
-the same tick therefore use the same body poses, including during catch-up.
+the same tick therefore use the same frame poses, including during catch-up.
 The [fixed-step runner](../../crates/app/src/simulation.rs) supplies the step
 index and duration. Clock and pause policy belong to [#137](https://github.com/Manshooo/rgine/issues/137).
 
-Let `O_F` be frame F's origin in star coordinates and `Q_F` its rotation
-into star axes at that tick. For the star these are zero and identity.
+Let `O_F` be frame F's origin in root coordinates and `Q_F` its rotation
+into root axes at that tick. For the root these are zero and identity.
 For a pose `(p, q)` in F, convert to G as follows. Quaternion products apply
 the right operand first, and `rotate(Q, v)` rotates a column vector.
 
 ```text
-p_star = O_F + rotate(Q_F, p)          q_star = Q_F * q
-p_G = rotate(inverse(Q_G), p_star - O_G)
-q_G = normalize(inverse(Q_G) * q_star)
+p_root = O_F + rotate(Q_F, p)          q_root = Q_F * q
+p_G = rotate(inverse(Q_G), p_root - O_G)
+q_G = normalize(inverse(Q_G) * q_root)
 ```
 
 A frame switch replaces the frame ID, position and orientation together.
 Scale belongs to mesh or scene transforms. An ECS parent can introduce scale
-or shear, so using its affine inverse to switch planets would change the
+or shear, so using its affine inverse to switch frames could change the
 meaning of a metre. The scene hierarchy continues to compose visual parts
 within their local scene. [ADR 0037](0037-runtime-transform-hierarchies.md)
 
@@ -56,12 +58,17 @@ subtract the eye position in double precision, then narrow the displacement
 and object orientation to the renderer's single-precision model transform.
 Apply the inverse eye orientation in the view matrix, with zero eye
 translation. The camera looks along local negative Z. This applies the eye
-offset once and preserves small offsets near the landing pad. Writing
-star-space positions into single-precision scene transforms before
-subtraction can lose a whole cell. The render snapshot is disposable and
+offset once and preserves small displacements near the camera. Rounding
+large root-space coordinates before subtraction can erase the separation
+between nearby objects. The render snapshot is disposable and
 the headless simulation keeps its frame-local poses. [Current scene extraction](../../crates/app/src/scene.rs)
 
-## Precision experiment for #134
+## Example and precision experiment for #134
+
+In the Arcanists example, choose the star as the root and attach a frame to
+the centre and rotating axes of each planet. A landing pad keeps its pose in
+that planet's frame. Kilima's roughly 1,000 equatorial cells supply a local
+length scale for this experiment. [Arcanists milestone plan](../post-mvp-arcanists.md)
 
 Use a headless fixture with two spherical bodies of radius 1,000 m. The
 synthetic radius gives metre-scale cells, and the large orbital radii stress
@@ -97,15 +104,16 @@ equal. Require `angle ≤ s/(1,000 × radius) ≈ 6.283 × 10⁻⁶ rad`, so a p
 one radius from the origin moves by at most the same budget. Apply the
 position bound also to the near-camera check after narrowing. Report the
 observed maxima with tick and conversion leg, units, fixture command and
-pass/fail. These limits are proposed acceptance thresholds. The executable
+pass/fail. These limits apply to this fixture. The executable
 experiment and its measurements are the remaining deliverables in #134.
 
 ## Consequences
 
 Headless systems and scene extraction can share one conversion contract.
-Arcanists supplies the prescribed motion and chooses the active camera.
+Applications supply frame poses and choose the active camera. Motion can
+come from gameplay, physics or an authored trajectory.
 Runtime integration and repeated-switch tests follow in [#135](https://github.com/Manshooo/rgine/issues/135).
 Keeping only an absolute single-precision pose would simplify extraction,
 but at 10¹⁰ m adjacent binary32 coordinates are already 1,024 m apart. A
-camera-relative simulation origin would make camera changes rewrite colony
-state. Keeping each colony in its body's frame avoids that dependency.
+camera-relative simulation origin would make camera changes rewrite simulation
+poses. Keeping attachments in their own frames avoids that dependency.
