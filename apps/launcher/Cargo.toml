@@ -8,5 +8,6 @@ repository.workspace = true
 
 [dependencies]
 engine-cli = { path = "../../crates/engine-cli", version = "0.1.0" }
-ron = "0.10"
+
+[dev-dependencies]
 tempfile = "3"

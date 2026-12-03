@@ -40,3 +40,44 @@ fn projects_survive_restart_and_editor_launch_failure() {
             .success()
     );
 }
+
+#[test]
+fn prompts_for_destination_and_uses_the_user_data_directory() {
+    use std::{io::Write, process::Stdio};
+    let temp = tempfile::tempdir().unwrap();
+    let command = || {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_engine-launcher"));
+        cmd.current_dir(temp.path())
+            .env_remove("RGINE_LAUNCHER_HOME")
+            .env("LOCALAPPDATA", temp.path())
+            .env("XDG_DATA_HOME", temp.path())
+            .env("RGINE_EDITOR", temp.path().join("missing-editor"));
+        cmd
+    };
+    assert!(command().arg("list").output().unwrap().status.success());
+    assert!(temp.path().join("rgine/launcher").is_dir());
+    let mut child = command()
+        .args(["new", "--engine"])
+        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+        .stdin(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all("\nМоя игра\n".as_bytes())
+        .unwrap();
+    let result = child.wait_with_output().unwrap();
+    let diagnostic = String::from_utf8(result.stderr).unwrap();
+    assert!(diagnostic.contains("Project directory:"));
+    assert!(diagnostic.contains("missing-editor"), "{diagnostic}");
+    let project = temp.path().join("Моя игра");
+    assert!(project.join("project.ron").is_file());
+    let list = command().arg("list").output().unwrap();
+    assert_eq!(
+        String::from_utf8(list.stdout).unwrap().trim_end(),
+        format!("1\t{}", project.canonicalize().unwrap().display())
+    );
+}

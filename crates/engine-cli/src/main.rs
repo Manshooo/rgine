@@ -8,14 +8,32 @@ fn main() -> ExitCode {
     let command = args.next();
     if command.as_deref().is_some_and(|command| command == "new") {
         let args: Vec<_> = args.collect();
-        let [template, destination, flag, engine] = args.as_slice() else {
+        let (template, destination, engine) = match args.as_slice() {
+            [template, flag, engine] if flag == "--engine" => (template, None, engine),
+            [template, path, flag, engine] if flag == "--engine" => (template, Some(path), engine),
+            _ => return new_usage(),
+        };
+        let Some(template) = template.to_str() else {
             return new_usage();
         };
-        let Some(template) = template.to_str().filter(|_| flag == "--engine") else {
-            return new_usage();
+        let create = || -> Result<_, Box<dyn std::error::Error>> {
+            let destination = match destination {
+                Some(path) => std::path::PathBuf::from(path),
+                None => engine_cli::prompt_directory()?,
+            };
+            let project = engine_cli::create_project(Path::new(engine), template, &destination)?;
+            let registration_error = |error: String| {
+                format!(
+                    "Created {} but could not register it: {error}",
+                    project.display()
+                )
+            };
+            let dir = engine_cli::projects::state_dir().map_err(&registration_error)?;
+            engine_cli::projects::remember(&dir, &project)
+                .map_err(|error| registration_error(error.to_string()))?;
+            Ok(project)
         };
-        return match engine_cli::create_project(Path::new(engine), template, Path::new(destination))
-        {
+        return match create() {
             Ok(project) => {
                 println!("Created {template} project at {}.", project.display());
                 ExitCode::SUCCESS
@@ -72,6 +90,6 @@ fn main() -> ExitCode {
 }
 
 fn new_usage() -> ExitCode {
-    eprintln!("usage: engine-cli new <template> <project-directory> --engine <engine-checkout>");
+    eprintln!("usage: engine-cli new <template> [<project-directory>] --engine <engine-checkout>");
     ExitCode::from(2)
 }

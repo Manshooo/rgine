@@ -12,6 +12,10 @@ fn engine() -> PathBuf {
 
 fn create(engine: &Path, template: &str, output: &Path) -> Output {
     Command::new(env!("CARGO_BIN_EXE_engine-cli"))
+        .env(
+            "RGINE_LAUNCHER_HOME",
+            output.parent().unwrap().join("launcher-state"),
+        )
         .arg("new")
         .arg(template)
         .arg(output)
@@ -32,6 +36,11 @@ fn creates_a_standalone_platformer() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+
+    let projects =
+        engine_cli::projects::read_projects(&temp.path().join("launcher-state/projects.ron"))
+            .unwrap();
+    assert_eq!(projects, [project.canonicalize().unwrap()]);
 
     #[derive(Deserialize)]
     struct ProjectManifest {
