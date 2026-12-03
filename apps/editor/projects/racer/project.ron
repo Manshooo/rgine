@@ -6,5 +6,9 @@
         scene: Some("level.scene.ron"),
         components: {"Vehicle": {"stride": Number(0.6)}},
         play: Some((executable: "../../../../target/debug/examples/project_game", args: ["racer"])),
+        tools: {
+            "build": (executable: "cargo", args: ["build", "--locked", "-p", "engine-app", "--example", "project_game"]),
+            "profile": (executable: "../../../../target/debug/examples/project_game", args: ["racer", "--profile", "{snapshot}"]),
+        },
     ),
 )

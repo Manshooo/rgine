@@ -1,0 +1,17 @@
+(
+    schema_version: 2,
+    objects: {
+        "7308cd77-b43b-410a-a0df-94e0b4c3a648": (
+            object_type: (name: "rgine.level_node", version: 1),
+            parent: None,
+            properties: {
+                "name": "Track marker",
+                "position": (1.5, 2.0, 0.0),
+                "scale": (0.6, 0.6, 0.6),
+                "material": (color: (1.0, 0.5, 0.1), metallic: 0.1, roughness: 0.4),
+                "body": Dynamic,
+                "collider": (half_extents: (0.3, 0.3, 0.3), sensor: false),
+            },
+        ),
+    },
+)

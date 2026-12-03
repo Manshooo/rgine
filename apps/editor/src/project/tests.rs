@@ -1,4 +1,5 @@
 use super::*;
+mod subsystems;
 use crate::document::{Document, registry};
 use engine_ecs::Component;
 use engine_scene::CompiledScene;
@@ -70,7 +71,7 @@ fn two_projects_edit_save_reopen_and_restart_native_worlds() {
         launch.executable = std::env::current_exe().unwrap();
         launch.args = vec!["--exact".into(), "project::tests::native_game".into()];
         for _ in 0..2 {
-            let mut play = doc.project.start(doc.truth()).unwrap();
+            let mut play = doc.project.start(&doc.snapshot().unwrap()).unwrap();
             assert!(play.child.wait().unwrap().success());
             let snapshot_dir = play._directory.path().to_owned();
             drop(play);

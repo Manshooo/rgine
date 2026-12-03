@@ -22,4 +22,85 @@ pub struct ProjectNode {
     pub scale: Option<[f32; 3]>,
     pub mesh: Option<String>,
     pub components: ProjectComponents,
+    /// Settings authored in the editor's subsystem panels.
+    #[serde(default)]
+    pub systems: NodeSystems,
+}
+
+/// Optional built-in settings. Older scenes and project-specific hosts can omit them.
+#[derive(Default, Debug, Serialize, Deserialize)]
+pub struct NodeSystems {
+    /// Perspective lens on this node's transform.
+    pub camera: Option<CameraSettings>,
+    /// Directional lighting for the game view.
+    pub light: Option<LightSettings>,
+    /// PBR surface for the node's geometry.
+    pub material: Option<MaterialSettings>,
+    /// Motion model of the node's rigid body.
+    pub body: Option<Body>,
+    /// Collision volume in local space when attached to a body.
+    pub collider: Option<BoxCollider>,
+    /// XML widget tree for a game overlay.
+    pub layout: Option<String>,
+    /// CSS applied to this node's widget tree.
+    pub style: Option<String>,
+    /// Physical key name assigned to the game's action.
+    pub input: Option<String>,
+    /// Resolved source path for the audio clip assigned to this node.
+    pub audio: Option<std::path::PathBuf>,
+}
+
+/// Perspective projection parameters in world units and degrees.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CameraSettings {
+    /// Vertical field of view in degrees.
+    pub fov_degrees: f32,
+    /// Distance to the near clipping plane.
+    pub near: f32,
+    /// Distance to the far clipping plane.
+    pub far: f32,
+}
+
+/// A white directional light.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LightSettings {
+    /// World-space vector pointing toward the light.
+    pub direction: [f32; 3],
+    /// Nonnegative linear light intensity.
+    pub intensity: f32,
+}
+
+/// Surface parameters in the metallic-roughness workflow.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialSettings {
+    /// Linear RGB base color.
+    pub color: [f32; 3],
+    /// Metalness from zero to one.
+    pub metallic: f32,
+    /// Perceptual roughness from zero to one.
+    pub roughness: f32,
+}
+
+/// Authored rigid body motion model.
+#[derive(Debug, Serialize, Deserialize)]
+pub enum Body {
+    /// Immovable body.
+    Fixed,
+    /// Body advanced by the physics simulation.
+    Dynamic,
+    /// Body moved by game logic.
+    Kinematic,
+}
+
+/// Box collision or overlap volume.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoxCollider {
+    /// Distances from the center to the faces along each axis.
+    pub half_extents: [f32; 3],
+    /// Report overlaps without blocking motion.
+    pub sensor: bool,
 }

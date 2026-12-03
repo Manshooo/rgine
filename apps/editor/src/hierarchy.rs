@@ -11,11 +11,21 @@ use crate::{
     gizmo::{Gizmo, Handles, Mode},
     inspector::{field_editor, label},
     preview::Preview,
+    project::Setting,
+    systems::Section,
     view::{Actions, Layout},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Action {
+    Systems,
+    Section(Section),
+    Setting(Setting),
+    Tool(&'static str),
+    Place(AssetGuid),
+    Override(ObjectId, &'static str),
+    SetAudio(ObjectId, Option<AssetGuid>),
+    Audition(AssetGuid),
     New,
     Open,
     Save,
@@ -41,12 +51,16 @@ pub(crate) enum Action {
 
 #[derive(Clone, Copy)]
 pub(crate) enum Panel {
+    Systems,
+    Section(Section),
     Assets(Option<(ObjectId, &'static str)>),
     Console,
 }
 
 #[derive(Clone, Copy)]
 enum Prompt {
+    Setting(Setting),
+    Override(ObjectId, &'static str),
     Component(ObjectId, usize, usize),
     New,
     Open,
@@ -71,6 +85,9 @@ pub(crate) struct Dialog {
 impl Dialog {
     pub fn heading(&self, dirty: bool) -> &'static str {
         match self.prompt {
+            Prompt::Setting(_) => "Save project launch setting",
+            Prompt::Override(_, "position") => "Override prefab root position (x, y, z)",
+            Prompt::Override(..) => "Override prefab root name",
             Prompt::Component(..) => "Edit component property",
             Prompt::New => "Discard changes and create a new level?",
             Prompt::Open if dirty => "Open a level and discard unsaved changes?",
@@ -85,6 +102,7 @@ impl Dialog {
 
     pub fn confirm_label(&self) -> &'static str {
         match self.prompt {
+            Prompt::Setting(_) | Prompt::Override(..) => "Apply",
             Prompt::New => "New level",
             Prompt::Open => "Open",
             Prompt::Save => "Save",
@@ -98,6 +116,7 @@ impl Dialog {
     pub fn help(&self) -> Option<&'static str> {
         match self.prompt {
             Prompt::EditField { help, .. } => Some(help),
+            Prompt::Override(..) => Some("Apply an empty value to inherit the source field."),
             _ => None,
         }
     }
@@ -115,6 +134,9 @@ pub(crate) struct Hierarchy<'registry> {
     pub gizmo: Gizmo,
     pub exit: bool,
     pub play: Option<crate::project::Play>,
+    pub job: Option<crate::project::Play>,
+    pub log: std::collections::VecDeque<String>,
+    last_poll: std::time::Instant,
     pointer: Option<Vec2>,
     control_keys: [bool; 2],
 }
@@ -133,6 +155,9 @@ impl<'registry> Hierarchy<'registry> {
             gizmo: Gizmo::default(),
             exit: false,
             play: None,
+            job: None,
+            log: Default::default(),
+            last_poll: std::time::Instant::now(),
             pointer: None,
             control_keys: [false; 2],
         }
@@ -168,6 +193,8 @@ impl<'registry> Hierarchy<'registry> {
         };
         let entry = dialog.entry.as_deref().unwrap_or_default();
         match dialog.prompt {
+            Prompt::Setting(field) => self.document.save_setting(field, entry)?,
+            Prompt::Override(id, field) => self.document.override_prefab(id, field, entry)?,
             Prompt::Component(id, c, f) => {
                 self.document.update_component(id, c, Some((f, entry)))?
             }
@@ -175,6 +202,8 @@ impl<'registry> Hierarchy<'registry> {
             Prompt::Open => {
                 self.document.open(Path::new(entry))?;
                 self.play = None;
+                self.job = None;
+                self.log.clear();
                 self.moving = None;
                 self.offset = 0;
                 self.inspector_offset = 0;
@@ -194,6 +223,7 @@ impl<'registry> Hierarchy<'registry> {
 
     fn reset(&mut self) {
         self.play = None;
+        self.job = None;
         self.document.reset();
         self.moving = None;
         self.offset = 0;
@@ -216,9 +246,75 @@ impl<'registry> Hierarchy<'registry> {
         self.notice.clear();
         let selected = self.document.selected;
         match action {
+            Action::Systems => self.show_panel(Panel::Systems),
+            Action::Section(s) => self.show_panel(Panel::Section(s)),
+            Action::Place(guid) => {
+                self.document.place_prefab(guid)?;
+                self.panel = None;
+            }
+            Action::Override(id, field) => {
+                let (resolved, _) = self.document.resolved()?;
+                let node = resolved.object(id).ok_or("Missing prefab root")?;
+                let value = if field == "position" {
+                    crate::project::read::<[f32; 3]>(node, field)?
+                        .map(|v| ron::to_string(&v).unwrap())
+                        .unwrap_or_else(|| "(0,0,0)".into())
+                } else {
+                    crate::project::read::<String>(node, field)?.unwrap_or_default()
+                };
+                self.prompt(Prompt::Override(id, field), Some(value));
+            }
+            Action::Setting(field) => self.prompt(
+                Prompt::Setting(field),
+                Some(self.document.project.setting(field)),
+            ),
+            Action::SetAudio(id, guid) => {
+                let value = if let Some(guid) = guid {
+                    self.document.assets.wav(guid)?;
+                    ron::to_string(&guid).map_err(|e| e.to_string())?
+                } else {
+                    String::new()
+                };
+                self.document.edit_field(id, "audio", &value)?;
+            }
+            Action::Audition(guid) => {
+                if self.job.as_ref().is_some_and(|job| job.label != "Audition") {
+                    return Err("Another tool is running".into());
+                }
+                let path = self.document.assets.wav(guid)?;
+                self.job = Some(crate::assets::audition(&path)?);
+                self.notice = format!("Auditioning {}", path.display());
+            }
+            Action::Tool("cook") => {
+                self.document.refresh_assets();
+                let n = self.document.assets.cook(&self.document.project.root)?;
+                self.notice = format!("Cooked {n} meshes");
+                self.record(self.notice.clone());
+            }
+            Action::Tool("reload") => {
+                let play = self
+                    .play
+                    .as_ref()
+                    .ok_or("Start Play before sending a reload")?;
+                play.reload(&self.document.snapshot()?)?;
+                self.notice = "Published reload snapshot to Play".into();
+                self.record(self.notice.clone());
+            }
+            Action::Tool(tool) => {
+                if self.job.is_some() {
+                    return Err("Another tool is running".into());
+                }
+                self.job = Some(
+                    self.document
+                        .project
+                        .tool(tool, || self.document.snapshot())?,
+                );
+                self.notice = format!("Started {tool}");
+                self.record(self.notice.clone());
+            }
             Action::Play => {
                 if self.play.take().is_none() {
-                    self.play = Some(self.document.project.start(self.document.truth())?);
+                    self.play = Some(self.document.project.start(&self.document.snapshot()?)?);
                 }
             }
             Action::Component(id, component, None) => {
@@ -289,13 +385,21 @@ impl<'registry> Hierarchy<'registry> {
                         .object(id)
                         .and_then(|object| object.property(name))
                         .and_then(|value| (editor.format)(value).ok())
-                        .unwrap_or_default();
+                        .unwrap_or_else(|| {
+                            crate::systems::Section::default_input(name)
+                                .unwrap_or_default()
+                                .into()
+                        });
                     self.prompt(
                         Prompt::EditField {
                             id,
                             name,
                             label: label(field),
-                            help: field.editor.tooltip.unwrap_or(field.type_name),
+                            help: if Section::default_input(name).is_some() {
+                                "Apply an empty value to remove this setting."
+                            } else {
+                                field.editor.tooltip.unwrap_or(field.type_name)
+                            },
                         },
                         Some(value),
                     );
@@ -324,16 +428,43 @@ impl<'registry> Hierarchy<'registry> {
     }
 
     pub fn poll_play(&mut self) -> bool {
-        let Some(play) = &mut self.play else {
+        if self.play.is_none() && self.job.is_none()
+            || self.last_poll.elapsed() < std::time::Duration::from_millis(100)
+        {
             return false;
-        };
-        self.notice = match play.status() {
-            Ok(None) => return false,
-            Ok(Some(status)) => format!("Play exited with {status}"),
-            Err(error) => error.to_string(),
-        };
-        self.play = None;
-        true
+        }
+        self.last_poll = std::time::Instant::now();
+        let mut messages = Vec::new();
+        for slot in [&mut self.play, &mut self.job] {
+            let Some(job) = slot else { continue };
+            let status = job.status();
+            match job.output() {
+                Ok(text) => {
+                    messages.extend(text.lines().map(|line| format!("{} · {line}", job.label)))
+                }
+                Err(e) => messages.push(e.to_string()),
+            }
+            let finished = match status {
+                Ok(None) => continue,
+                Ok(Some(status)) => format!("{} exited with {status}", job.label),
+                Err(e) => format!("{}: {e}", job.label),
+            };
+            self.notice = finished.clone();
+            messages.push(finished);
+            *slot = None;
+        }
+        let changed = !messages.is_empty();
+        for msg in messages {
+            self.record(msg);
+        }
+        changed
+    }
+
+    fn record(&mut self, line: String) {
+        if self.log.len() == 128 {
+            self.log.pop_front();
+        }
+        self.log.push_back(line);
     }
 
     fn move_to(&mut self, parent: Option<ObjectId>) -> Result<(), String> {
@@ -349,6 +480,7 @@ impl<'registry> Hierarchy<'registry> {
     fn apply(&mut self, action: Action) -> bool {
         let selected = self.document.selected;
         if let Err(error) = self.act(action) {
+            self.record(error.clone());
             self.notice = error;
         }
         if self.document.selected != selected {
@@ -494,7 +626,10 @@ impl<'registry> Hierarchy<'registry> {
                         Panel::Assets(target) => {
                             self.document.assets.entries(target.is_some()).len()
                         }
-                        Panel::Console => preview.diagnostics.len(),
+                        Panel::Console => preview.diagnostics.len() + self.log.len(),
+                        Panel::Section(_) | Panel::Systems => {
+                            Actions::panel_rows(self, panel).len()
+                        }
                     };
                     (
                         &mut self.panel_offset,
@@ -570,4 +705,51 @@ impl<'registry> Hierarchy<'registry> {
 
 pub(crate) fn contains(rect: Rect, point: Vec2) -> bool {
     rect.min.cmple(point).all() && point.cmplt(rect.max).all()
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+    use std::{
+        fs,
+        time::{Duration, Instant},
+    };
+
+    #[test]
+    #[ignore = "plays a short WAV using the Windows desktop audio backend"]
+    fn audio_panel_assigns_reopens_and_auditions_clip() {
+        let registry = crate::document::registry();
+        let dir = tempfile::tempdir().unwrap();
+        let assets = dir.path().join("assets");
+        fs::create_dir(&assets).unwrap();
+        fs::write(
+            assets.join("start.wav"),
+            include_bytes!("../projects/racer/assets/start.wav"),
+        )
+        .unwrap();
+        let scene = dir.path().join("clip.scene.ron");
+        let mut state = Hierarchy::new(Document::new(&registry));
+        state.act(Action::Add).unwrap();
+        state.document.save(&scene).unwrap();
+        let id = state.document.selected.unwrap();
+        let panel = Panel::Section(Section::Audio);
+        let assign = Actions::panel_rows(&state, panel)[0].1.unwrap();
+        state.act(assign).unwrap();
+        state.act(Action::Save).unwrap();
+        state.document.open(&scene).unwrap();
+        assert_eq!(state.document.selected, Some(id));
+        let audition = Actions::panel_rows(&state, panel)[0].1.unwrap();
+        assert!(matches!(audition, Action::Audition(_)));
+        state.act(audition).unwrap();
+        let start = Instant::now();
+        while state.job.is_some() && start.elapsed() < Duration::from_secs(10) {
+            state.poll_play();
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(
+            state.job.is_none() && state.notice.ends_with("exit code: 0"),
+            "{:?}",
+            state.log
+        );
+    }
 }

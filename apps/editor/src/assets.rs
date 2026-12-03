@@ -64,6 +64,42 @@ impl Assets {
         self.index.as_ref()?.get(guid)
     }
 
+    pub fn path(&self, guid: AssetGuid) -> Result<PathBuf, String> {
+        if let Some(error) = &self.error {
+            return Err(error.clone());
+        }
+        let asset = self
+            .source(guid)
+            .ok_or_else(|| format!("Missing asset {guid}"))?;
+        Ok(self.root.join(&asset.path))
+    }
+
+    pub fn wav(&self, guid: AssetGuid) -> Result<PathBuf, String> {
+        let path = self.path(guid)?;
+        if !path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("wav"))
+        {
+            return Err(format!("Expected a WAV clip, found {}", path.display()));
+        }
+        path.canonicalize()
+            .map_err(|e| format!("{}: {e}", path.display()))
+    }
+
+    pub fn cook(&self, project: &Path) -> Result<usize, String> {
+        if let Some(error) = &self.error {
+            return Err(error.clone());
+        }
+        let cache = engine_asset::ImportCache::new(project.join(".rgine/cooked"));
+        let entries = self.entries(true);
+        for (_, asset) in &entries {
+            let path = self.root.join(&asset.path);
+            engine_asset::gltf_prop::import(&path, &cache, &asset.importer_settings)
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+        }
+        Ok(entries.len())
+    }
+
     pub fn mesh(&self, guid: AssetGuid) -> std::io::Result<(PathBuf, &SourceAsset)> {
         if let Some(error) = &self.error {
             return Err(std::io::Error::other(error.as_str()));
@@ -79,4 +115,36 @@ impl Assets {
         }
         Ok((self.root.join(&source.path), source))
     }
+}
+
+pub fn audition(path: &Path) -> Result<crate::project::Play, String> {
+    use std::process::Command;
+    #[cfg(windows)]
+    let cmd = {
+        use std::os::windows::process::CommandExt;
+        let mut cmd = Command::new("powershell.exe");
+        // Passing the open file also supports verbatim Windows paths which SoundPlayer
+        // otherwise attempts to interpret as a URI.
+        let file = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        cmd.creation_flags(0x08000000).stdin(file).args([
+            "-NoProfile", "-NonInteractive", "-Command",
+            "$ErrorActionPreference = 'Stop'; $player = [System.Media.SoundPlayer]::new([Console]::OpenStandardInput()); $player.Load(); $player.PlaySync()",
+        ]);
+        cmd
+    };
+    #[cfg(not(windows))]
+    let cmd = {
+        let mut cmd = Command::new(if cfg!(target_os = "macos") {
+            "afplay"
+        } else {
+            "aplay"
+        });
+        cmd.arg(path).stdin(std::process::Stdio::null());
+        cmd
+    };
+    crate::project::Play::launch(
+        cmd,
+        tempfile::tempdir().map_err(|e| e.to_string())?,
+        "Audition",
+    )
 }
