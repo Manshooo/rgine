@@ -114,7 +114,8 @@ Audio is the first use of the extension points in
 audio implementation through a plugin. [ADR 0046](adr/0046-kira-audio-backend.md)
 selects Kira for the standard backend and sets Android API 26 as the minimum.
 
-The package command supports archived assets, editable loose files and exclusions.
+The package command supports archived assets, loose files and exclusions on
+Windows, Linux, macOS and Android. Desktop installations keep loose files editable.
 The accepted design also covers project-defined configuration and optional saves.
 See [ADR 0044](adr/0044-game-configuration-and-saves.md).
 

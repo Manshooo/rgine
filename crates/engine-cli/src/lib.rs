@@ -2,7 +2,7 @@
 
 mod new_project;
 
-pub use new_project::create_project;
+pub use new_project::{PROJECT_TEMPLATES, create_project};
 
 pub mod projects;
 

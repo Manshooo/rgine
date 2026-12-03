@@ -7,15 +7,19 @@ cargo build --locked -p engine-launcher -p engine-editor
 cargo run --locked -p engine-launcher -- new --engine .
 ~~~
 
-At the prompt, enter the new project directory, including its name. Absolute paths
+Choose **Empty Project** or **3D Platformer**, then enter the new project
+directory, including its name. Absolute paths
 and paths relative to the current directory are supported. Enter paths with spaces
-without surrounding quotes. For scripts, pass the destination explicitly with
-`new ../my-game --engine .`.
+without surrounding quotes. For scripts, pass both values with
+`new ../my-game --engine . --template empty` or use `--template platformer-3d`.
+An explicit destination without a template keeps the platformer default.
 
-The terminal launcher creates the standalone platformer using the same template generator as
-`engine-cli new`, remembers the project, then opens its `project.ron` with the editor built in the selected checkout. Close the editor to return to the terminal.
-The generated manifest currently opens an empty editor document. The standalone game
-loads its level from `assets/level.scene.ron`.
+The terminal launcher shares its template generator with `engine-cli new`.
+It remembers the project and opens its `project.ron` with the editor built
+in the selected checkout. Close the editor to return to the terminal.
+Empty Project opens a blank scene from `assets/level.scene.ron` for editing.
+The platformer opens a blank editor document and provides a standalone game
+that loads its own level from `assets/level.scene.ron`.
 
 ~~~sh
 cargo run --locked -p engine-launcher -- list
@@ -27,7 +31,7 @@ Numbers follow registration order. Opening a project again preserves its files a
 Projects remain listed if the editor executable is missing. Build the selected editor and retry `reopen`, or choose another installation.
 
 The launcher creates its per-user directory on first start. Both the launcher and
-`engine-cli new platformer-3d [<directory>] --engine .` register projects in the
+`engine-cli new <empty|platformer-3d> [<directory>] --engine .` register projects in the
 same list. Each entry points to the project directory. Its `project.ron` contains
 the project name, manifest schema version, and engine version.
 

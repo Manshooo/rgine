@@ -2,13 +2,14 @@ use engine_cli::projects::{read_projects, remember, state_dir};
 use std::{
     env,
     ffi::OsString,
+    io::{self, Write},
     path::{Path, PathBuf},
     process::{Command, ExitCode},
 };
 
 mod engines;
 
-const USAGE: &str = "engine-launcher list | new [<directory>] --engine <checkout> | open <directory> | reopen <number> | select-engine <directory> <engine-editor>";
+const USAGE: &str = "engine-launcher list | new [<directory>] --engine <checkout> [--template <id>] | open <directory> | reopen <number> | select-engine <directory> <engine-editor>";
 
 fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     let dir = state_dir()?;
@@ -26,17 +27,33 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     let (project, checkout) = match args {
         [] => return list(&registry),
         [cmd] if cmd == "list" => return list(&registry),
-        [cmd, flag, engine] if cmd == "new" && flag == "--engine" => {
-            let path = engine_cli::prompt_directory()?;
+        [cmd, args @ ..] if cmd == "new" => {
+            let (args, selected) = match args.split_last_chunk::<2>() {
+                Some((base, [flag, id])) if flag == "--template" => (
+                    base,
+                    Some(id.to_str().ok_or("Expected a UTF-8 template ID")?),
+                ),
+                _ => (args, None),
+            };
+            let (path, engine) = match args {
+                [flag, engine] if flag == "--engine" => (None, engine),
+                [path, flag, engine] if flag == "--engine" => (Some(path), engine),
+                _ => return Err(USAGE.into()),
+            };
+            let template = match (selected, path) {
+                (Some(id), _) => id,
+                (None, Some(_)) => "platformer-3d",
+                (None, None) => prompt_template()?,
+            };
+            let path = match path {
+                Some(path) => PathBuf::from(path),
+                None => engine_cli::prompt_directory()?,
+            };
             (
-                engine_cli::create_project(engine.as_ref(), "platformer-3d", &path)?,
+                engine_cli::create_project(engine.as_ref(), template, &path)?,
                 Some(engine),
             )
         }
-        [cmd, path, flag, engine] if cmd == "new" && flag == "--engine" => (
-            engine_cli::create_project(engine.as_ref(), "platformer-3d", path.as_ref())?,
-            Some(engine),
-        ),
         [cmd, path] if cmd == "open" => (PathBuf::from(path), None),
         [cmd, number] if cmd == "reopen" => {
             let index = number
@@ -86,6 +103,39 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("Editor exited with {status} for {}", manifest.display()).into());
     }
     Ok(())
+}
+
+fn prompt_template() -> io::Result<&'static str> {
+    for (index, (id, label)) in engine_cli::PROJECT_TEMPLATES.iter().enumerate() {
+        eprintln!("{}  {label} ({id})", index + 1);
+    }
+    let mut line = String::new();
+    loop {
+        eprint!("Project template: ");
+        io::stderr().flush()?;
+        line.clear();
+        if io::stdin().read_line(&mut line)? == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "Project creation cancelled",
+            ));
+        }
+        let id = line.trim();
+        if let Some((id, _)) = id
+            .parse::<usize>()
+            .ok()
+            .and_then(|index| index.checked_sub(1))
+            .and_then(|index| engine_cli::PROJECT_TEMPLATES.get(index))
+            .or_else(|| {
+                engine_cli::PROJECT_TEMPLATES
+                    .iter()
+                    .find(|(name, _)| *name == id)
+            })
+        {
+            return Ok(id);
+        }
+        eprintln!("Enter a template number or ID.");
+    }
 }
 
 fn manifest(project: &Path) -> Result<PathBuf, String> {

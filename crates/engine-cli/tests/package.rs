@@ -1,4 +1,8 @@
-#![cfg(any(windows, all(target_os = "linux", target_arch = "x86_64")))]
+#![cfg(any(
+    windows,
+    target_os = "macos",
+    all(target_os = "linux", target_arch = "x86_64")
+))]
 
 use std::{env, fs, process::Command};
 
@@ -40,10 +44,12 @@ fn main() {
     )
     .unwrap();
 
-    let target = if cfg!(windows) {
-        "windows-x64"
-    } else {
-        "linux-x64"
+    let target = match (env::consts::OS, env::consts::ARCH) {
+        ("windows", _) => "windows-x64",
+        ("linux", "x86_64") => "linux-x64",
+        ("macos", "x86_64") => "macos-x64",
+        ("macos", "aarch64") => "macos-arm64",
+        _ => unreachable!(),
     };
     let package = || {
         Command::new(env!("CARGO_BIN_EXE_engine-cli"))
@@ -87,6 +93,28 @@ fn main() {
     assert!(
         stderr.contains(target) && stderr.contains("smoke sentinel"),
         "{stderr}"
+    );
+    assert!(!dist.exists());
+}
+
+#[test]
+fn android_package_reports_a_missing_sdk_without_creating_output() {
+    let project = tempfile::tempdir().unwrap();
+    let dist = project.path().join("dist");
+    let output = Command::new(env!("CARGO_BIN_EXE_engine-cli"))
+        .env_remove("ANDROID_HOME")
+        .env_remove("ANDROID_SDK_ROOT")
+        .arg("package")
+        .arg(project.path())
+        .args(["--target", "android-arm64", "--out"])
+        .arg(&dist)
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        error.contains("android-arm64") && error.contains("ANDROID_HOME"),
+        "{error}"
     );
     assert!(!dist.exists());
 }

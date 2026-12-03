@@ -7,12 +7,25 @@ use std::{
 use serde::Serialize;
 use toml_edit::{DocumentMut, Item, Table, value};
 
+pub const PROJECT_TEMPLATES: &[(&str, &str)] = &[
+    ("empty", "Empty Project"),
+    ("platformer-3d", "3D Platformer"),
+];
+
+const EMPTY_SCENE: &str = "assets/level.scene.ron";
+
 #[derive(Serialize)]
 struct ProjectManifest<'a> {
     schema_version: u32,
     name: &'a str,
     engine_version: String,
     game_id: String,
+    editor: EditorManifest,
+}
+
+#[derive(Serialize)]
+struct EditorManifest {
+    scene: Option<&'static str>,
 }
 
 /// Copy a named template from the selected engine checkout into a new project directory.
@@ -24,9 +37,14 @@ pub fn create_project(
     template: &str,
     destination: &Path,
 ) -> Result<PathBuf, String> {
-    if template != "platformer-3d" {
+    if !PROJECT_TEMPLATES.iter().any(|(id, _)| *id == template) {
         return Err(format!(
-            "unknown project template {template:?}; available template: platformer-3d"
+            "unknown project template {template:?}; available templates: {}",
+            PROJECT_TEMPLATES
+                .iter()
+                .map(|(id, _)| *id)
+                .collect::<Vec<_>>()
+                .join(", ")
         ));
     }
     let name = destination
@@ -46,12 +64,30 @@ pub fn create_project(
     if output.starts_with(&source) {
         return Err(at(&output, "destination must be outside the template"));
     }
-    let (cargo_manifest, engine_version) = standalone_manifest(&engine, &source)?;
+    let workspace_path = engine.join("Cargo.toml");
+    let checkout = read_manifest(&workspace_path)?;
+    let workspace = checkout
+        .get("workspace")
+        .and_then(Item::as_table)
+        .ok_or_else(|| at(&workspace_path, "expected an engine workspace"))?;
+    let package = workspace
+        .get("package")
+        .and_then(Item::as_table)
+        .ok_or_else(|| at(&workspace_path, "missing workspace.package"))?;
+    let empty = template == "empty";
     let manifest = ProjectManifest {
         schema_version: 1,
         name: &name.to_string_lossy(),
-        engine_version,
+        engine_version: engine_version(package).ok_or_else(|| {
+            at(
+                &workspace_path,
+                "expected a major.minor.patch engine version",
+            )
+        })?,
         game_id: engine_asset::AssetGuid::new_v4().to_string(),
+        editor: EditorManifest {
+            scene: empty.then_some(EMPTY_SCENE),
+        },
     };
     let project_manifest = ron::ser::to_string_pretty(&manifest, ron::ser::PrettyConfig::default())
         .map_err(|error| at(&output, error))?;
@@ -61,16 +97,29 @@ pub fn create_project(
         .tempdir_in(&parent)
         .map_err(|error| at(&parent, error))?;
     let project = staged.path();
-    write(&project.join("Cargo.toml"), &cargo_manifest)?;
     write(&project.join("project.ron"), &project_manifest)?;
-    for entry in ["build.rs", "assets", "src"] {
-        copy_entry(&source.join(entry), &project.join(entry))?;
+    if !empty {
+        let cargo = standalone_manifest(&engine, &source, workspace, package)?;
+        write(&project.join("Cargo.toml"), &cargo)?;
+        for entry in ["build.rs", "src"] {
+            copy_entry(&source.join(entry), &project.join(entry))?;
+        }
+        let rules = source.join("package.ron");
+        if rules.try_exists().map_err(|error| at(&rules, error))? {
+            copy_entry(&rules, &project.join("package.ron"))?;
+        }
+        let android = source.join("android/AndroidManifest.xml");
+        if android.try_exists().map_err(|error| at(&android, error))? {
+            fs::create_dir(project.join("android")).map_err(|error| at(project, error))?;
+            copy_entry(&android, &project.join("android/AndroidManifest.xml"))?;
+        }
+        copy_entry(
+            &engine.join("rust-toolchain.toml"),
+            &project.join("rust-toolchain.toml"),
+        )?;
     }
-    let rules = source.join("package.ron");
-    if rules.try_exists().map_err(|error| at(&rules, error))? {
-        copy_entry(&rules, &project.join("package.ron"))?;
-    }
-    for entry in ["rust-toolchain.toml", "LICENSE-APACHE", "LICENSE-MIT"] {
+    copy_entry(&source.join("assets"), &project.join("assets"))?;
+    for entry in ["LICENSE-APACHE", "LICENSE-MIT"] {
         copy_entry(&engine.join(entry), &project.join(entry))?;
     }
     write(&project.join(".gitignore"), "/target\n.rgine/\n")?;
@@ -81,18 +130,8 @@ pub fn create_project(
     Ok(output)
 }
 
-fn standalone_manifest(engine: &Path, template: &Path) -> Result<(String, String), String> {
-    let workspace_path = engine.join("Cargo.toml");
-    let checkout = read_manifest(&workspace_path)?;
-    let engine_workspace = checkout
-        .get("workspace")
-        .and_then(Item::as_table)
-        .ok_or_else(|| at(&workspace_path, "expected an engine workspace"))?;
-    let package = engine_workspace
-        .get("package")
-        .and_then(Item::as_table)
-        .ok_or_else(|| at(&workspace_path, "missing workspace.package"))?;
-    let version = package
+fn engine_version(package: &Table) -> Option<String> {
+    package
         .get("version")
         .and_then(Item::as_str)
         .and_then(|version| {
@@ -100,12 +139,15 @@ fn standalone_manifest(engine: &Path, template: &Path) -> Result<(String, String
             let (minor, _) = rest.split_once('.')?;
             Some(format!("{major}.{minor}"))
         })
-        .ok_or_else(|| {
-            at(
-                &workspace_path,
-                "expected a major.minor.patch engine version",
-            )
-        })?;
+}
+
+fn standalone_manifest(
+    engine: &Path,
+    template: &Path,
+    engine_workspace: &Table,
+    package: &Table,
+) -> Result<String, String> {
+    let workspace_path = engine.join("Cargo.toml");
     let available = engine_workspace
         .get("dependencies")
         .and_then(Item::as_table)
@@ -172,7 +214,7 @@ fn standalone_manifest(engine: &Path, template: &Path) -> Result<(String, String
     workspace.insert("package", Item::Table(inherited_package));
     workspace.insert("dependencies", Item::Table(inherited));
     manifest.insert("workspace", Item::Table(workspace));
-    Ok((manifest.to_string(), version))
+    Ok(manifest.to_string())
 }
 
 fn read_manifest(path: &Path) -> Result<DocumentMut, String> {

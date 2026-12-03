@@ -18,7 +18,7 @@ cargo run --locked -p platformer-3d
 
 Pause freezes movement and physics while the menu accepts input. **Restart level** returns to the start, clears the checkpoint and restores the coins.
 
-Cargo resolves the platform and coin prefabs from `assets/level.scene.ron` during the build. The executable embeds the compiled scene, the XML/CSS interface and the [ABeeZee font](assets/fonts/ABeeZee-OFL.txt). The HUD, pause menu and gameplay input use the same paths in the desktop game and the fixed-step tests.
+Cargo resolves the platform and coin prefabs from `assets/level.scene.ron` during the build. The development executable embeds the compiled scene, the XML/CSS interface and the [ABeeZee font](assets/fonts/ABeeZee-OFL.txt). The HUD, pause menu and gameplay input use the same paths in the desktop game and the fixed-step tests.
 
 ```sh
 cargo test --locked -p platformer-3d
@@ -28,17 +28,33 @@ cargo test --locked -p platformer-3d
 
 The APK requires Android 8.0 (API 26) or later for the AAudio output used by Kira.
 
-Use Android SDK Platform 35, Build Tools 35.0.0, the NDK, Python 3.9 or newer, and a JDK with `keytool` on the path. Set `ANDROID_HOME` to the SDK. The package script uses NDK 27.1.12297006 by default and accepts `--ndk` or `ANDROID_NDK_HOME` for a different installation. On Windows, run it from a Visual Studio Developer PowerShell.
+Use Android SDK Platform 35, Build Tools 35.0.0, Platform-Tools for `adb`, and a
+JDK with `jar` and `keytool` available via `JAVA_HOME` or on the path.
+Set `ANDROID_HOME` to the SDK. The package command uses NDK 27.1.12297006 by
+default. Set `ANDROID_NDK_HOME` to use another NDK installation. On Windows,
+run from a Visual Studio Developer PowerShell.
 
 ```sh
 rustup target add aarch64-linux-android
-python templates/platformer-3d/android/package.py arm64-v8a
-adb install -r target/platformer-android/platformer-arm64-v8a.apk
+cargo run --locked -p engine-cli -- package ../my-game --target android-arm64 --out ../my-game-android
+adb install -r ../my-game-android/game.apk
 adb shell am start -n dev.rgine.platformer/android.app.NativeActivity
 ```
 
-Use the `x86_64-linux-android` Rust target and `x86_64` package argument for an x86-64 emulator. The script prints the APK path and signs it with a local debug key.
-The APK includes the `triple_buffer` source notice at `assets/licenses/triple_buffer.txt`.
+Pass `templates/platformer-3d` as the project path to package the repository sample.
+For x86-64 emulators, install Rust's `x86_64-linux-android` target and pass
+`--target android-x64`. The command signs `game.apk` with a project-local debug
+key. Keep `.rgine/android/debug.keystore` to install later builds over the same
+app. Choose a unique application ID in `android/AndroidManifest.xml` when
+shipping a derived game or installing it alongside the sample.
+
+The APK contains the native library under `lib/<ABI>/`, the compiled archive
+at `assets/game.pak` and any loose files under `assets/`. The packaged game
+loads both archived and loose payloads from the APK, including the
+compiled scene. The `triple_buffer` source notice is at
+`assets/licenses/triple_buffer.txt`.
+For an older platformer project, copy the current `android/AndroidManifest.xml`
+and update its asset loader for APK assets before using the common command.
 
 Hold **Left** or **Right** and tap **Jump** with another finger. **Pause** opens the menu. Tap **Resume** or **Restart level** to continue playing. Release the previous direction and touch it again after resume.
 
@@ -67,7 +83,7 @@ cargo run --locked -p platformer-3d -- --export-pak platformer.pak
 cargo run --locked -p platformer-3d -- --pak platformer.pak
 ~~~
 
-An ordinary launch uses the embedded copy, including on Android. When an
+An ordinary development launch uses the embedded copy. When an
 external archive is requested, a missing asset reports the archive and GUID.
 Keep the font's OFL license alongside distributions.
 
@@ -111,6 +127,15 @@ a native C linker:
 cargo run --locked -p engine-cli -- package ../my-game --target linux-x64 --out ../my-game-dist
 ~~~
 
+From a macOS checkout with Xcode Command Line Tools, use the Rust target for
+the destination Mac. Apple Silicon uses `aarch64-apple-darwin` and Intel uses
+`x86_64-apple-darwin`.
+
+~~~sh
+cargo run --locked -p engine-cli -- package ../my-game --target macos-arm64 --out ../my-game-arm64
+cargo run --locked -p engine-cli -- package ../my-game --target macos-x64 --out ../my-game-x64
+~~~
+
 The command builds the project's Cargo binary in release mode and publishes a
 new output directory. Use an unused output path for each build. The directory
 contains the executable, `game.pak` and the loose files declared in `package.ron`.
@@ -118,9 +143,11 @@ The `licenses/triple_buffer.txt` notice identifies the source for the version
 resolved by Cargo. If your project patches the crate, include its corresponding
 source notice by mapping your notice to that destination in `package.ron`.
 The platformer's executable is `platformer-3d.exe` on Windows and `platformer-3d`
-on Linux. Move or copy the entire distribution directory together. Start the
-executable from any working directory. On a Linux machine with a compatible
-glibc, a graphical session and a supported graphics driver, run:
+on Linux and macOS. Move or copy the entire distribution directory together.
+Start the executable from any working directory. Linux requires a compatible
+glibc, a graphical session, a graphics driver and the ALSA runtime. An X11
+session also needs `libxkbcommon-x11.so.0`, provided by `libxkbcommon-x11-0` on
+Debian and Ubuntu. Run `platformer-3d` from the distribution directory:
 
 ~~~sh
 ./my-game-dist/platformer-3d
@@ -148,7 +175,9 @@ Alternatively, pass `--tuning <file>` to select operator-supplied rules. A
 project that excludes its tuning file can start with that argument.
 
 The package command uses the project's Cargo dependencies and its default-run
-binary (or the package name). The project build script emits
+binary (or the package name) on desktop. On Android, it builds the library as a
+`cdylib`; the NativeActivity library name in the manifest must match this library.
+The project build script emits
 `OUT_DIR/package-layout.ron`, a RON list of (destination, payload) path pairs.
 Payloads are relative to `OUT_DIR`. This contract lets other games choose their
 own build and import steps. Templates generated before this contract need an

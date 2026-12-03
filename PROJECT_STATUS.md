@@ -1,6 +1,6 @@
 # Project status
-**Date**: 2026-12-02
-**Milestone**: 5 - Editor
+**Date**: 2026-12-03
+**Milestone**: 6 - Launcher + Packaging + Audio
 **Version**: 0.1.0-dev
 
 ## Phase 0 exit
@@ -64,9 +64,27 @@ The [platformer verification](docs/phase-4-exit.md) records the desktop and Andr
 
 The [editor verification](docs/phase-5-exit.md) covers authoring, saving and reopening scenes. Undo and redo replay the Truth journal, and asset references use stable GUIDs. [Issue #193](https://github.com/Manshooo/rgine/issues/193) tracks opening game projects and running them in a general-purpose editor.
 
-## Next
+## Phase 6
 
-[Phase 6](https://github.com/Manshooo/rgine/milestone/7) covers the launcher, packaging and audio.
+The launcher and CLI share the Empty Project and 3D Platformer templates.
+The launcher remembers the installed editor selected for each project.
+The platformer uses Kira for its coin pickup cue and resolves the cue by GUID.
+
+`engine-cli package` supports Windows x64, Linux x64, Intel and Apple Silicon
+macOS, and Android arm64 and x64. The desktop package contains the executable
+and its runtime payloads. The Android package includes the same payload layout
+under `assets/` and uses a project-local debug signature. See the
+[platformer packaging commands](templates/platformer-3d/README.md#android).
+
+The Windows x64 release opened the packaged level on DX12 after relocation.
+The Linux x64 executable read the same archive after relocation. The WSL
+graphics check stopped at the Vulkan device limits and the GL surface fallback.
+The Android arm64 APK passed signature and contents verification with Build
+Tools 35.0.0. Device execution and macOS packaging still need verification.
+
+The [Phase 6 milestone](https://github.com/Manshooo/rgine/milestone/7) remains
+open while the [package launch matrix](https://github.com/Manshooo/rgine/issues/106)
+and in-game coin audio are verified.
 
 ## Deferred
 - [ ] CI checks the incremental gameplay build budget.

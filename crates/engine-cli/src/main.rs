@@ -27,7 +27,7 @@ fn main() -> ExitCode {
         }
         eprintln!(
             "usage: engine-cli package <project> --target <{}> --out <new-directory>",
-            package::DESKTOP_TARGETS
+            package::TARGETS
         );
         return ExitCode::from(2);
     }
@@ -116,5 +116,8 @@ fn main() -> ExitCode {
 
 fn new_usage() -> ExitCode {
     eprintln!("usage: engine-cli new <template> [<project-directory>] --engine <engine-checkout>");
+    for (id, label) in engine_cli::PROJECT_TEMPLATES {
+        eprintln!("  {id}: {label}");
+    }
     ExitCode::from(2)
 }

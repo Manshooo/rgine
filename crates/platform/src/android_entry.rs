@@ -35,6 +35,30 @@ pub(crate) fn take_app() -> Result<AndroidApp, PlatformError> {
     })
 }
 
+/// Read a file from the APK while the entrypoint is preparing the game, before the event loop.
+pub fn read_apk_asset(path: &str) -> std::io::Result<Vec<u8>> {
+    use std::{ffi::CString, io, io::Read};
+
+    let name = CString::new(path)?;
+    APP.with_borrow(|app| {
+        let manager = app
+            .as_ref()
+            .ok_or_else(|| io::Error::other("APK assets require the NativeActivity startup"))?
+            .asset_manager();
+        let mut asset = manager.open(&name).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("APK assets/{path} is missing"),
+            )
+        })?;
+        let mut bytes = Vec::with_capacity(asset.length());
+        asset
+            .read_to_end(&mut bytes)
+            .map_err(|error| io::Error::new(error.kind(), format!("APK assets/{path}: {error}")))?;
+        Ok(bytes)
+    })
+}
+
 /// Exports the Android NativeActivity entrypoint from a game's shared library.
 ///
 /// The supplied function takes no arguments and starts the platform loop on

@@ -3,6 +3,7 @@
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <application android:label="Platformer 3D"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+        android:extractNativeLibs="true"
         android:hasCode="false">
         <activity android:name="android.app.NativeActivity"
             android:exported="true"

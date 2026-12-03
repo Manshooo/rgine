@@ -59,6 +59,7 @@ fn creates_a_standalone_platformer() {
 
     for file in [
         "build.rs",
+        "android/AndroidManifest.xml",
         "package.ron",
         "assets/level.scene.ron",
         "assets/fonts/ABeeZee-Regular.ttf",
@@ -86,6 +87,36 @@ fn creates_a_standalone_platformer() {
         "{}",
         String::from_utf8_lossy(&metadata.stderr)
     );
+}
+
+#[test]
+fn creates_an_empty_editor_project() {
+    #[derive(Deserialize)]
+    struct Manifest {
+        editor: Editor,
+    }
+    #[derive(Deserialize)]
+    struct Editor {
+        scene: Option<PathBuf>,
+    }
+    let temp = tempfile::tempdir().unwrap();
+    let project = temp.path().join("empty game");
+    let output = create(&engine(), "empty", &project);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    let manifest: Manifest =
+        ron::from_str(&fs::read_to_string(project.join("project.ron")).unwrap()).unwrap();
+    let scene = project.join(manifest.editor.scene.unwrap());
+    let contents = fs::read_to_string(scene).unwrap();
+    let registry = Default::default();
+    let truth = engine_scene::Truth::from_ron(&registry, &contents).unwrap();
+    assert_eq!(truth.objects().count(), 0);
+    assert!(!project.join("Cargo.toml").exists());
+    assert!(!project.join("src").exists());
 }
 
 #[test]

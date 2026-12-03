@@ -67,14 +67,17 @@ fn prompts_for_destination_and_uses_the_user_data_directory() {
         .stdin
         .take()
         .unwrap()
-        .write_all("\nМоя игра\n".as_bytes())
+        .write_all("1\n\nМоя игра\n".as_bytes())
         .unwrap();
     let result = child.wait_with_output().unwrap();
     let diagnostic = String::from_utf8(result.stderr).unwrap();
+    assert!(diagnostic.contains("Empty Project") && diagnostic.contains("3D Platformer"));
     assert!(diagnostic.contains("Project directory:"));
     assert!(diagnostic.contains("missing-editor"), "{diagnostic}");
     let project = temp.path().join("Моя игра");
     assert!(project.join("project.ron").is_file());
+    assert!(project.join("assets/level.scene.ron").is_file());
+    assert!(!project.join("src").exists());
     let list = command().arg("list").output().unwrap();
     assert_eq!(
         String::from_utf8(list.stdout).unwrap().trim_end(),
