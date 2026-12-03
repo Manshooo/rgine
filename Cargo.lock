@@ -564,8 +564,9 @@ dependencies = [
 name = "engine-launcher"
 version = "0.1.0"
 dependencies = [
- "engine-app",
- "engine-core",
+ "engine-cli",
+ "ron",
+ "tempfile",
 ]
 
 [[package]]
