@@ -30,6 +30,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     let started = Instant::now();
     let mut args = std::env::args_os().skip(1);
     let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("--version")) {
+        if args.next().is_some_and(|arg| arg != "--format=plain") || args.next().is_some() {
+            return Err("usage: engine-editor --version [--format=plain]".into());
+        }
+        println!("engine-editor {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     let startup_check = first.as_ref().is_some_and(|arg| arg == "--startup-check");
     let initial_path = first.filter(|_| !startup_check).map(PathBuf::from);
     if args.next().is_some() {

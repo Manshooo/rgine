@@ -13,8 +13,7 @@ without surrounding quotes. For scripts, pass the destination explicitly with
 `new ../my-game --engine .`.
 
 The terminal launcher creates the standalone platformer using the same template generator as
-`engine-cli new`, remembers the project, then opens its `project.ron` in the sibling
-`engine-editor` executable. Close the editor to return to the terminal.
+`engine-cli new`, remembers the project, then opens its `project.ron` with the editor built in the selected checkout. Close the editor to return to the terminal.
 The generated manifest currently opens an empty editor document. The standalone game
 loads its level from `assets/level.scene.ron`.
 
@@ -25,8 +24,7 @@ cargo run --locked -p engine-launcher -- open ../another-existing-project
 ~~~
 
 Numbers follow registration order. Opening a project again preserves its files and list number.
-Projects remain listed if the editor executable is missing. Build the editor and retry
-`reopen`, or set `RGINE_EDITOR` to the path of an existing editor executable.
+Projects remain listed if the editor executable is missing. Build the selected editor and retry `reopen`, or choose another installation.
 
 The launcher creates its per-user directory on first start. Both the launcher and
 `engine-cli new platformer-3d [<directory>] --engine .` register projects in the
@@ -36,3 +34,26 @@ the project name, manifest schema version, and engine version.
 The list lives in `rgine/launcher/projects.ron` under `LOCALAPPDATA` on Windows or
 `XDG_DATA_HOME` (default `~/.local/share`) on Unix. Set `RGINE_LAUNCHER_HOME` to use a
 different launcher state directory.
+
+## Choose an installed editor
+
+From the engine checkout, select a compatible local editor executable for an existing
+project, then launch the project again:
+
+~~~sh
+cargo run --locked -p engine-launcher -- select-engine ../my-game ../rgine-0.1.2/target/release/engine-editor
+cargo run --locked -p engine-launcher -- open ../my-game
+~~~
+
+On Windows, include the executable's `.exe` extension. The launcher stores the
+selection in the user's `engines.ron`, keyed by the project's absolute manifest
+path. It queries the executable's version on selection and again before launch.
+A project requesting `0.1` accepts stable `0.1.x` editors. A full version such as
+`0.1.2` requires that exact version. A failed selection preserves the previous one.
+
+By default, `new --engine` selects the checkout's `target/debug` or `target/release`
+editor according to the launcher build profile. For custom build directories, use
+`select-engine` with the executable path. For projects without a saved selection,
+the launcher uses `RGINE_EDITOR` if set, otherwise its sibling editor. Setting
+`RGINE_EDITOR` during creation uses that fallback. Editor selection leaves the
+project's Cargo dependencies and requested engine version intact.
