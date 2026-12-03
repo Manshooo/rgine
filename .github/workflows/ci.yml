@@ -33,21 +33,71 @@ jobs:
       - run: cargo build --workspace --all-features --lib --bins --examples --locked
 
   macos:
-    name: host (macos-latest)
+    name: macOS package (${{ matrix.target }})
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
-    runs-on: macos-26-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26-intel
+            target: macos-x64
+            arch: x86_64
+          - runner: macos-26
+            target: macos-arm64
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin
       - uses: Swatinem/rust-cache@v2
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
-      - name: Build for Intel macOS
-        run: cargo build --workspace --all-features --lib --bins --examples --locked
-      - name: Build for Apple Silicon
-        run: cargo build --workspace --all-features --lib --bins --examples --locked --target aarch64-apple-darwin
+      - run: cargo build --workspace --all-features --lib --bins --examples --locked
+      - name: Package a generated platformer
+        env:
+          PACKAGE_TARGET: ${{ matrix.target }}
+          PACKAGE_ARCH: ${{ matrix.arch }}
+        run: |
+          export RGINE_LAUNCHER_HOME="$RUNNER_TEMP/launcher"
+          project="$RUNNER_TEMP/Phase 6 Platformer"
+          package="$RUNNER_TEMP/package"
+          evidence="$RUNNER_TEMP/package-evidence"
+          mkdir "$evidence"
+          cargo run --locked -p engine-cli -- new platformer-3d "$project" --engine .
+          cargo run --locked -p engine-cli -- package "$project" --target "$PACKAGE_TARGET" --out "$package"
+          test "$(lipo -archs "$package/platformer-3d")" = "$PACKAGE_ARCH"
+          test -x "$package/platformer-3d"
+          test -s "$package/game.pak"
+          cp "$project/project.ron" "$project/Cargo.lock" "$evidence/"
+          (cd "$package" && shasum -a 256 platformer-3d game.pak | tee "$evidence/sha256.txt")
+          mv "$package" "$RUNNER_TEMP/Relocated Platformer"
+          tar -czf "$evidence/$PACKAGE_TARGET.tar.gz" -C "$RUNNER_TEMP/Relocated Platformer" .
+      - name: Launch from a separate working directory
+        continue-on-error: true
+        env:
+          RUST_LOG: engine_render=debug
+        run: |
+          evidence="$RUNNER_TEMP/package-evidence"
+          cd "$(mktemp -d)"
+          "$RUNNER_TEMP/Relocated Platformer/platformer-3d" >"$evidence/launch.log" 2>&1 &
+          game=$!
+          trap 'kill "$game" 2>/dev/null || true; wait "$game" 2>/dev/null || true' EXIT
+          for ((attempt = 0; attempt < 45; attempt++)); do
+            if grep -m 1 'presented frame' "$evidence/launch.log"; then
+              exit 0
+            fi
+            kill -0 "$game" 2>/dev/null || break
+            sleep 1
+          done
+          cat "$evidence/launch.log"
+          echo '::error::The packaged game did not present a frame on this runner.'
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.target }}-package-evidence
+          path: ${{ runner.temp }}/package-evidence
+          if-no-files-found: error
 
   boundaries:
     runs-on: ubuntu-latest
