@@ -9,18 +9,30 @@ use std::{
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
+pub const DESKTOP_TARGETS: &str = "windows-x64|linux-x64";
+
 /// Create a new distribution beside a temporary staging directory on the same volume.
 pub fn run(project: &Path, target: &str, destination: &Path) -> Result<()> {
-    if target != "windows-x64" {
-        return Err(format!("unsupported target {target}; available target: windows-x64").into());
-    }
-    if !cfg!(windows) {
-        return Err("windows-x64 packaging requires a Windows host".into());
-    }
+    let triple = match target {
+        "windows-x64" if cfg!(windows) => "x86_64-pc-windows-msvc",
+        "windows-x64" => return Err("windows-x64 packaging requires a Windows host".into()),
+        "linux-x64" if cfg!(all(target_os = "linux", target_arch = "x86_64")) => {
+            "x86_64-unknown-linux-gnu"
+        }
+        "linux-x64" => return Err("linux-x64 packaging requires an x86-64 Linux host".into()),
+        _ => {
+            return Err(format!(
+                "unsupported target {target}; available targets: {DESKTOP_TARGETS}"
+            )
+            .into());
+        }
+    };
     let project = project.canonicalize()?;
     let dest = std::path::absolute(destination)?;
-    if dest.try_exists()? {
-        return Err(format!("output already exists: {}", dest.display()).into());
+    match dest.symlink_metadata() {
+        Ok(_) => return Err(format!("output already exists: {}", dest.display()).into()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error.into()),
     }
     let manifest = project.join("Cargo.toml");
     let cargo: toml_edit::DocumentMut = fs::read_to_string(&manifest)?.parse()?;
@@ -40,7 +52,7 @@ pub fn run(project: &Path, target: &str, destination: &Path) -> Result<()> {
             "build",
             "--release",
             "--target",
-            "x86_64-pc-windows-msvc",
+            triple,
             "--message-format=json-render-diagnostics",
             "--bin",
             binary,
@@ -48,20 +60,20 @@ pub fn run(project: &Path, target: &str, destination: &Path) -> Result<()> {
         .env("RGINE_PACKAGE_BUILD", "1")
         .output()
         .map_err(|e| format!("starting Cargo build: {e}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "Cargo build failed: {}",
-            String::from_utf8_lossy(&output.stderr)
-        )
-        .into());
-    }
-
     let mut outputs = HashMap::new();
     let mut artifact = None;
+    let mut diagnostics = String::new();
     for line in std::str::from_utf8(&output.stdout)?.lines() {
-        let event: serde_json::Value = serde_json::from_str(line)?;
+        let Ok(event) = serde_json::from_str::<serde_json::Value>(line) else {
+            continue;
+        };
         let id = event["package_id"].as_str().unwrap_or("");
         match event["reason"].as_str() {
+            Some("compiler-message") if !output.status.success() => {
+                if let Some(rendered) = event["message"]["rendered"].as_str() {
+                    diagnostics.push_str(rendered);
+                }
+            }
             Some("build-script-executed") => {
                 if let Some(dir) = event["out_dir"].as_str() {
                     outputs.insert(id.to_owned(), PathBuf::from(dir));
@@ -78,6 +90,14 @@ pub fn run(project: &Path, target: &str, destination: &Path) -> Result<()> {
             }
             _ => {}
         }
+    }
+    if !output.status.success() {
+        return Err(format!(
+            "Cargo build for {triple} failed ({}):\n{diagnostics}{}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr)
+        )
+        .into());
     }
     let (id, exe) = artifact.ok_or("Cargo did not report the game executable")?;
     let output = outputs
@@ -96,7 +116,7 @@ pub fn run(project: &Path, target: &str, destination: &Path) -> Result<()> {
     let staged = tempfile::Builder::new()
         .prefix(".rgine-package-")
         .tempdir_in(parent)?;
-    let copy = |source: &Path, relative: &Path| -> Result<()> {
+    let copy = |source: &Path, relative: &Path| -> Result<PathBuf> {
         let to = staged.path().join(engine_asset::relative_file(relative)?);
         fs::create_dir_all(to.parent().ok_or("missing destination parent")?)?;
         let mut input =
@@ -104,12 +124,14 @@ pub fn run(project: &Path, target: &str, destination: &Path) -> Result<()> {
         let mut file = fs::File::create_new(&to)
             .map_err(|e| format!("staging {}: {e}", relative.display()))?;
         io::copy(&mut input, &mut file)?;
-        Ok(())
+        Ok(to)
     };
-    copy(
+    let staged_exe = copy(
         &exe,
         Path::new(exe.file_name().ok_or("invalid executable filename")?),
     )?;
+    fs::set_permissions(&staged_exe, fs::metadata(&exe)?.permissions())
+        .map_err(|e| format!("setting permissions on {}: {e}", staged_exe.display()))?;
     for (dest, source) in layout {
         copy(&output.join(engine_asset::relative_file(&source)?), &dest)?;
     }

@@ -92,7 +92,7 @@ required runtime content fails the build with the asset path. Desktop builds
 can omit `touch.xml`, which Android requires. Empty rules retain the original
 asset list. The same selection applies to the embedded and exported archive.
 
-## Windows package
+## Desktop packages
 
 From a Windows engine checkout with the MSVC toolchain:
 
@@ -100,11 +100,26 @@ From a Windows engine checkout with the MSVC toolchain:
 cargo run --locked -p engine-cli -- package ../my-game --target windows-x64 --out ../my-game-dist
 ~~~
 
+From an x86-64 Linux checkout with Rust's `x86_64-unknown-linux-gnu` target and
+a native C linker:
+
+~~~sh
+cargo run --locked -p engine-cli -- package ../my-game --target linux-x64 --out ../my-game-dist
+~~~
+
 The command builds the project's Cargo binary in release mode and publishes a
 new output directory. Use an unused output path for each build. The directory
 contains the executable, `game.pak` and the loose files declared in `package.ron`.
-Start the executable directly from the distribution. It resolves its installation
-from its executable path. For example:
+The platformer's executable is `platformer-3d.exe` on Windows and `platformer-3d`
+on Linux. Move or copy the entire distribution directory together. Start the
+executable from any working directory. On a Linux machine with a compatible
+glibc, a graphical session and a supported graphics driver, run:
+
+~~~sh
+./my-game-dist/platformer-3d
+~~~
+
+The executable resolves its installation from its own path. For example:
 
 ~~~ron
 (

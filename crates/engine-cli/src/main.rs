@@ -25,7 +25,10 @@ fn main() -> ExitCode {
                 }
             };
         }
-        eprintln!("usage: engine-cli package <project> --target windows-x64 --out <new-directory>");
+        eprintln!(
+            "usage: engine-cli package <project> --target <{}> --out <new-directory>",
+            package::DESKTOP_TARGETS
+        );
         return ExitCode::from(2);
     }
     if command.as_deref().is_some_and(|command| command == "new") {
