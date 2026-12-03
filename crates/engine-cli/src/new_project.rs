@@ -1,0 +1,214 @@
+use std::{
+    fmt::Display,
+    fs, io,
+    path::{Path, PathBuf},
+};
+
+use serde::Serialize;
+use toml_edit::{DocumentMut, Item, Table, value};
+
+#[derive(Serialize)]
+struct ProjectManifest<'a> {
+    schema_version: u32,
+    name: &'a str,
+    engine_version: String,
+}
+
+/// Copy a named template from the selected engine checkout into a new project directory.
+///
+/// The destination's parent must exist. The generated Cargo project uses the
+/// selected checkout's engine crates through local path dependencies.
+pub fn create_project(
+    engine_root: &Path,
+    template: &str,
+    destination: &Path,
+) -> Result<PathBuf, String> {
+    if template != "platformer-3d" {
+        return Err(format!(
+            "unknown project template {template:?}; available template: platformer-3d"
+        ));
+    }
+    let name = destination
+        .file_name()
+        .ok_or_else(|| at(destination, "expected a project directory name"))?;
+    let parent = destination
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let parent = fs::canonicalize(parent).map_err(|error| at(parent, error))?;
+    let output = parent.join(name);
+    check_new_destination(&output)?;
+
+    let engine = fs::canonicalize(engine_root).map_err(|error| at(engine_root, error))?;
+    let source = engine.join("templates").join(template);
+    let source = fs::canonicalize(&source).map_err(|error| at(&source, error))?;
+    if output.starts_with(&source) {
+        return Err(at(&output, "destination must be outside the template"));
+    }
+    let (cargo_manifest, engine_version) = standalone_manifest(&engine, &source)?;
+    let manifest = ProjectManifest {
+        schema_version: 1,
+        name: &name.to_string_lossy(),
+        engine_version,
+    };
+    let project_manifest = ron::ser::to_string_pretty(&manifest, ron::ser::PrettyConfig::default())
+        .map_err(|error| at(&output, error))?;
+
+    let staged = tempfile::Builder::new()
+        .prefix(".rgine-new-")
+        .tempdir_in(&parent)
+        .map_err(|error| at(&parent, error))?;
+    let project = staged.path();
+    write(&project.join("Cargo.toml"), &cargo_manifest)?;
+    write(&project.join("project.ron"), &project_manifest)?;
+    for entry in ["build.rs", "assets", "src"] {
+        copy_entry(&source.join(entry), &project.join(entry))?;
+    }
+    for entry in ["rust-toolchain.toml", "LICENSE-APACHE", "LICENSE-MIT"] {
+        copy_entry(&engine.join(entry), &project.join(entry))?;
+    }
+    write(&project.join(".gitignore"), "/target\n.rgine/\n")?;
+
+    check_new_destination(&output)?;
+    fs::rename(project, &output).map_err(|error| at(&output, error))?;
+    let _ = staged.keep();
+    Ok(output)
+}
+
+fn standalone_manifest(engine: &Path, template: &Path) -> Result<(String, String), String> {
+    let workspace_path = engine.join("Cargo.toml");
+    let checkout = read_manifest(&workspace_path)?;
+    let engine_workspace = checkout
+        .get("workspace")
+        .and_then(Item::as_table)
+        .ok_or_else(|| at(&workspace_path, "expected an engine workspace"))?;
+    let package = engine_workspace
+        .get("package")
+        .and_then(Item::as_table)
+        .ok_or_else(|| at(&workspace_path, "missing workspace.package"))?;
+    let version = package
+        .get("version")
+        .and_then(Item::as_str)
+        .and_then(|version| {
+            let (major, rest) = version.split_once('.')?;
+            let (minor, _) = rest.split_once('.')?;
+            Some(format!("{major}.{minor}"))
+        })
+        .ok_or_else(|| {
+            at(
+                &workspace_path,
+                "expected a major.minor.patch engine version",
+            )
+        })?;
+    let available = engine_workspace
+        .get("dependencies")
+        .and_then(Item::as_table)
+        .ok_or_else(|| at(&workspace_path, "missing workspace.dependencies"))?;
+
+    let template_manifest = template.join("Cargo.toml");
+    let mut manifest = read_manifest(&template_manifest)?;
+    let template_package = manifest
+        .get("package")
+        .and_then(Item::as_table)
+        .ok_or_else(|| at(&template_manifest, "missing package"))?;
+    let mut inherited_package = Table::new();
+    for (name, settings) in template_package {
+        if settings.get("workspace").and_then(Item::as_bool) == Some(true) {
+            let field = package.get(name).cloned().ok_or_else(|| {
+                at(
+                    &workspace_path,
+                    format!("missing workspace package field {name}"),
+                )
+            })?;
+            inherited_package.insert(name, field);
+        }
+    }
+
+    let mut inherited = Table::new();
+    for section in ["dependencies", "build-dependencies", "dev-dependencies"] {
+        let Some(dependencies) = manifest.get(section).and_then(Item::as_table) else {
+            continue;
+        };
+        for (name, settings) in dependencies {
+            if settings.get("workspace").and_then(Item::as_bool) != Some(true) {
+                continue;
+            }
+            let mut dependency = available.get(name).cloned().ok_or_else(|| {
+                at(
+                    &workspace_path,
+                    format!("missing workspace dependency {name}"),
+                )
+            })?;
+            if let Some(path) = dependency
+                .as_table_like_mut()
+                .and_then(|table| table.get_mut("path"))
+            {
+                let relative = path
+                    .as_str()
+                    .ok_or_else(|| at(&workspace_path, format!("invalid path for {name}")))?;
+                let absolute = engine.join(relative);
+                *path = value(
+                    absolute
+                        .to_str()
+                        .ok_or_else(|| at(&absolute, "Cargo dependency paths must be UTF-8"))?,
+                );
+            }
+            inherited.insert(name, dependency);
+        }
+    }
+
+    // Give the copy a workspace root so Cargo cannot inherit defaults from an
+    // unrelated workspace that happens to enclose the destination.
+    let mut workspace = Table::new();
+    if let Some(resolver) = engine_workspace.get("resolver") {
+        workspace.insert("resolver", resolver.clone());
+    }
+    workspace.insert("package", Item::Table(inherited_package));
+    workspace.insert("dependencies", Item::Table(inherited));
+    manifest.insert("workspace", Item::Table(workspace));
+    Ok((manifest.to_string(), version))
+}
+
+fn read_manifest(path: &Path) -> Result<DocumentMut, String> {
+    fs::read_to_string(path)
+        .map_err(|error| at(path, error))?
+        .parse()
+        .map_err(|error| at(path, error))
+}
+
+fn check_new_destination(path: &Path) -> Result<(), String> {
+    match fs::symlink_metadata(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(at(path, error)),
+        Ok(_) => Err(at(path, "destination already exists")),
+    }
+}
+
+fn copy_entry(source: &Path, destination: &Path) -> Result<(), String> {
+    let metadata = fs::symlink_metadata(source).map_err(|error| at(source, error))?;
+    if metadata.is_dir() {
+        fs::create_dir(destination).map_err(|error| at(destination, error))?;
+        for entry in fs::read_dir(source).map_err(|error| at(source, error))? {
+            let entry = entry.map_err(|error| at(source, error))?;
+            copy_entry(&entry.path(), &destination.join(entry.file_name()))?;
+        }
+    } else if metadata.is_file() {
+        fs::copy(source, destination).map_err(|error| {
+            at(
+                source,
+                format!("copying to {}: {error}", destination.display()),
+            )
+        })?;
+    } else {
+        return Err(at(source, "expected a regular file or directory"));
+    }
+    Ok(())
+}
+
+fn write(path: &Path, contents: &str) -> Result<(), String> {
+    fs::write(path, contents).map_err(|error| at(path, error))
+}
+
+fn at(path: &Path, error: impl Display) -> String {
+    format!("{}: {error}", path.display())
+}

@@ -70,5 +70,4 @@ The [editor verification](docs/phase-5-exit.md) covers authoring, saving and reo
 
 ## Deferred
 - [ ] CI checks the incremental gameplay build budget.
-- [ ] `engine-cli new` creating a project from `templates/`. Not required by the phase 0 exit criterion; it belongs with the launcher and packaging work in phase 6, or earlier if the templates are needed to test the asset pipeline.
 - [ ] Public API and schema snapshot checks (ADR 0005), due with phase 7.

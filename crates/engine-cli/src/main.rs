@@ -6,6 +6,26 @@ mod migrate;
 fn main() -> ExitCode {
     let mut args = env::args_os().skip(1);
     let command = args.next();
+    if command.as_deref().is_some_and(|command| command == "new") {
+        let args: Vec<_> = args.collect();
+        let [template, destination, flag, engine] = args.as_slice() else {
+            return new_usage();
+        };
+        let Some(template) = template.to_str().filter(|_| flag == "--engine") else {
+            return new_usage();
+        };
+        return match engine_cli::create_project(Path::new(engine), template, Path::new(destination))
+        {
+            Ok(project) => {
+                println!("Created {template} project at {}.", project.display());
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     if command.as_deref().is_some_and(|command| command == "merge") {
         let args: Vec<_> = args.collect();
         let [base, current, other, path] = args.as_slice() else {
@@ -46,7 +66,12 @@ fn main() -> ExitCode {
         };
     }
     println!("rgine engine-cli 0.1.0 - bootstrap");
-    println!("Commands: merge, migrate");
-    println!("Commands planned: new, run, build, package, doctor");
+    println!("Commands: new, merge, migrate");
+    println!("Commands planned: run, build, package, doctor");
     ExitCode::SUCCESS
+}
+
+fn new_usage() -> ExitCode {
+    eprintln!("usage: engine-cli new <template> <project-directory> --engine <engine-checkout>");
+    ExitCode::from(2)
 }
