@@ -1,6 +1,6 @@
 # ADR 0042: Rigid poses in moving reference frames
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Issue: [#134](https://github.com/Manshooo/rgine/issues/134)
 
@@ -18,8 +18,9 @@ A simulation pose carries a frame ID, a position in metres and a unit
 quaternion mapping object-local axes into that frame. Use right-handed axes,
 active rotations, radians and double precision throughout the conversion.
 Each collection of related frames shares a reference frame called its root.
-The application chooses the root and defines the origin and axes of each
-moving frame. The conversion needs only a stable frame ID and the frame's
+The root alone is sufficient for a single-frame game. The application chooses
+the root and defines the origin and axes of any additional moving frames.
+The conversion needs only a stable frame ID and the frame's
 rigid pose in the root at the requested instant. Frame IDs are scoped to
 their root and survive scene reloads and camera changes. An unknown frame or
 a conversion between unrelated roots is an error. An attachment keeps its
