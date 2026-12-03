@@ -36,7 +36,8 @@ Use plain text for **Name** and a tuple such as `(3, 0, -2)` for **Position**.
 Unset fields show **Unset**. Invalid input keeps the editor open and preserves
 the previous authored value. Escape cancels the edit.
 
-Place project assets in an `assets/` directory next to the scene file. An
+Place project assets in the project's `assets/` directory. An existing
+`assets/` directory next to the scene takes precedence. An
 untitled scene uses `assets/` in the working directory. **Assets** lists source
 paths and their stable GUIDs. Keep the generated `.meta` sidecars with their
 sources so references survive moving or renaming files.
@@ -82,8 +83,10 @@ Open `apps/editor/projects/puzzle/project.ron` in the same editor. Its
 A version-one manifest may include an `editor` section. See the
 [racing project](projects/racer/project.ron) for the schema. Component and
 property names are stable persistence keys. Defaults support Number, Bool
-and Text. A component edit is one undoable operation. Reopen the project
-after changing its manifest. A scene can also be opened directly inside
+and Text. A component edit is one undoable operation. **Systems → Project
+launch** writes settings to the manifest on Apply. A new executable or
+argument list takes effect on the next Play. The initial scene takes effect
+when reopening the project. A scene can also be opened directly inside
 its project directory. New level retains the open project's registry.
 
 Play runs the configured executable in the project directory, passing its
@@ -95,3 +98,35 @@ Cargo target directories update the sample executable path accordingly.
 
 See the [capability map and migration notes](CAPABILITIES.md) and
 [project contract](../../docs/adr/0041-project-editor-contract.md).
+
+## Author and run subsystems
+
+Select a node and open **Systems**. The rendering and physics panels offer
+typed RON values with editable examples. Game UI accepts rgine widget XML
+and CSS. Input accepts a physical key name such as `KeyE`. Clearing a
+setting removes it from the node. Node edits use the scene's Undo history.
+The samples use one active camera, one directional light and one binding
+for their Advance action. Custom Play hosts read the optional settings
+from `ProjectNode::systems` and install their own systems.
+
+The racer's Asset Browser includes a dynamic track marker prefab and a WAV
+clip. Click the prefab to instantiate it under the selected parent, or clear
+selection first to place a root. Use **Audio** to assign and audition a WAV.
+Desktop audition uses System.Media.SoundPlayer on Windows, afplay on macOS
+and aplay on Linux. The sample game reports the assigned clip in Console.
+
+**Development tools** offers mesh cooking, UI hot reload, profiling and
+build. Build and profile use the project's `editor.tools` entries. Each
+command runs in the project directory. A bare executable name uses PATH.
+An argument equal to `"{snapshot}"` receives the current Play snapshot path.
+The hot reload button publishes a replacement snapshot named `reload.ron`
+beside the Play snapshot. The sample host applies its UI layouts and styles
+as a group and keeps the running simulation.
+
+The [capability map](CAPABILITIES.md) includes steps for each panel. To
+exercise the native Play, UI reload and profile check on a desktop GPU, build
+the sample as above and run:
+
+```sh
+cargo test --locked -p engine-editor native_racer_contact_ui_reload_and_frame_capture -- --ignored
+```

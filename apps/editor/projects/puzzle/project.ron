@@ -6,5 +6,9 @@
         scene: Some("level.scene.ron"),
         components: {"Tile": {"degrees": Number(45.0)}},
         play: Some((executable: "../../../../target/debug/examples/project_game", args: ["puzzle"])),
+        tools: {
+            "build": (executable: "cargo", args: ["build", "--locked", "-p", "engine-app", "--example", "project_game"]),
+            "profile": (executable: "../../../../target/debug/examples/project_game", args: ["puzzle", "--profile", "{snapshot}"]),
+        },
     ),
 )

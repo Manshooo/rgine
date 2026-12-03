@@ -17,6 +17,8 @@ use crate::{
     hierarchy::{Action, Hierarchy, Panel, contains},
     inspector::{field_editor, label},
     preview::Preview,
+    project::Setting,
+    systems::{AudioClip, Section},
 };
 
 const TEXT: [f32; 4] = [0.82, 0.88, 0.94, 1.0];
@@ -139,6 +141,40 @@ impl Actions {
             let origin = layout.panel.min + Vec2::new(12.0, 34.0);
             let width = ((layout.panel.max.x - origin.x - 12.0) / 3.0).min(130.0);
             match panel {
+                Panel::Systems | Panel::Section(_) => {
+                    let back = if matches!(panel, Panel::Systems) {
+                        Action::Cancel
+                    } else {
+                        Action::Systems
+                    };
+                    list.buttons(
+                        origin,
+                        width,
+                        &[(
+                            if matches!(panel, Panel::Systems) {
+                                "Close"
+                            } else {
+                                "Back"
+                            },
+                            back,
+                        )],
+                    );
+                    let rows = Self::panel_rows(state, panel);
+                    let visible = layout.visible_panel_rows();
+                    let first = state.panel_offset.min(rows.len().saturating_sub(visible));
+                    for (i, (label, action)) in
+                        rows.into_iter().skip(first).take(visible).enumerate()
+                    {
+                        list.0.push(Item {
+                            bounds: layout.panel_row(i),
+                            label,
+                            detail: None,
+                            indent: 9.0,
+                            color: if action.is_some() { BUTTON } else { PANEL },
+                            action,
+                        });
+                    }
+                }
                 Panel::Console => list.buttons(origin, width, &[("Close", Action::Cancel)]),
                 Panel::Assets(target) => {
                     let mut tools = vec![
@@ -160,10 +196,30 @@ impl Actions {
                         list.0.push(Item {
                             bounds: layout.panel_row(index),
                             label: asset.path.display().to_string(),
-                            detail: Some(guid.to_string()),
+                            detail: Some(
+                                if target.is_none()
+                                    && asset.path.to_string_lossy().ends_with(".prefab.ron")
+                                {
+                                    format!("Instantiate prefab · {guid}")
+                                } else {
+                                    guid.to_string()
+                                },
+                            ),
                             indent: 9.0,
                             color: BUTTON,
-                            action: target.map(|_| Action::AssignMesh(Some(guid))),
+                            action: if target.is_some() {
+                                Some(Action::AssignMesh(Some(guid)))
+                            } else if asset.path.to_string_lossy().ends_with(".prefab.ron") {
+                                Some(Action::Place(guid))
+                            } else if asset
+                                .path
+                                .extension()
+                                .is_some_and(|e| e.eq_ignore_ascii_case("wav"))
+                            {
+                                Some(Action::Audition(guid))
+                            } else {
+                                None
+                            },
                         });
                     }
                 }
@@ -187,9 +243,10 @@ impl Actions {
         );
         list.buttons(
             Vec2::new(16.0 + file_width, 39.0),
-            ((toolbar_width - file_width) / 4.0).min(105.0),
+            ((toolbar_width - file_width) / 5.0).min(105.0),
             &[
                 ("Assets", Action::BrowseAssets),
+                ("Systems", Action::Systems),
                 ("Console", Action::Console),
                 ("Undo", Action::Undo),
                 ("Redo", Action::Redo),
@@ -318,7 +375,26 @@ impl Actions {
         };
         let fields = state.document.fields(id);
         let mut rows = Vec::new();
-        for field in fields.iter().filter(|field| field.name != "components") {
+        if object.property("placement").is_some() {
+            let link = truth
+                .prefab(id)
+                .map(|p| p.asset().to_string())
+                .unwrap_or_else(|e| e.to_string());
+            return vec![
+                (format!("Prefab · {link}"), None),
+                (
+                    "Override root name".into(),
+                    Some(Action::Override(id, "name")),
+                ),
+                (
+                    "Override root position".into(),
+                    Some(Action::Override(id, "position")),
+                ),
+            ];
+        }
+        for field in fields.iter().filter(|field| {
+            field.name != "components" && Section::default_input(field.name).is_none()
+        }) {
             let editor = field_editor(truth.registry(), field);
             let value = match (editor, object.property(field.name)) {
                 (None, _) => "Read only".to_owned(),
@@ -332,6 +408,15 @@ impl Actions {
                 .map(|_| Action::EditField(id, field.name));
             rows.push((format!("{}  ·  {value}", label(field)), action));
         }
+        rows.extend(Self::component_rows(state, id));
+        rows
+    }
+
+    fn component_rows(
+        state: &Hierarchy<'_>,
+        id: engine_scene::ObjectId,
+    ) -> Vec<(String, Option<Action>)> {
+        let mut rows = Vec::new();
         match state.document.component_values(id) {
             Ok(values) => {
                 for (c, (name, schema)) in state.document.project.components.iter().enumerate() {
@@ -352,6 +437,113 @@ impl Actions {
             Err(error) => rows.push((error, None)),
         }
         rows
+    }
+
+    pub fn panel_rows(state: &Hierarchy<'_>, panel: Panel) -> Vec<(String, Option<Action>)> {
+        let doc = &state.document;
+        let Panel::Section(section) = panel else {
+            return Section::ALL
+                .iter()
+                .map(|&(s, name)| (name.into(), Some(Action::Section(s))))
+                .collect();
+        };
+        if matches!(section, Section::Project | Section::Tools)
+            && doc.project.root.as_os_str().is_empty()
+        {
+            return vec![(
+                "Open a project to configure its launch and tools".into(),
+                None,
+            )];
+        }
+        if section == Section::Project {
+            return Setting::ALL
+                .iter()
+                .map(|&(s, name)| {
+                    (
+                        format!("{name} · {}", doc.project.setting(s)),
+                        Some(Action::Setting(s)),
+                    )
+                })
+                .collect();
+        }
+        if section == Section::Tools {
+            return [
+                ("Cook mesh assets", "cook"),
+                ("Hot reload game UI", "reload"),
+                ("Profile game", "profile"),
+                ("Build game", "build"),
+            ]
+            .iter()
+            .map(|&(name, key)| (name.into(), Some(Action::Tool(key))))
+            .collect();
+        }
+        let Some(id) = doc
+            .selected
+            .filter(|&id| doc.fields(id).iter().any(|f| f.name == "components"))
+        else {
+            return vec![("Select a level node in the hierarchy".into(), None)];
+        };
+        if section == Section::Logic {
+            let mut rows = Self::component_rows(state, id);
+            if rows.is_empty() {
+                rows.push(("No game components registered in this project".into(), None));
+            }
+            return rows;
+        }
+        let node = doc.truth().object(id).unwrap();
+        if section == Section::Audio {
+            let mut rows = Vec::new();
+            if let Ok(Some(clip)) = crate::project::read::<AudioClip>(node, "audio") {
+                let name = doc
+                    .assets
+                    .source(clip.0)
+                    .map(|a| a.path.display().to_string())
+                    .unwrap_or_else(|| clip.0.to_string());
+                rows.push((format!("Audition · {name}"), Some(Action::Audition(clip.0))));
+                rows.push(("Clear clip".into(), Some(Action::SetAudio(id, None))));
+            }
+            rows.extend(
+                doc.assets
+                    .entries(false)
+                    .into_iter()
+                    .filter(|(_, a)| {
+                        a.path
+                            .extension()
+                            .is_some_and(|e| e.eq_ignore_ascii_case("wav"))
+                    })
+                    .map(|(guid, a)| {
+                        (
+                            format!("Assign · {}", a.path.display()),
+                            Some(Action::SetAudio(id, Some(guid))),
+                        )
+                    }),
+            );
+            if rows.is_empty() {
+                rows.push((
+                    doc.assets
+                        .error
+                        .clone()
+                        .unwrap_or_else(|| "Place a WAV file in assets/ and refresh Assets".into()),
+                    None,
+                ));
+            }
+            return rows;
+        }
+        section
+            .fields()
+            .iter()
+            .filter_map(|&(key, _)| {
+                let field = doc.fields(id).iter().find(|f| f.name == key)?;
+                let value = field_editor(doc.truth().registry(), field)
+                    .zip(node.property(key))
+                    .map(|(editor, p)| (editor.format)(p).unwrap_or_else(|e| e))
+                    .unwrap_or_else(|| "Unset".into());
+                Some((
+                    format!("{} · {value}", label(field)),
+                    Some(Action::EditField(id, key)),
+                ))
+            })
+            .collect()
     }
 
     fn buttons(&mut self, start: Vec2, width: f32, items: &[(&str, Action)]) {
@@ -598,12 +790,21 @@ impl View {
             let origin = layout.panel.min + Vec2::new(12.0, 8.0);
             let width = layout.panel.max.x - origin.x - 12.0;
             let heading = match panel {
+                Panel::Systems => "Systems",
+                Panel::Section(s) => {
+                    Section::ALL
+                        .iter()
+                        .find(|(section, _)| *section == s)
+                        .unwrap()
+                        .1
+                }
                 Panel::Assets(Some(_)) => "Asset Browser  ·  Choose a mesh",
                 Panel::Assets(None) => "Asset Browser",
                 Panel::Console => "Console",
             };
             text.line(heading, rect(origin.x, origin.y, width, 22.0), TEXT)?;
             match panel {
+                Panel::Systems | Panel::Section(_) => {}
                 Panel::Assets(target) => {
                     if let Some(error) = &state.document.assets.error {
                         text.line(error, layout.panel_row(0), ERROR)?;
@@ -619,30 +820,37 @@ impl View {
                     let visible = layout.visible_panel_rows();
                     let first = state
                         .panel_offset
-                        .min(preview.diagnostics.len().saturating_sub(visible));
-                    for (index, (id, error)) in preview
-                        .diagnostics
+                        .min((preview.diagnostics.len() + state.log.len()).saturating_sub(visible));
+                    let runtime = state
+                        .log
                         .iter()
+                        .rev()
+                        .map(|line| ("Runtime / tools".to_owned(), line.as_str(), TEXT));
+                    let diagnostics = preview.diagnostics.iter().map(|(id, error)| {
+                        (
+                            format!("{} · {id}", state.document.name(*id)),
+                            error.as_str(),
+                            ERROR,
+                        )
+                    });
+                    for (index, (heading, message, color)) in runtime
+                        .chain(diagnostics)
                         .skip(first)
                         .take(visible)
                         .enumerate()
                     {
                         let bounds = layout.panel_row(index);
+                        text.line(&heading, bounds, TEXT)?;
                         text.line(
-                            &format!("{}  ·  {id}", state.document.name(*id)),
-                            bounds,
-                            TEXT,
-                        )?;
-                        text.line(
-                            error,
+                            message,
                             Rect {
                                 min: bounds.min + Vec2::new(0.0, 20.0),
                                 ..bounds
                             },
-                            ERROR,
+                            color,
                         )?;
                     }
-                    if preview.diagnostics.is_empty() {
+                    if preview.diagnostics.is_empty() && state.log.is_empty() {
                         text.line(
                             preview_error.unwrap_or("No scene diagnostics."),
                             layout.panel_row(0),

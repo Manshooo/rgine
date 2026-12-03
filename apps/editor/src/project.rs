@@ -3,7 +3,7 @@ use engine_scene::{
     Truth, TruthObject,
     project::{ProjectComponents, ProjectFields, ProjectNode, ProjectValue},
 };
-use serde::{Deserialize, de::DeserializeOwned};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -20,24 +20,32 @@ pub struct Project {
     pub scene: Option<PathBuf>,
     #[serde(default)]
     pub play: Option<Launch>,
+    #[serde(default)]
+    pub tools: std::collections::BTreeMap<String, Launch>,
+    #[serde(skip)]
+    manifest_source: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Default, Deserialize, Serialize)]
 pub struct Launch {
-    executable: PathBuf,
+    pub executable: PathBuf,
     #[serde(default)]
-    args: Vec<String>,
+    pub args: Vec<String>,
 }
 
 impl Project {
     pub fn open(path: &Path) -> Result<Self, String> {
+        let manifest = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        Self::parse(path, manifest)
+    }
+
+    fn parse(path: &Path, manifest: String) -> Result<Self, String> {
         #[derive(Deserialize)]
         struct Manifest {
             schema_version: u32,
             #[serde(default)]
             editor: Project,
         }
-        let manifest = fs::read_to_string(path).map_err(|e| e.to_string())?;
         let Manifest {
             schema_version,
             mut editor,
@@ -46,6 +54,7 @@ impl Project {
             return Err(format!("Unsupported project version {schema_version}"));
         }
         editor.root = path.parent().ok_or("Missing project directory")?.to_owned();
+        editor.manifest_source = manifest;
         for (name, fields) in &editor.components {
             if name.trim().is_empty() || fields.keys().any(|k| k.trim().is_empty()) {
                 return Err("Component and field names must be nonempty".into());
@@ -87,7 +96,11 @@ impl Project {
         Ok(())
     }
 
-    pub fn snapshot(&self, truth: &Truth<'_>) -> Result<String, String> {
+    pub fn snapshot(
+        &self,
+        truth: &Truth<'_>,
+        assets: &crate::assets::Assets,
+    ) -> Result<String, String> {
         let scene = truth
             .compile(|id, node, _| {
                 let mut components = attachments(node)?;
@@ -107,6 +120,7 @@ impl Project {
                     scale: read::<Scale>(node, "scale")?.map(|s| s.0),
                     mesh: read::<MeshAsset>(node, "mesh")?.map(|s| s.0.to_string()),
                     components,
+                    systems: crate::systems::compile(node, assets)?,
                 })
             })
             .map_err(|e| e.to_string())?
@@ -114,32 +128,59 @@ impl Project {
         ron::to_string(&scene).map_err(|e| e.to_string())
     }
 
-    pub fn start(&self, truth: &Truth<'_>) -> Result<Play, String> {
+    pub fn start(&self, snapshot: &str) -> Result<Play, String> {
         let launch = self
             .play
             .as_ref()
             .ok_or("Open a project with a Play executable")?;
         let directory = tempfile::tempdir().map_err(|e| e.to_string())?;
         let path = directory.path().join("play.ron");
-        fs::write(&path, self.snapshot(truth)?).map_err(|e| e.to_string())?;
+        fs::write(&path, snapshot).map_err(|e| e.to_string())?;
         let mut executable = self.root.join(&launch.executable);
         if cfg!(windows) && executable.extension().is_none() {
             executable.set_extension("exe");
         }
-        let child = Command::new(&executable)
-            .args(&launch.args)
-            .arg(path)
-            .current_dir(&self.root)
-            .spawn()
-            .map_err(|e| format!("{}: {e}", executable.display()))?;
-        Ok(Play {
-            child,
-            _directory: directory,
-        })
+        let mut cmd = Command::new(&executable);
+        cmd.args(&launch.args).arg(path).current_dir(&self.root);
+        Play::launch(cmd, directory, "Play")
+    }
+
+    pub fn tool(
+        &self,
+        name: &'static str,
+        snapshot: impl FnOnce() -> Result<String, String>,
+    ) -> Result<Play, String> {
+        let launch = self
+            .tools
+            .get(name)
+            .ok_or_else(|| format!("Configure editor.tools[{name:?}] in project.ron"))?;
+        let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let path = dir.path().join("play.ron");
+        if launch.args.iter().any(|a| a == "{snapshot}") {
+            fs::write(&path, snapshot()?).map_err(|e| e.to_string())?;
+        }
+        let exe = if launch.executable.components().count() == 1 {
+            launch.executable.clone()
+        } else {
+            self.root.join(&launch.executable)
+        };
+        let mut cmd = Command::new(exe);
+        cmd.current_dir(&self.root);
+        for arg in &launch.args {
+            if arg == "{snapshot}" {
+                cmd.arg(&path);
+            } else {
+                cmd.arg(arg);
+            }
+        }
+        Play::launch(cmd, dir, name)
     }
 }
 
-fn read<T: DeserializeOwned + 'static>(node: &TruthObject, key: &str) -> Result<Option<T>, String> {
+pub(crate) fn read<T: DeserializeOwned + 'static>(
+    node: &TruthObject,
+    key: &str,
+) -> Result<Option<T>, String> {
     node.property(key)
         .map(|v| v.read())
         .transpose()
@@ -178,9 +219,61 @@ pub fn parse(default: &ProjectValue, input: &str) -> Result<ProjectValue, String
 pub struct Play {
     child: Child,
     _directory: tempfile::TempDir,
+    log: fs::File,
+    pub label: &'static str,
 }
 
 impl Play {
+    pub fn launch(
+        mut cmd: Command,
+        directory: tempfile::TempDir,
+        label: &'static str,
+    ) -> Result<Self, String> {
+        let path = directory.path().join("output.log");
+        let output = fs::OpenOptions::new()
+            .create_new(true)
+            .append(true)
+            .open(&path)
+            .map_err(|e| e.to_string())?;
+        let err = output.try_clone().map_err(|e| e.to_string())?;
+        let log = fs::File::open(path).map_err(|e| e.to_string())?;
+        let child = cmd
+            .stdout(output)
+            .stderr(err)
+            .spawn()
+            .map_err(|e| format!("{label} ({}): {e}", cmd.get_program().to_string_lossy()))?;
+        Ok(Self {
+            child,
+            _directory: directory,
+            log,
+            label,
+        })
+    }
+
+    pub fn output(&mut self) -> std::io::Result<String> {
+        use std::io::{Read, Seek, SeekFrom};
+        let end = self.log.metadata()?.len();
+        let pos = self.log.stream_position()?;
+        if end.saturating_sub(pos) > 16384 {
+            self.log.seek(SeekFrom::Start(end - 16384))?;
+        }
+        let mut bytes = Vec::new();
+        (&mut self.log).take(16384).read_to_end(&mut bytes)?;
+        Ok(String::from_utf8_lossy(&bytes).into_owned())
+    }
+
+    pub fn reload(&self, snapshot: &str) -> Result<(), String> {
+        use std::io::Write;
+        let mut pending =
+            tempfile::NamedTempFile::new_in(self._directory.path()).map_err(|e| e.to_string())?;
+        pending
+            .write_all(snapshot.as_bytes())
+            .map_err(|e| e.to_string())?;
+        pending
+            .persist(self._directory.path().join("reload.ron"))
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
     pub fn status(&mut self) -> std::io::Result<Option<ExitStatus>> {
         self.child.try_wait()
     }
@@ -193,5 +286,7 @@ impl Drop for Play {
     }
 }
 
+mod settings;
 #[cfg(test)]
 mod tests;
+pub use settings::Setting;

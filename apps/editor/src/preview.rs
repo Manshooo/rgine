@@ -216,7 +216,9 @@ impl Preview {
         self.bounds = None;
 
         let mut fallback_index = 0;
-        let compilation = document.truth().compile(|id, object, _| {
+        let (resolved, owners) = document.resolved()?;
+        let compilation = resolved.compile(|id, object, _| {
+            let id = *owners.get(&id).unwrap_or(&id);
             let position = match optional_field::<[f32; 3]>(object, "position")? {
                 Some(position) => Vec3::from_array(position),
                 None => {

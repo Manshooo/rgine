@@ -6,13 +6,14 @@
 | Project types | Open the racer fixture and add Vehicle to a node. Switch to puzzle and add Tile. Edit a number, undo, redo and reopen. |
 | Transform and mesh rendering | Set position, rotation and scale with the Inspector or gizmo. Assign a glTF mesh and pick it in the viewport. |
 | Assets and diagnostics | Refresh Assets, move a referenced mesh with its sidecar, and reopen. Remove the mesh and inspect its GUID in Console. |
-| Project configuration and game systems | Open project.ron, press Play, use Space in the game window, Stop, and repeat. Edit launch arguments in the manifest and reopen. |
-| Prefabs | Source links and overrides use engine-scene authoring. The generic Play compiler reports unresolved links. |
-| Cameras, lighting, materials | The viewport frames the authoring scene. The game sets up its own camera, lights and materials in the Play executable. |
-| Physics, input, game UI, audio and game logic | Register authored properties in the manifest. Game code maps them to ECS components and installs systems, action contexts, UI, audio and physics in its process. |
-| Import, cooking, packaging, profiling and hot reload | Project tools and runtime APIs own these operations. The asset browser refreshes imported mesh sources. |
-
-The panel work and its acceptance scenarios are tracked in [#195](https://github.com/Manshooo/rgine/issues/195).
+| Project launch | Open **Systems → Project launch** and change the initial scene, executable or argument list. Reopen the project to load the chosen initial scene. |
+| Prefabs | In the racer project click `marker.prefab.ron` in Assets. Override its root name or position in the Inspector. Save and reopen. Play resolves the source by GUID and applies the override. Clearing an override restores inheritance. |
+| Cameras, lights and materials | Select Camera, Sun or Vehicle in the racer hierarchy. Edit its lens, directional light or PBR surface in **Systems → Rendering** and inspect the game window in Play. |
+| Bodies and colliders | Select Track and edit its box half-extents in **Physics**. Place the marker prefab above the track. Watch the marker fall and inspect the contact in Console. |
+| Game UI and input | Select Vehicle and edit its layout XML and stylesheet in **Game UI**. Change the action key to `KeyE` in **Input**. Start Play and press E to drive. |
+| Audio | Select a level node, open **Audio**, assign `start.wav` and click **Audition**. Save, reopen and audition again. The scene stores the GUID and Play receives the resolved source path. |
+| Game logic and diagnostics | Set Vehicle's stride in **Game logic**, then drive in Play. Console streams game and tool output and records exit status. |
+| Development tools | Cook glTF sources into `.rgine/cooked`. During Play, change the layout and click **Hot reload game UI**. Console reports whether the sample applied it. **Build game** runs the manifest build command. **Profile game** captures 120 game frames into `.rgine/profile.json` in the sample project. |
 
 ## Older platformer levels
 

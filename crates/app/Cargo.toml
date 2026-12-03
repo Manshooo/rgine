@@ -24,6 +24,7 @@ ron = { version = "0.10", optional = true }
 serde.workspace = true
 
 [dev-dependencies]
+engine-physics.workspace = true
 engine-scene.workspace = true
 engine-ui = { workspace = true, features = ["canvas"] }
 ron = "0.10"
@@ -37,6 +38,10 @@ crate-type = ["cdylib"]
 [[example]]
 name = "hot_reload"
 required-features = ["hot-reload"]
+
+[[example]]
+name = "project_game"
+test = true
 
 [[example]]
 name = "ui_overlay"

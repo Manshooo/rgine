@@ -18,6 +18,7 @@ mod hierarchy;
 mod inspector;
 mod preview;
 mod project;
+mod systems;
 mod view;
 
 use document::Document;

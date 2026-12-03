@@ -9,6 +9,26 @@
                 "position": (-2.0, 0.0, 0.0),
                 "scale": (1.3, 0.6, 0.8),
                 "components": {"Vehicle": {"stride": Number(0.6)}},
+                "material": (color: (0.1, 0.65, 0.85), metallic: 0.25, roughness: 0.35),
+                "input": "Space",
+                "layout": "<ui><panel><label text=\"Sprint track\" /></panel></ui>",
+                "style": "panel { padding: 16px; } label { color: white; font-size: 20px; }",
+            },
+        ),
+        "00000000-0000-0000-0000-000000000002": (
+            object_type: (name: "rgine.level_node", version: 1), parent: None,
+            properties: {"name": "Camera", "position": (0.0, 0.0, 7.0), "camera": (fov_degrees: 60.0, near: 0.1, far: 100.0)},
+        ),
+        "00000000-0000-0000-0000-000000000003": (
+            object_type: (name: "rgine.level_node", version: 1), parent: None,
+            properties: {"name": "Sun", "light": (direction: (-0.5, 1.0, 0.8), intensity: 3.2)},
+        ),
+        "00000000-0000-0000-0000-000000000004": (
+            object_type: (name: "rgine.level_node", version: 1), parent: None,
+            properties: {
+                "name": "Track", "position": (0.0, -0.8, 0.0), "scale": (7.0, 0.4, 2.0),
+                "body": Fixed, "collider": (half_extents: (3.5, 0.2, 1.0), sensor: false),
+                "material": (color: (0.12, 0.16, 0.2), metallic: 0.0, roughness: 0.8),
             },
         ),
     },
