@@ -127,6 +127,26 @@ Performance, diagnostics, docs, release automation, regression game.
 - public API surface and schema snapshot checks in CI, enforcing ADR 0005;
 - examples and templates built in CI, so documentation cannot silently rot.
 
+### Installed SDK for 0.1.0
+
+The Windows x64 reference workflow starts with a versioned SDK ZIP.
+The developer opens the launcher, creates a 3D Platformer project, presses
+Play and can package the game from the tools. Cargo runs behind those
+actions. The first native build requires the documented Rust and MSVC
+toolchain. [ADR 0048](adr/0048-installed-sdk.md) defines the SDK contract.
+
+1. Resolve installed SDKs and bind generated projects to their exact engine
+   version. [#203](https://github.com/Manshooo/rgine/issues/203)
+2. Use the selected SDK for editor Build, Play and Package.
+   [#204](https://github.com/Manshooo/rgine/issues/204)
+3. Retain the SDK and game packages from one candidate revision with their
+   checksums. [#128](https://github.com/Manshooo/rgine/issues/128)
+4. Time ZIP extraction through first Play on a clean Windows machine,
+   including toolchain setup. Verify a Rust edit and a relocated game
+   package. Publish the verified candidate.
+   [#111](https://github.com/Manshooo/rgine/issues/111)
+   [#112](https://github.com/Manshooo/rgine/issues/112)
+
 **Exit**: quickstart from empty machine to playable project in <= 15 minutes.
 
 ## Engine development after 0.1
