@@ -109,6 +109,10 @@ Hierarchy, Inspector, Viewport, gizmos, selection, Asset Browser, Console, Undo/
 ## Phase 6. Launcher + Packaging + Audio
 Project manager, engine version selection, package formats, .pak, byProd audio adapter using the existing bindings.
 
+The package command supports archived assets, editable loose files and exclusions.
+The accepted design also covers project-defined configuration and optional saves.
+See [ADR 0044](adr/0044-game-configuration-and-saves.md).
+
 **Exit**: one command produces runnable packages for target platforms.
 
 ## Phase 7. Stabilization / 0.1.0
