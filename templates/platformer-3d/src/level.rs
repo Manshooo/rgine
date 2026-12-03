@@ -29,9 +29,11 @@ pub struct Level {
     pub coin_total: usize,
 }
 
-pub fn load(meshes: &mut MeshRegistry) -> Result<Level, Box<dyn Error>> {
-    const COMPILED: &str = include_str!(concat!(env!("OUT_DIR"), "/level.ron"));
-    let scene: CompiledScene<Piece> = ron::from_str(COMPILED)?;
+pub fn load(
+    pak: &crate::assets::GameAssets,
+    meshes: &mut MeshRegistry,
+) -> Result<Level, Box<dyn Error>> {
+    let scene: CompiledScene<Piece> = ron::de::from_bytes(&pak.get(crate::assets::LEVEL)?)?;
     let platform = meshes.insert(Mesh::cube().with_checkerboard());
     let coin_mesh = meshes.insert(Mesh::cylinder().with_pbr_material(PbrMaterial::new(0.45, 0.34)));
     let marker = meshes.insert(Mesh::cylinder());

@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+mod assets;
+mod audio;
 mod game;
 mod level;
 mod level_data;
@@ -25,31 +27,57 @@ fn run_android() {
 /// Launches the platformer on the active platform event loop.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     engine_app::core::init_logging();
+    let mut mode = Vec::new();
+    let mut tuning = None;
+    let mut args = std::env::args_os().skip(1);
+    while let Some(flag) = args.next() {
+        let path = args
+            .next()
+            .ok_or_else(|| format!("missing path for {}", flag.to_string_lossy()))?;
+        if flag == "--tuning" {
+            if tuning.replace(std::path::PathBuf::from(path)).is_some() {
+                return Err("duplicate --tuning".into());
+            }
+        } else {
+            mode.extend([flag, path]);
+        }
+    }
+    let pak = match mode.as_slice() {
+        [] => assets::default_archive()?,
+        [flag, path] if flag == "--pak" => engine_asset::pak::Pak::open(path.as_ref())?,
+        [flag, path] if flag == "--export-pak" => {
+            assets::default_archive()?.save(path.as_ref())?;
+            return Ok(());
+        }
+        #[cfg(feature = "dev-reload")]
+        [flag, _] if flag == "--dev" => assets::default_archive()?,
+        _ => return Err("usage: platformer-3d [--pak <archive> | --export-pak <archive> | --dev <assets> (dev-reload)] [--tuning <file>]".into()),
+    };
+    let pak = assets::GameAssets::new(pak)?;
     let Game {
         app,
         meshes,
         player,
         interaction,
-    } = Game::build()?;
-    let mut overlay = Overlay::new(interaction, cfg!(target_os = "android"))?;
+    } = Game::build(&pak, tuning.as_deref())?;
+    let app = app.add_plugin(audio::CoinAudio(&pak));
+    let mut overlay = Overlay::new(&pak, interaction, cfg!(target_os = "android"))?;
     #[cfg(feature = "dev-reload")]
     let (app, development) = {
         use engine_app::hot_reload::RonReload;
         use std::{ffi::OsStr, path::PathBuf};
 
         let mut app = app;
-        let args = std::env::args_os().skip(1).collect::<Vec<_>>();
-        let development = match args.as_slice() {
-            [] => None,
+        let development = match mode.as_slice() {
             [flag, dir] if flag == OsStr::new("--dev") => {
                 let dir = PathBuf::from(dir);
                 overlay.watch_hud(&dir)?;
-                let path = dir.join("tuning.ron");
+                let path = tuning.clone().unwrap_or_else(|| dir.join("tuning.ron"));
                 let (watcher, tuning) = RonReload::load(path.clone(), tuning::Tuning::validate)?;
                 app.world_mut().resources_mut().insert(tuning);
                 Some((path, watcher))
             }
-            _ => return Err("usage: platformer-3d [--dev asset-directory]".into()),
+            _ => None,
         };
         (app, development)
     };

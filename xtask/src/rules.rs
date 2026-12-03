@@ -16,6 +16,7 @@ const BACKEND_OWNERS: &[(&str, &str)] = &[
     ("winit", "engine-platform"),
     ("wgpu", "engine-render"),
     ("rapier3d", "engine-physics"),
+    ("kira", "engine-audio"),
 ];
 
 /// Proc-macro crates and their re-exporting owners (ADR 0011).
@@ -255,6 +256,11 @@ mod tests {
                 "engine-physics",
                 "crates/physics/Cargo.toml",
                 &[dependency("rapier3d", DependencyKind::Normal)],
+            ),
+            krate(
+                "engine-audio",
+                "crates/audio/Cargo.toml",
+                &[dependency("kira", DependencyKind::Normal)],
             ),
             krate(
                 "engine-app",

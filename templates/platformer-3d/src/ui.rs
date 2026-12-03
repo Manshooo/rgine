@@ -136,23 +136,41 @@ pub struct Overlay {
 }
 
 impl Overlay {
-    pub fn new(interaction: Rc<RefCell<Interaction>>, touch: bool) -> Result<Self, Box<dyn Error>> {
+    pub fn new(
+        pak: &crate::assets::GameAssets,
+        interaction: Rc<RefCell<Interaction>>,
+        touch: bool,
+    ) -> Result<Self, Box<dyn Error>> {
         let mut fonts = FontBook::default();
         fonts.add_face(
             "ABeeZee",
-            include_bytes!("../assets/fonts/ABeeZee-Regular.ttf").to_vec(),
+            pak.get(crate::assets::FONT)?.to_vec(),
             0,
             "Platformer",
             400,
         )?;
         fonts.set_default_families(["Platformer"]);
         Ok(Self {
-            hud: WidgetTree::parse("hud.xml", include_str!("../assets/hud.xml"))?,
-            pause_menu: WidgetTree::parse("pause.xml", include_str!("../assets/pause.xml"))?,
-            touch_controls: touch
-                .then(|| WidgetTree::parse("touch.xml", include_str!("../assets/touch.xml")))
-                .transpose()?,
-            styles: StyleSheet::parse("ui.css", include_str!("../assets/ui.css"))?,
+            hud: WidgetTree::parse(
+                "hud.xml",
+                std::str::from_utf8(&pak.get(crate::assets::HUD)?)?,
+            )?,
+            pause_menu: WidgetTree::parse(
+                "pause.xml",
+                std::str::from_utf8(&pak.get(crate::assets::PAUSE)?)?,
+            )?,
+            touch_controls: if touch {
+                Some(WidgetTree::parse(
+                    "touch.xml",
+                    std::str::from_utf8(&pak.get(crate::assets::TOUCH)?)?,
+                )?)
+            } else {
+                None
+            },
+            styles: StyleSheet::parse(
+                "ui.css",
+                std::str::from_utf8(&pak.get(crate::assets::STYLE)?)?,
+            )?,
             fonts,
             interaction,
             atlas: GlyphAtlas::default(),

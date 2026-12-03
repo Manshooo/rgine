@@ -33,7 +33,7 @@ ignore = [
 
 [licenses]
 version = 2
-# Permissive only. The engine links into games whose licensing we do not
+# Permissive by default. The engine links into games whose licensing we do not
 # control, so a copyleft obligation in the graph - even a file-scoped one -
 # is a decision that has to be made deliberately, in a pull request that
 # adds it here.
@@ -49,7 +49,10 @@ allow = [
     "Unlicense",
 ]
 confidence-threshold = 0.8
-exceptions = []
+exceptions = [
+    # ADR 0046. Kira requires this crate. Game packages include an MPL source notice.
+    { name = "triple_buffer", allow = ["MPL-2.0"] },
+]
 
 [bans]
 # Duplicate versions are noise in a young graph and a size problem in an old

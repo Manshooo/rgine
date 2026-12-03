@@ -3,6 +3,9 @@
 mod cache;
 pub mod gltf_prop;
 pub mod ktx2;
+mod package_rules;
+pub use package_rules::{PackageRules, relative_file};
+pub mod pak;
 mod sources;
 pub use cache::{ImportCache, ImportSettings, Importer};
 pub use sources::SourceFiles;
@@ -66,6 +69,23 @@ impl Sidecar {
     }
 }
 
+/// Read a tracked source identity during a build without creating a sidecar.
+pub fn source_guid(source: &Path) -> io::Result<AssetGuid> {
+    source_meta(source, Sidecar::read).map(|meta| meta.guid)
+}
+
+/// Import a newly selected source once and retain its identity in a sidecar.
+pub fn import_source_guid(source: &Path) -> io::Result<AssetGuid> {
+    source_meta(source, Sidecar::load_or_create).map(|meta| meta.guid)
+}
+
+fn source_meta(source: &Path, read: fn(&Path) -> io::Result<Sidecar>) -> io::Result<Sidecar> {
+    let mut path = source.as_os_str().to_owned();
+    path.push(".meta");
+    let path = Path::new(&path);
+    read(path).map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display())))
+}
+
 #[derive(Debug)]
 pub struct SourceAsset {
     /// Source path relative to the scanned root.
@@ -104,12 +124,7 @@ impl AssetIndex {
                 {
                     continue;
                 }
-                let mut sidecar = entry.path().into_os_string();
-                sidecar.push(".meta");
-                let sidecar = Path::new(&sidecar);
-                let meta = Sidecar::load_or_create(sidecar).map_err(|error| {
-                    io::Error::new(error.kind(), format!("{}: {error}", sidecar.display()))
-                })?;
+                let meta = source_meta(&entry.path(), Sidecar::load_or_create)?;
                 if let Some(other) = assets.get(&meta.guid) {
                     return Err(io::Error::new(
                         ErrorKind::InvalidData,

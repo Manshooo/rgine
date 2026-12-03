@@ -149,6 +149,9 @@ Release:
 
 ## Dependencies and toolchain
 
+Linux builds of the audio backend need the ALSA development files. Install
+`libasound2-dev` on Debian or Ubuntu, or `alsa-lib-devel` on Fedora.
+
 ### Minimum supported Rust version
 
 MSRV is `1.89`, recorded in `[workspace.package].rust-version` and checked by the `msrv` CI job. It is the minimum required by the current Rapier dependency graph (ADR 0026).
@@ -159,7 +162,7 @@ Raising it is a deliberate `build(deps):` pull request that says which feature o
 
 The policy lives in `deny.toml` and is enforced by the `deny` CI job, which runs `cargo deny check all`: advisories, licences, bans and sources.
 
-- **Licences are permissive only.** The allow-list in `deny.toml` is the authority. The engine is linked into games whose licensing we do not control, so anything copyleft - including file-scoped MPL - is a decision made in a pull request that adds it to the list, with the reason in the description.
+- **Licences are permissive by default.** The allow-list in `deny.toml` is the authority. The engine links into games whose licensing we do not control. Record the reason for any crate-specific exception and how game distributions satisfy its terms. [ADR 0046](adr/0046-kira-audio-backend.md) records the `triple_buffer` exception.
 - **Advisories are fatal.** An ignored advisory is an entry in `deny.toml` carrying its id, the date and why it does not apply here; the ignore list is reviewed when the entry's cause is fixed upstream.
 - **Sources are crates.io only.** A git dependency needs an ADR: it is a fork or an unreleased crate, and both are commitments.
 - **Duplicate versions warn rather than fail** while the graph is small enough that the report would be noise.

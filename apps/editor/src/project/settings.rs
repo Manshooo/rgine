@@ -100,7 +100,7 @@ fn replace_setting(
     key: &str,
     value: &str,
     setting: Setting,
-    launch: Option<&Launch>,
+    launch: Option<&PlayLaunch>,
 ) -> Result<String, String> {
     #[derive(Deserialize)]
     struct Manifest<'a> {

@@ -5,3 +5,7 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+
+[dependencies]
+hound = "3.5"
+kira = { version = "0.12.6", default-features = false, features = ["cpal"] }

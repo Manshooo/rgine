@@ -19,6 +19,7 @@ pub use simulation::{FixedStep, Simulation, StepContext};
 
 pub mod capture;
 mod frames;
+pub mod game_files;
 #[cfg(feature = "hot-reload")]
 pub mod hot_reload;
 mod input_actions;

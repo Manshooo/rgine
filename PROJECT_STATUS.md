@@ -1,6 +1,6 @@
 # Project status
-**Date**: 2026-12-02
-**Milestone**: 5 - Editor
+**Date**: 2026-12-04
+**Milestone**: 6 - Launcher + Packaging + Audio
 **Version**: 0.1.0-dev
 
 ## Phase 0 exit
@@ -64,11 +64,31 @@ The [platformer verification](docs/phase-4-exit.md) records the desktop and Andr
 
 The [editor verification](docs/phase-5-exit.md) covers authoring, saving and reopening scenes. Undo and redo replay the Truth journal, and asset references use stable GUIDs. [Issue #193](https://github.com/Manshooo/rgine/issues/193) tracks opening game projects and running them in a general-purpose editor.
 
-## Next
+## Phase 6
 
-[Phase 6](https://github.com/Manshooo/rgine/milestone/7) covers the launcher, packaging and audio.
+The launcher and CLI share the Empty Project and 3D Platformer templates.
+The launcher remembers the installed editor selected for each project.
+The platformer uses Kira for its coin pickup cue and resolves the cue by
+GUID. New platformer projects configure the editor's Play button to run
+the game's development executable.
+
+`engine-cli package` supports Windows x64, Linux x64, Intel and Apple Silicon
+macOS, and Android arm64 and x64. The desktop package contains the executable
+and its runtime payloads. The Android package includes the same payload layout
+under `assets/` and uses a project-local debug signature. See the
+[platformer packaging commands](templates/platformer-3d/README.md#android).
+
+The relocated Windows x64 and Linux x64 packages opened the level and
+produced the coin cue. Both signed Android APKs opened the level, accepted
+touch input and produced the cue on an Android 35 AVD. The arm64 APK ran
+with Android's ABI translation. The relocated macOS arm64 and Intel packages
+both rendered their first frame on Metal on GitHub's hosted VMs.
+[Package verification](docs/phase-6-package-verification.md)
+
+The package launch matrix has evidence for all six targets on `phase-6`.
+[Phase 6 milestone](https://github.com/Manshooo/rgine/milestone/7)
+[Package launch matrix](https://github.com/Manshooo/rgine/issues/106)
 
 ## Deferred
 - [ ] CI checks the incremental gameplay build budget.
-- [ ] `engine-cli new` creating a project from `templates/`. Not required by the phase 0 exit criterion; it belongs with the launcher and packaging work in phase 6, or earlier if the templates are needed to test the asset pipeline.
 - [ ] Public API and schema snapshot checks (ADR 0005), due with phase 7.

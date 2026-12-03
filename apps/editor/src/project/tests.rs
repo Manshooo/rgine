@@ -39,6 +39,30 @@ fn native_game() {
 }
 
 #[test]
+fn standalone_play_launches_without_a_snapshot() {
+    let dir = tempfile::tempdir().unwrap();
+    let manifest = dir.path().join("project.ron");
+    fs::write(
+        &manifest,
+        "(schema_version: 1, editor: (play: Some((executable: \"unused\", standalone: true))))",
+    )
+    .unwrap();
+    let mut project = Project::open(&manifest).unwrap();
+    project
+        .save_setting(
+            Setting::Arguments,
+            r#"["--exact", "project::tests::native_game"]"#,
+        )
+        .unwrap();
+    let launch = project.play.as_mut().unwrap();
+    launch.executable = std::env::current_exe().unwrap();
+    let mut play = project.start(|| panic!("standalone snapshot")).unwrap();
+    assert!(play.child.wait().unwrap().success());
+    assert!(play.output().unwrap().contains("1 passed"));
+    assert!(!play._directory.path().join("play.ron").exists());
+}
+
+#[test]
 fn two_projects_edit_save_reopen_and_restart_native_worlds() {
     let registry = registry();
     let mut doc = Document::new(&registry);
@@ -71,7 +95,7 @@ fn two_projects_edit_save_reopen_and_restart_native_worlds() {
         launch.executable = std::env::current_exe().unwrap();
         launch.args = vec!["--exact".into(), "project::tests::native_game".into()];
         for _ in 0..2 {
-            let mut play = doc.project.start(&doc.snapshot().unwrap()).unwrap();
+            let mut play = doc.project.start(|| doc.snapshot()).unwrap();
             assert!(play.child.wait().unwrap().success());
             let snapshot_dir = play._directory.path().to_owned();
             drop(play);
