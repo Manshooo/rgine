@@ -12,6 +12,7 @@ physics = ["dep:engine-physics"]
 ui = ["dep:engine-ui"]
 
 [dependencies]
+tempfile = "3"
 engine-asset.workspace = true
 engine-core.workspace = true
 engine-ecs.workspace = true
@@ -29,7 +30,6 @@ engine-scene.workspace = true
 engine-ui = { workspace = true, features = ["canvas"] }
 ron = "0.10"
 serde_json.workspace = true
-tempfile = "3"
 
 [[example]]
 name = "clear_window_android"

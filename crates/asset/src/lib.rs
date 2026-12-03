@@ -4,7 +4,7 @@ mod cache;
 pub mod gltf_prop;
 pub mod ktx2;
 mod package_rules;
-pub use package_rules::PackageRules;
+pub use package_rules::{PackageRules, relative_file};
 pub mod pak;
 mod sources;
 pub use cache::{ImportCache, ImportSettings, Importer};

@@ -31,13 +31,14 @@ impl Fixture {
     }
 
     fn with_controls(viewport: Viewport, touch: bool) -> Self {
-        let pak = crate::assets::bundled().unwrap();
+        let pak =
+            crate::assets::GameAssets::new(crate::assets::default_archive().unwrap()).unwrap();
         let Game {
             app,
             player,
             interaction,
             ..
-        } = Game::build(&pak).unwrap();
+        } = Game::build(&pak, None).unwrap();
         let mut windows = Vec::new();
         Commands::default().create_windows(&[WindowDesc::default()], &mut windows);
         let mut fixture = Self {

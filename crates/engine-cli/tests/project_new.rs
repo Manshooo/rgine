@@ -47,10 +47,12 @@ fn creates_a_standalone_platformer() {
         schema_version: u32,
         name: String,
         engine_version: String,
+        game_id: String,
     }
 
     let manifest: ProjectManifest =
         ron::from_str(&fs::read_to_string(project.join("project.ron")).unwrap()).unwrap();
+    assert!(engine_asset::AssetGuid::parse_str(&manifest.game_id).is_ok());
     assert_eq!(manifest.schema_version, 1);
     assert_eq!(manifest.name, "Моя игра");
     assert_eq!(manifest.engine_version.split('.').count(), 2);

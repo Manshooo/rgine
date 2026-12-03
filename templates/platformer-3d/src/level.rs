@@ -30,10 +30,10 @@ pub struct Level {
 }
 
 pub fn load(
-    pak: &engine_asset::pak::Pak,
+    pak: &crate::assets::GameAssets,
     meshes: &mut MeshRegistry,
 ) -> Result<Level, Box<dyn Error>> {
-    let scene: CompiledScene<Piece> = ron::de::from_bytes(pak.get(crate::assets::LEVEL)?)?;
+    let scene: CompiledScene<Piece> = ron::de::from_bytes(&pak.get(crate::assets::LEVEL)?)?;
     let platform = meshes.insert(Mesh::cube().with_checkerboard());
     let coin_mesh = meshes.insert(Mesh::cylinder().with_pbr_material(PbrMaterial::new(0.45, 0.34)));
     let marker = meshes.insert(Mesh::cylinder());

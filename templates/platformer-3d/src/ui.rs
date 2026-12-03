@@ -137,7 +137,7 @@ pub struct Overlay {
 
 impl Overlay {
     pub fn new(
-        pak: &engine_asset::pak::Pak,
+        pak: &crate::assets::GameAssets,
         interaction: Rc<RefCell<Interaction>>,
         touch: bool,
     ) -> Result<Self, Box<dyn Error>> {
@@ -153,23 +153,23 @@ impl Overlay {
         Ok(Self {
             hud: WidgetTree::parse(
                 "hud.xml",
-                std::str::from_utf8(pak.get(crate::assets::HUD)?)?,
+                std::str::from_utf8(&pak.get(crate::assets::HUD)?)?,
             )?,
             pause_menu: WidgetTree::parse(
                 "pause.xml",
-                std::str::from_utf8(pak.get(crate::assets::PAUSE)?)?,
+                std::str::from_utf8(&pak.get(crate::assets::PAUSE)?)?,
             )?,
             touch_controls: if touch {
                 Some(WidgetTree::parse(
                     "touch.xml",
-                    std::str::from_utf8(pak.get(crate::assets::TOUCH)?)?,
+                    std::str::from_utf8(&pak.get(crate::assets::TOUCH)?)?,
                 )?)
             } else {
                 None
             },
             styles: StyleSheet::parse(
                 "ui.css",
-                std::str::from_utf8(pak.get(crate::assets::STYLE)?)?,
+                std::str::from_utf8(&pak.get(crate::assets::STYLE)?)?,
             )?,
             fonts,
             interaction,

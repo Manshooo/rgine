@@ -43,3 +43,23 @@ fn invalid_paths_and_unavailable_inclusions_identify_the_problem() {
             .contains("missing.txt")
     );
 }
+
+#[test]
+fn a_loose_file_has_one_disposition_and_exclusion_wins() {
+    let root = tempfile::tempdir().unwrap();
+    let file = root.path().join("package.ron");
+    fs::write(
+        &file,
+        r#"(include:["a","b"],loose:{"a":"cfg/rules","b":"b"},exclude:["b"])"#,
+    )
+    .unwrap();
+    let rules = PackageRules::load(&file).unwrap();
+    assert!(rules.extra_files(root.path()).unwrap().is_empty());
+    assert_eq!(
+        rules.loose_files().collect::<Vec<_>>(),
+        [(Path::new("a"), Path::new("cfg/rules"))]
+    );
+    for bad in ["../outside", "C:/outside", "config/NUL", "game.pak:stream"] {
+        assert!(engine_asset::relative_file(Path::new(bad)).is_err());
+    }
+}

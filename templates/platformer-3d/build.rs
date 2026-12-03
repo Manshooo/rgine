@@ -28,6 +28,22 @@ struct AuthoredPiece {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    println!("cargo:rustc-check-cfg=cfg(rgine_packaged)");
+    println!("cargo:rerun-if-env-changed=RGINE_PACKAGE_BUILD");
+    if env::var_os("RGINE_PACKAGE_BUILD").is_some() {
+        println!("cargo:rustc-cfg=rgine_packaged");
+    }
+    println!("cargo:rerun-if-changed=project.ron");
+    #[derive(serde::Deserialize)]
+    struct Identity {
+        #[serde(default)]
+        game_id: String,
+    }
+    let game_id = match fs::read_to_string("project.ron") {
+        Ok(text) => ron::from_str::<Identity>(&text)?.game_id,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(e.into()),
+    };
     let mut registry = TypeRegistry::default();
     registry
         .register_reflect::<AuthoredPiece>()
@@ -59,7 +75,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     let rules = engine_asset::PackageRules::load(Path::new("package.ron"))?;
     let mut extras = rules.extra_files(root)?;
     let mut entries = BTreeMap::new();
-    let mut ids = String::new();
+    let mut ids = format!(
+        "pub const GAME_ID: Option<&str> = {:?};\n",
+        (!game_id.is_empty()).then_some(game_id.as_str())
+    );
+    let mut compiled_loose = BTreeMap::new();
+    let mut loose_ids = Vec::new();
     for (name, path) in [
         ("LEVEL", LEVEL),
         ("TUNING", "assets/tuning.ron"),
@@ -77,7 +98,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             id.as_u128()
         ));
         if rules.excludes(relative) {
-            if name == "TOUCH" && env::var("CARGO_CFG_TARGET_OS")? != "android" {
+            if name == "TUNING"
+                || (name == "TOUCH" && env::var("CARGO_CFG_TARGET_OS")? != "android")
+            {
                 continue;
             }
             return Err(format!(
@@ -90,6 +113,14 @@ fn main() -> Result<(), Box<dyn Error>> {
         } else {
             fs::read(path)?
         };
+        if let Some(destination) = rules.loose_destination(relative) {
+            // A loose level still ships the compiled scene consumed by the runtime.
+            let payload = format!("loose-{}", id);
+            fs::write(output.join(&payload), bytes)?;
+            compiled_loose.insert(relative.to_owned(), payload.clone());
+            loose_ids.push((name, destination.to_owned(), payload));
+            continue;
+        }
         if entries.insert(id, bytes).is_some() {
             return Err(format!("{path}: duplicate GUID {}", id).into());
         }
@@ -101,6 +132,31 @@ fn main() -> Result<(), Box<dyn Error>> {
             return Err(format!("{}: duplicate GUID {id}", path.display()).into());
         }
     }
+    // Cargo output directories survive rebuilds. Only this build's manifest is published.
+    let mut layout = vec![(Path::new("game.pak"), String::from("platformer.pak"))];
+    for (source, destination) in rules.loose_files() {
+        let payload = if let Some(file) = compiled_loose.get(source) {
+            file.clone()
+        } else {
+            let full = root.join(source);
+            if !full.canonicalize()?.starts_with(root.canonicalize()?) || !full.is_file() {
+                return Err(format!("invalid loose asset {}", full.display()).into());
+            }
+            let file = format!("loose-extra-{}", layout.len());
+            fs::copy(full, output.join(&file))?;
+            file
+        };
+        layout.push((destination, payload));
+    }
+    ids.push_str("pub const LOOSE: &[(engine_asset::AssetGuid, &str, &str)] = &[");
+    for (name, dest, payload) in loose_ids {
+        ids.push_str(&format!(
+            "({name}, {:?}, {payload:?}),",
+            dest.to_str().ok_or("non-UTF8 destination")?
+        ));
+    }
+    ids.push_str("];");
+    fs::write(output.join("package-layout.ron"), ron::to_string(&layout)?)?;
     fs::write(output.join("asset_ids.rs"), ids)?;
     engine_asset::pak::write_pak(&output.join("platformer.pak"), &entries)?;
     Ok(())

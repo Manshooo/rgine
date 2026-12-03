@@ -2,10 +2,32 @@ use std::{env, path::Path, process::ExitCode};
 
 mod merge;
 mod migrate;
+mod package;
 
 fn main() -> ExitCode {
     let mut args = env::args_os().skip(1);
     let command = args.next();
+    if command.as_deref().is_some_and(|c| c == "package") {
+        let args: Vec<_> = args.collect();
+        if let [project, flag, target, out, destination] = args.as_slice()
+            && flag == "--target"
+            && out == "--out"
+            && let Some(target) = target.to_str()
+        {
+            return match package::run(project.as_ref(), target, destination.as_ref()) {
+                Ok(()) => {
+                    println!("Packaged {target} at {}", Path::new(destination).display());
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("package {target}: {e}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        eprintln!("usage: engine-cli package <project> --target windows-x64 --out <new-directory>");
+        return ExitCode::from(2);
+    }
     if command.as_deref().is_some_and(|command| command == "new") {
         let args: Vec<_> = args.collect();
         let (template, destination, engine) = match args.as_slice() {
@@ -84,8 +106,8 @@ fn main() -> ExitCode {
         };
     }
     println!("rgine engine-cli 0.1.0 - bootstrap");
-    println!("Commands: new, merge, migrate");
-    println!("Commands planned: run, build, package, doctor");
+    println!("Commands: new, merge, migrate, package");
+    println!("Commands planned: run, build, doctor");
     ExitCode::SUCCESS
 }
 

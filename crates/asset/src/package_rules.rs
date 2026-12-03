@@ -1,5 +1,5 @@
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fs, io,
     path::{Component, Path, PathBuf},
 };
@@ -13,6 +13,7 @@ use serde::Deserialize;
 pub struct PackageRules {
     include: Vec<PathBuf>,
     exclude: Vec<PathBuf>,
+    loose: BTreeMap<PathBuf, PathBuf>,
 }
 
 impl PackageRules {
@@ -41,6 +42,10 @@ impl PackageRules {
                 .filter(|part| *part != Component::CurDir)
                 .collect();
         }
+        for (source, destination) in &rules.loose {
+            relative_file(source)?;
+            relative_file(destination)?;
+        }
         Ok(rules)
     }
 
@@ -48,11 +53,25 @@ impl PackageRules {
         self.exclude.iter().any(|prefix| path.starts_with(prefix))
     }
 
+    pub fn loose_files(&self) -> impl Iterator<Item = (&Path, &Path)> {
+        self.loose
+            .iter()
+            .filter(|(p, _)| !self.excludes(p))
+            .map(|(a, b)| (a.as_path(), b.as_path()))
+    }
+
+    pub fn loose_destination(&self, path: &Path) -> Option<&Path> {
+        self.loose
+            .get(path)
+            .filter(|_| !self.excludes(path))
+            .map(PathBuf::as_path)
+    }
+
     /// Expand explicit inclusions, skipping excluded subtrees and metadata.
     pub fn extra_files(&self, root: &Path) -> io::Result<BTreeSet<PathBuf>> {
         let mut files = BTreeSet::new();
         for relative in &self.include {
-            if self.excludes(relative) {
+            if self.excludes(relative) || self.loose.contains_key(relative) {
                 continue;
             }
             let mut parent = root.to_owned();
@@ -78,7 +97,7 @@ impl PackageRules {
         relative: &Path,
         files: &mut BTreeSet<PathBuf>,
     ) -> io::Result<()> {
-        if self.excludes(relative) {
+        if self.excludes(relative) || self.loose.contains_key(relative) {
             return Ok(());
         }
         let path = root.join(relative);
@@ -98,4 +117,38 @@ impl PackageRules {
         }
         Ok(())
     }
+}
+
+/// A portable relative file path suitable for a distribution or player profile.
+pub fn relative_file(path: &Path) -> io::Result<&Path> {
+    let valid = path.to_str().is_some_and(|s| {
+        !s.is_empty()
+            && s.split(['/', '\\']).all(|part| {
+                let stem = part.split('.').next().unwrap_or("").to_ascii_uppercase();
+                let device = matches!(
+                    stem.as_str(),
+                    "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+                ) || ["COM", "LPT"].iter().any(|p| {
+                    stem.strip_prefix(p).is_some_and(|suffix| {
+                        matches!(
+                            suffix,
+                            "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
+                        )
+                    })
+                });
+                !part.is_empty()
+                    && !part.ends_with(['.', ' '])
+                    && !device
+                    && !part
+                        .chars()
+                        .any(|c| c.is_control() || "<>:\"|?*".contains(c))
+            })
+    });
+    if !valid || !path.components().all(|p| matches!(p, Component::Normal(_))) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("invalid relative file path {}", path.display()),
+        ));
+    }
+    Ok(path)
 }

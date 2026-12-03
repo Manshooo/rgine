@@ -91,3 +91,72 @@ The platformer still compiles its level and expands its prefabs. Excluding
 required runtime content fails the build with the asset path. Desktop builds
 can omit `touch.xml`, which Android requires. Empty rules retain the original
 asset list. The same selection applies to the embedded and exported archive.
+
+## Windows package
+
+From a Windows engine checkout with the MSVC toolchain:
+
+~~~powershell
+cargo run --locked -p engine-cli -- package ../my-game --target windows-x64 --out ../my-game-dist
+~~~
+
+The command builds the project's Cargo binary in release mode and publishes a
+new output directory. Use an unused output path for each build. The directory
+contains the executable, `game.pak` and the loose files declared in `package.ron`.
+Start the executable directly from the distribution. It resolves its installation
+from its executable path. For example:
+
+~~~ron
+(
+    include: ["locales"],
+    loose: {
+        "tuning.ron": "config/balance.ron",
+        "fonts/ABeeZee-OFL.txt": "licenses/font.txt",
+    },
+    exclude: ["locales/drafts"],
+)
+~~~
+
+Exclusion takes precedence over loose delivery, which takes precedence over
+archive inclusion. Each loose mapping selects one file. Destination paths are
+relative to the distribution root and must be unique. The template copies
+ordinary files verbatim and emits the compiled scene when the level is loose.
+Edit `config/balance.ron` and restart the game to apply new gameplay tuning.
+Alternatively, pass `--tuning <file>` to select operator-supplied rules. A
+project that excludes its tuning file can start with that argument.
+
+The package command uses the project's Cargo dependencies and its default-run
+binary (or the package name). The project build script emits
+`OUT_DIR/package-layout.ron`, a RON list of (destination, payload) path pairs.
+Payloads are relative to `OUT_DIR`. This contract lets other games choose their
+own build and import steps. Templates generated before this contract need an
+updated build script and runtime entry point to produce relocatable packages.
+
+### Optional configs and saves
+
+New projects receive a stable `game_id` in `project.ron`. Keep that ID when
+renaming or updating the game. An existing project can add a string ID to
+enable per-user storage. The engine reads bytes and leaves formats, defaults,
+merge order and version migrations to the game.
+
+~~~rust
+use engine_app::game_files::{ConfigSource, GameFiles};
+use std::path::Path;
+
+fn save_checkpoint(files: &GameFiles, encoded: &[u8]) -> std::io::Result<()> {
+    files.write_slot(Path::new("campaign/slot-1"), encoded)
+}
+
+fn read_controls(files: &GameFiles) -> std::io::Result<Vec<u8>> {
+    Ok(files.read(ConfigSource::User(Path::new("input/controls.ron")))?.into_owned())
+}
+~~~
+
+Use `Archive` for a mounted archive and GUID, `Installed` for a path relative
+to the installation, and `Explicit` for a path supplied by the caller. Missing
+files return an I/O error that the game can handle according to its policy.
+`write_config` and `write_slot` create their directories on demand and publish
+a complete file by atomic replacement. `read_slot` returns its stored bytes.
+On Windows the roots are `%LOCALAPPDATA%/game-<id>/{config,saves}`. Linux
+uses the respective XDG config and data roots, macOS uses Application Support,
+and Android uses the activity's internal files directory.

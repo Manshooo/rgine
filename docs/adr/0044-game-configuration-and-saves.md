@@ -52,7 +52,20 @@ and migrations.
 
 ## Implementation status
 
-The platformer build already supports archive inclusions and exclusions in
-`package.ron`. Loose-file delivery belongs to the package command tracked in
-[#104](https://github.com/Manshooo/rgine/issues/104). The runtime configuration
-and save facilities described here are accepted design work awaiting implementation.
+The Windows x64 package command stages the executable, archive and loose files
+from a project build. The template uses the same mappings to open its resources
+after relocation. See the [package command and example](../../templates/platformer-3d/README.md#windows-package).
+
+Projects can use `engine_app::game_files::{GameFiles, ConfigSource}` to read
+arbitrary configurations and atomically replace per-user config files and save
+slots. New projects receive a stable game ID. Existing projects can add an ID
+before opting into per-user storage. The project owns CLI options, parsing,
+merging, validation, reload triggers and save migrations.
+
+The Windows x64 smoke run on 2026-12-03 used a newly generated project with
+`tuning.ron` mapped to `settings/balance.ron`. The distribution ran from a
+temporary directory with only system directories on PATH. Invalid loose tuning
+failed validation, and `--tuning rules.ron` opened the level using a separate
+valid file. Neither launch created a game profile. A second package build with
+a loose destination of `game.pak` failed during staging and left no distribution.
+This exercise used the development Windows host.

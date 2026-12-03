@@ -3,4 +3,6 @@
     include: [],
     // Omit files or whole subdirectories from the archive.
     exclude: [],
+    // Source under assets/ -> editable destination relative to the installed game.
+    loose: {"fonts/ABeeZee-OFL.txt": "licenses/ABeeZee-OFL.txt"},
 )

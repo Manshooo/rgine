@@ -6,12 +6,24 @@ use crate::PlatformError;
 
 pub use winit::platform::android::activity::AndroidApp;
 
+static FILES_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+pub(crate) fn files_dir() -> std::io::Result<std::path::PathBuf> {
+    FILES_DIR
+        .get()
+        .cloned()
+        .ok_or_else(|| std::io::Error::other("Android internal files directory unavailable"))
+}
+
 thread_local! {
     static APP: RefCell<Option<AndroidApp>> = const { RefCell::new(None) };
 }
 
 /// Installs the native activity for the event loop started by the entrypoint.
 pub fn with_app(app: AndroidApp, run: impl FnOnce()) {
+    if let Some(path) = app.internal_data_path() {
+        let _ = FILES_DIR.set(path);
+    }
     APP.set(Some(app));
     run();
     APP.set(None);

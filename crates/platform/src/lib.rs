@@ -15,7 +15,9 @@ mod command;
 mod error;
 mod event;
 mod input;
+mod user_dirs;
 mod window;
+pub use user_dirs::user_directories;
 
 pub use app::{PlatformApp, run};
 pub use command::{Command, Commands};

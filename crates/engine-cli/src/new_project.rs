@@ -12,6 +12,7 @@ struct ProjectManifest<'a> {
     schema_version: u32,
     name: &'a str,
     engine_version: String,
+    game_id: String,
 }
 
 /// Copy a named template from the selected engine checkout into a new project directory.
@@ -50,6 +51,7 @@ pub fn create_project(
         schema_version: 1,
         name: &name.to_string_lossy(),
         engine_version,
+        game_id: engine_asset::AssetGuid::new_v4().to_string(),
     };
     let project_manifest = ron::ser::to_string_pretty(&manifest, ron::ser::PrettyConfig::default())
         .map_err(|error| at(&output, error))?;

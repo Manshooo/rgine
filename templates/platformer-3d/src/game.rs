@@ -49,7 +49,10 @@ pub struct Game {
 }
 
 impl Game {
-    pub fn build(pak: &engine_asset::pak::Pak) -> Result<Self, Box<dyn Error>> {
+    pub fn build(
+        pak: &crate::assets::GameAssets,
+        tuning_path: Option<&std::path::Path>,
+    ) -> Result<Self, Box<dyn Error>> {
         let mut meshes = MeshRegistry::default();
         let level::Level {
             mut world,
@@ -114,7 +117,15 @@ impl Game {
         *app.world_mut() = world;
         app.insert_resource(physics);
         app.insert_resource(Menu::default());
-        let tuning: Tuning = ron::de::from_bytes(pak.get(crate::assets::TUNING)?)?;
+        let tuning_bytes = match tuning_path {
+            Some(path) => pak
+                .files
+                .read(engine_app::game_files::ConfigSource::Explicit(path))?,
+            None => pak
+                .get(crate::assets::TUNING)
+                .map_err(|e| format!("loading tuning (or supply --tuning <file>): {e}"))?,
+        };
+        let tuning: Tuning = ron::de::from_bytes(&tuning_bytes)?;
         tuning.validate()?;
         app.world_mut().resources_mut().insert(tuning);
         install_input(&mut app, Rc::clone(&interaction));
