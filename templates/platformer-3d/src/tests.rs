@@ -11,7 +11,7 @@ use engine_app::platform::{
 };
 use engine_app::scene::Renderable;
 
-use crate::game::{Game, Run};
+use crate::game::{CoinPickups, Game, Run};
 use crate::level::{CHECKPOINT_ACTIVE, Checkpoint, Coin};
 use crate::ui::Overlay;
 
@@ -23,6 +23,7 @@ struct Fixture {
     window: WindowId,
     overlay: Overlay,
     viewport: Viewport,
+    pickup_cues: usize,
 }
 
 impl Fixture {
@@ -47,6 +48,7 @@ impl Fixture {
             window: windows[0],
             overlay: Overlay::new(&pak, interaction, touch).unwrap(),
             viewport,
+            pickup_cues: 0,
         };
         for _ in 0..12 {
             fixture.step([]);
@@ -71,6 +73,7 @@ impl Fixture {
                 input,
             }));
         assert_eq!(self.simulation.advance(STEP), 1);
+        self.pickup_cues += self.simulation.resources().get::<CoinPickups>().unwrap().0;
         let run = self.simulation.world().get::<Run>(self.player).unwrap();
         self.overlay.prepare(&run, self.viewport).unwrap();
     }
@@ -163,17 +166,23 @@ impl Fixture {
 
 #[test]
 fn keyboard_route_collects_every_coin_and_retains_progress_on_checkpoint_respawn() {
+    let assets = crate::assets::GameAssets::new(crate::assets::default_archive().unwrap()).unwrap();
+    let cue = assets.get(crate::assets::COIN_SOUND).unwrap();
+    assert!(engine_audio::Clip::from_wav(&cue).is_ok());
+
     let mut game = Fixture::new();
     let start = game.position();
     let entity_count = game.simulation.world().entity_count();
     game.walk_to(-2.45);
     assert_eq!(game.coins(), 1);
+    assert_eq!(game.pickup_cues, 1);
     game.walk_to(-3.95);
     assert_eq!(
         game.coins(),
         1,
         "walking through an old coin never collects it again"
     );
+    assert_eq!(game.pickup_cues, 1);
 
     game.walk_to(-0.05);
     game.jump_to(3.3);
@@ -229,6 +238,7 @@ fn keyboard_route_collects_every_coin_and_retains_progress_on_checkpoint_respawn
     game.jump_to(15.9);
     game.walk_to(17.0);
     assert_eq!(game.coins(), 4);
+    assert_eq!(game.pickup_cues, 4);
     assert_eq!(game.simulation.world().entity_count(), entity_count);
     game.simulation
         .world()

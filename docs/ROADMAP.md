@@ -107,7 +107,12 @@ Hierarchy, Inspector, Viewport, gizmos, selection, Asset Browser, Console, Undo/
 **Exit**: level can be built/saved/reopened/played without editor logic leaking into runtime, and the `xtask` dependency check proves it.
 
 ## Phase 6. Launcher + Packaging + Audio
-Project manager, engine version selection, package formats, .pak, byProd audio adapter using the existing bindings.
+Project manager, engine version selection, package formats, .pak, and a standard audio backend.
+
+Audio is the first use of the extension points in
+[ADR 0045](adr/0045-engine-extension-points.md). The project can select its own
+audio implementation through a plugin. [ADR 0046](adr/0046-kira-audio-backend.md)
+selects Kira for the standard backend and sets Android API 26 as the minimum.
 
 The package command supports archived assets, editable loose files and exclusions.
 The accepted design also covers project-defined configuration and optional saves.
@@ -122,6 +127,17 @@ Performance, diagnostics, docs, release automation, regression game.
 - examples and templates built in CI, so documentation cannot silently rot.
 
 **Exit**: quickstart from empty machine to playable project in <= 15 minutes.
+
+## Engine development after 0.1
+
+- Use `project.settings.ron` as the project manifest for engine settings,
+  plugin configuration and subsystem selection. Edit it from the project
+  editor. Include ECS selection once its public semantics can support multiple
+  implementations.
+  See [ADR 0045](adr/0045-engine-extension-points.md).
+- Build an rgine renderer that uses native graphics APIs without wgpu.
+- Build a native rgine physics implementation to succeed the Rapier backend.
+- Build an rgine audio engine for mixing and playback behind the audio API.
 
 ## Scope note
 

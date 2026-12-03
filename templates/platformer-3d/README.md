@@ -26,6 +26,8 @@ cargo test --locked -p platformer-3d
 
 ## Android
 
+The APK requires Android 8.0 (API 26) or later for the AAudio output used by Kira.
+
 Use Android SDK Platform 35, Build Tools 35.0.0, the NDK, Python 3.9 or newer, and a JDK with `keytool` on the path. Set `ANDROID_HOME` to the SDK. The package script uses NDK 27.1.12297006 by default and accepts `--ndk` or `ANDROID_NDK_HOME` for a different installation. On Windows, run it from a Visual Studio Developer PowerShell.
 
 ```sh
@@ -36,6 +38,7 @@ adb shell am start -n dev.rgine.platformer/android.app.NativeActivity
 ```
 
 Use the `x86_64-linux-android` Rust target and `x86_64` package argument for an x86-64 emulator. The script prints the APK path and signs it with a local debug key.
+The APK includes the `triple_buffer` source notice at `assets/licenses/triple_buffer.txt`.
 
 Hold **Left** or **Right** and tap **Jump** with another finger. **Pause** opens the menu. Tap **Resume** or **Restart level** to continue playing. Release the previous direction and touch it again after resume.
 
@@ -55,8 +58,8 @@ Edit `tuning.ron` for movement, jumps or gravity, `hud.xml` for the HUD layout, 
 ## Runtime archive
 
 The build writes a version-one archive containing the compiled level, tuning,
-HUD, pause and touch layouts, stylesheet and font. Each entry uses its source
-asset's tracked `.meta` GUID. To export it and launch using only that file
+HUD, pause and touch layouts, stylesheet, font and coin pickup sound. Each
+entry uses its source asset's tracked `.meta` GUID. To export it and launch using only that file
 for runtime assets, run:
 
 ~~~sh
@@ -88,8 +91,9 @@ sidecars and symlinks encountered during directory traversal. Use a specific
 asset path or directory name for each rule. Use `"."` to select the whole asset directory.
 
 The platformer still compiles its level and expands its prefabs. Excluding
-required runtime content fails the build with the asset path. Desktop builds
-can omit `touch.xml`, which Android requires. Empty rules retain the original
+required runtime content fails the build with the asset path. The coin cue is
+optional. Missing or invalid audio reports its asset GUID and play continues.
+Desktop builds can omit `touch.xml`, which Android requires. Empty rules retain the original
 asset list. The same selection applies to the embedded and exported archive.
 
 ## Desktop packages
@@ -110,6 +114,9 @@ cargo run --locked -p engine-cli -- package ../my-game --target linux-x64 --out 
 The command builds the project's Cargo binary in release mode and publishes a
 new output directory. Use an unused output path for each build. The directory
 contains the executable, `game.pak` and the loose files declared in `package.ron`.
+The `licenses/triple_buffer.txt` notice identifies the source for the version
+resolved by Cargo. If your project patches the crate, include its corresponding
+source notice by mapping your notice to that destination in `package.ron`.
 The platformer's executable is `platformer-3d.exe` on Windows and `platformer-3d`
 on Linux. Move or copy the entire distribution directory together. Start the
 executable from any working directory. On a Linux machine with a compatible

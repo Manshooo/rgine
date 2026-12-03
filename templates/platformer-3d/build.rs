@@ -89,6 +89,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("TOUCH", "assets/touch.xml"),
         ("STYLE", "assets/ui.css"),
         ("FONT", "assets/fonts/ABeeZee-Regular.ttf"),
+        ("COIN_SOUND", "assets/coin.wav"),
     ] {
         let relative = Path::new(path).strip_prefix(root)?;
         extras.remove(relative);
@@ -98,7 +99,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             id.as_u128()
         ));
         if rules.excludes(relative) {
-            if name == "TUNING"
+            if matches!(name, "TUNING" | "COIN_SOUND")
                 || (name == "TOUCH" && env::var("CARGO_CFG_TARGET_OS")? != "android")
             {
                 continue;
@@ -148,6 +149,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         };
         layout.push((destination, payload));
     }
+    let notice = Path::new("licenses/triple_buffer.txt");
+    if let Some((_, payload)) = layout.iter().find(|(path, _)| *path == notice) {
+        fs::copy(output.join(payload), output.join("triple_buffer.txt"))?;
+    } else {
+        write_audio_notice(&output)?;
+        layout.push((notice, String::from("triple_buffer.txt")));
+    }
     ids.push_str("pub const LOOSE: &[(engine_asset::AssetGuid, &str, &str)] = &[");
     for (name, dest, payload) in loose_ids {
         ids.push_str(&format!(
@@ -159,6 +167,52 @@ fn main() -> Result<(), Box<dyn Error>> {
     fs::write(output.join("package-layout.ron"), ron::to_string(&layout)?)?;
     fs::write(output.join("asset_ids.rs"), ids)?;
     engine_asset::pak::write_pak(&output.join("platformer.pak"), &entries)?;
+    Ok(())
+}
+
+fn write_audio_notice(output: &Path) -> Result<(), Box<dyn Error>> {
+    use std::fmt::Write;
+
+    let project =
+        PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Cargo manifest directory"));
+    let lockfile = project
+        .ancestors()
+        .map(|dir| dir.join("Cargo.lock"))
+        .find(|path| path.is_file())
+        .ok_or("could not find Cargo.lock for the audio license notice")?;
+    println!("cargo:rerun-if-changed={}", lockfile.display());
+    let lock: toml_edit::DocumentMut = fs::read_to_string(&lockfile)?.parse()?;
+    let packages = lock
+        .get("package")
+        .and_then(toml_edit::Item::as_array_of_tables)
+        .ok_or("missing package list in Cargo.lock")?;
+    let mut sources = String::new();
+    for package in packages
+        .iter()
+        .filter(|p| p["name"].as_str() == Some("triple_buffer"))
+    {
+        let version = package["version"]
+            .as_str()
+            .ok_or("missing triple_buffer version")?;
+        if package.get("source").and_then(toml_edit::Item::as_str)
+            != Some("registry+https://github.com/rust-lang/crates.io-index")
+        {
+            return Err("for a patched triple_buffer, map the corresponding source notice to licenses/triple_buffer.txt in package.ron".into());
+        }
+        writeln!(
+            sources,
+            "triple_buffer {version}: https://static.crates.io/crates/triple_buffer/triple_buffer-{version}.crate"
+        )?;
+    }
+    if sources.is_empty() {
+        return Err("Cargo.lock is missing Kira's triple_buffer dependency".into());
+    }
+    fs::write(
+        output.join("triple_buffer.txt"),
+        format!(
+            "This game includes triple_buffer under the Mozilla Public License 2.0.\n\nCorresponding source code and license notices:\n{sources}\nLicense text: https://www.mozilla.org/MPL/2.0/\n"
+        ),
+    )?;
     Ok(())
 }
 

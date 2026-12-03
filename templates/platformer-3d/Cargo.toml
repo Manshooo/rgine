@@ -12,6 +12,7 @@ dev-reload = ["engine-app/hot-reload", "engine-app/ui"]
 [dependencies]
 engine-asset.workspace = true
 engine-app = { workspace = true, features = ["physics"] }
+engine-audio.workspace = true
 engine-ecs.workspace = true
 engine-scene.workspace = true
 engine-ui = { workspace = true, features = ["canvas", "input"] }
@@ -24,3 +25,4 @@ engine-core.workspace = true
 engine-scene = { workspace = true, features = ["authoring"] }
 ron = "0.10"
 serde.workspace = true
+toml_edit = "0.25"

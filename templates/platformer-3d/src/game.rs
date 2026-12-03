@@ -41,6 +41,9 @@ pub struct Run {
     pub respawn_pending: bool,
 }
 
+#[derive(Default)]
+pub(crate) struct CoinPickups(pub usize);
+
 pub struct Game {
     pub app: App,
     pub meshes: MeshRegistry,
@@ -117,6 +120,7 @@ impl Game {
         *app.world_mut() = world;
         app.insert_resource(physics);
         app.insert_resource(Menu::default());
+        app.insert_resource(CoinPickups::default());
         let tuning_bytes = match tuning_path {
             Some(path) => pak
                 .files
@@ -147,7 +151,8 @@ impl Game {
         });
         let contact_stage = schedule.add_stage();
         schedule.add_system(contact_stage, move |world, commands, step, _| {
-            after_physics(world, commands, step, player, camera);
+            let pickups = after_physics(world, commands, step, player, camera);
+            step.resources_mut().get_mut::<CoinPickups>().unwrap().0 = pickups;
         });
         Ok(Self {
             app,
@@ -323,9 +328,9 @@ fn after_physics(
     step: &StepContext,
     player: Entity,
     camera: Entity,
-) {
+) -> usize {
     if step.resources().get::<Menu>().unwrap().paused {
-        return;
+        return 0;
     }
     let position = world.get::<PhysicsPose>(player).unwrap().translation;
     let mut runs = world.query::<&mut Run>();
@@ -340,6 +345,7 @@ fn after_physics(
     }
     let mut coins = world.query::<&mut Coin>();
     let physics = step.resources().get::<PhysicsWorld>().unwrap();
+    let mut pickups = 0;
     for contact in physics
         .contacts()
         .iter()
@@ -357,6 +363,7 @@ fn after_physics(
             && !std::mem::replace(&mut coin.collected, true)
         {
             run.coins += 1;
+            pickups += 1;
             #[cfg(debug_assertions)]
             eprintln!("platformer: coin {}/{}", run.coins, run.total);
             commands.remove::<Renderable>(other);
@@ -382,4 +389,5 @@ fn after_physics(
             );
         }
     }
+    pickups
 }

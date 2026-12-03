@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod assets;
+mod audio;
 mod game;
 mod level;
 mod level_data;
@@ -59,6 +60,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         player,
         interaction,
     } = Game::build(&pak, tuning.as_deref())?;
+    let app = app.add_plugin(audio::CoinAudio(&pak));
     let mut overlay = Overlay::new(&pak, interaction, cfg!(target_os = "android"))?;
     #[cfg(feature = "dev-reload")]
     let (app, development) = {
