@@ -20,8 +20,7 @@ cargo build --locked -p engine-editor
 target/debug/engine-editor --startup-check
 ```
 
-CI runs the startup command in a fresh process under a virtual X11 display
-with a Vulkan software driver. The check requires the first presented frame
-of an empty project within three seconds.
+Run the startup check locally in a fresh process. It requires the first
+presented frame of an empty project within three seconds.
 
 See the [editor README](../apps/editor/README.md) for project Play checks.
