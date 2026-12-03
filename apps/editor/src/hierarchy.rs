@@ -296,6 +296,15 @@ impl<'registry> Hierarchy<'registry> {
                     .play
                     .as_ref()
                     .ok_or("Start Play before sending a reload")?;
+                if self
+                    .document
+                    .project
+                    .play
+                    .as_ref()
+                    .is_some_and(|launch| launch.standalone)
+                {
+                    return Err("Standalone Play loads its own level".into());
+                }
                 play.reload(&self.document.snapshot()?)?;
                 self.notice = "Published reload snapshot to Play".into();
                 self.record(self.notice.clone());
@@ -314,7 +323,7 @@ impl<'registry> Hierarchy<'registry> {
             }
             Action::Play => {
                 if self.play.take().is_none() {
-                    self.play = Some(self.document.project.start(&self.document.snapshot()?)?);
+                    self.play = Some(self.document.project.start(|| self.document.snapshot())?);
                 }
             }
             Action::Component(id, component, None) => {

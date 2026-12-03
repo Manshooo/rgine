@@ -191,7 +191,7 @@ fn native_racer_contact_ui_reload_and_frame_capture() {
         .unwrap()
         .id;
     doc.edit_field(vehicle, "input", "KeyE").unwrap();
-    let mut play = doc.project.start(&doc.snapshot().unwrap()).unwrap();
+    let mut play = doc.project.start(|| doc.snapshot()).unwrap();
     let mut log = String::new();
     let wait_for = |play: &mut Play, log: &mut String, needle: &str| {
         let start = Instant::now();

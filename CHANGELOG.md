@@ -7,6 +7,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- New 3D Platformer projects can run their development build using the editor's Play and Stop controls (ADR 0047).
 - The project editor can place linked prefabs, edit rendering, physics, UI, input and audio settings, and run build and profiling tools. Its console shows Play diagnostics and tool results.
 - The editor assigns glTF meshes by GUID and reports broken references in its console. Viewport gizmos, Inspector edits and hierarchy changes share the Truth undo history.
 - The desktop editor creates and opens RON levels, edits the hierarchy through Truth and saves stable object IDs.

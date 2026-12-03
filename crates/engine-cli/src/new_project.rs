@@ -26,6 +26,14 @@ struct ProjectManifest<'a> {
 #[derive(Serialize)]
 struct EditorManifest {
     scene: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    play: Option<EditorPlay>,
+}
+
+#[derive(Serialize)]
+struct EditorPlay {
+    executable: &'static str,
+    standalone: bool,
 }
 
 /// Copy a named template from the selected engine checkout into a new project directory.
@@ -87,6 +95,10 @@ pub fn create_project(
         game_id: engine_asset::AssetGuid::new_v4().to_string(),
         editor: EditorManifest {
             scene: empty.then_some(EMPTY_SCENE),
+            play: (!empty).then_some(EditorPlay {
+                executable: "target/debug/platformer-3d",
+                standalone: true,
+            }),
         },
     };
     let project_manifest = ron::ser::to_string_pretty(&manifest, ron::ser::PrettyConfig::default())

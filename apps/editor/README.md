@@ -96,6 +96,11 @@ with the authoring feature disabled and instantiates its own world. Use an
 executable path relative to the manifest or an absolute path. For custom
 Cargo target directories update the sample executable path accordingly.
 
+Set `standalone: true` inside `editor.play` for an executable that loads its
+own level. Play runs it with its configured arguments and Stop terminates
+the process. Scene snapshot reload is available to snapshot-based games.
+See [ADR 0047](../../docs/adr/0047-standalone-play.md).
+
 See the [capability map and migration notes](CAPABILITIES.md) and
 [project contract](../../docs/adr/0041-project-editor-contract.md).
 

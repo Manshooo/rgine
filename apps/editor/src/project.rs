@@ -19,7 +19,7 @@ pub struct Project {
     #[serde(default)]
     pub scene: Option<PathBuf>,
     #[serde(default)]
-    pub play: Option<Launch>,
+    pub play: Option<PlayLaunch>,
     #[serde(default)]
     pub tools: std::collections::BTreeMap<String, Launch>,
     #[serde(skip)]
@@ -31,6 +31,16 @@ pub struct Launch {
     pub executable: PathBuf,
     #[serde(default)]
     pub args: Vec<String>,
+}
+
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(rename = "Launch")]
+pub struct PlayLaunch {
+    pub executable: PathBuf,
+    #[serde(default)]
+    pub args: Vec<String>,
+    #[serde(default)]
+    pub standalone: bool,
 }
 
 impl Project {
@@ -128,20 +138,23 @@ impl Project {
         ron::to_string(&scene).map_err(|e| e.to_string())
     }
 
-    pub fn start(&self, snapshot: &str) -> Result<Play, String> {
+    pub fn start(&self, snapshot: impl FnOnce() -> Result<String, String>) -> Result<Play, String> {
         let launch = self
             .play
             .as_ref()
             .ok_or("Open a project with a Play executable")?;
         let directory = tempfile::tempdir().map_err(|e| e.to_string())?;
-        let path = directory.path().join("play.ron");
-        fs::write(&path, snapshot).map_err(|e| e.to_string())?;
         let mut executable = self.root.join(&launch.executable);
         if cfg!(windows) && executable.extension().is_none() {
             executable.set_extension("exe");
         }
         let mut cmd = Command::new(&executable);
-        cmd.args(&launch.args).arg(path).current_dir(&self.root);
+        cmd.args(&launch.args).current_dir(&self.root);
+        if !launch.standalone {
+            let path = directory.path().join("play.ron");
+            fs::write(&path, snapshot()?).map_err(|e| e.to_string())?;
+            cmd.arg(path);
+        }
         Play::launch(cmd, directory, "Play")
     }
 

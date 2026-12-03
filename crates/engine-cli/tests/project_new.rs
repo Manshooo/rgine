@@ -48,6 +48,16 @@ fn creates_a_standalone_platformer() {
         name: String,
         engine_version: String,
         game_id: String,
+        editor: Editor,
+    }
+    #[derive(Deserialize)]
+    struct Editor {
+        play: Option<Play>,
+    }
+    #[derive(Deserialize)]
+    struct Play {
+        executable: PathBuf,
+        standalone: bool,
     }
 
     let manifest: ProjectManifest =
@@ -56,6 +66,9 @@ fn creates_a_standalone_platformer() {
     assert_eq!(manifest.schema_version, 1);
     assert_eq!(manifest.name, "Моя игра");
     assert_eq!(manifest.engine_version.split('.').count(), 2);
+    let play = manifest.editor.play.unwrap();
+    assert_eq!(play.executable, Path::new("target/debug/platformer-3d"));
+    assert!(play.standalone);
 
     for file in [
         "build.rs",

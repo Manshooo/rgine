@@ -18,8 +18,11 @@ The terminal launcher shares its template generator with `engine-cli new`.
 It remembers the project and opens its `project.ron` with the editor built
 in the selected checkout. Close the editor to return to the terminal.
 Empty Project opens a blank scene from `assets/level.scene.ron` for editing.
-The platformer opens a blank editor document and provides a standalone game
-that loads its own level from `assets/level.scene.ron`.
+The platformer loads its own level from `assets/level.scene.ron`. Run
+`cargo build` in the generated project directory, then use **Play** in the
+editor to start the debug executable and **Stop** to close it. If you use a
+custom Cargo target directory, update **Systems → Project launch** with the
+executable path.
 
 ~~~sh
 cargo run --locked -p engine-launcher -- list
