@@ -129,11 +129,11 @@ Performance, diagnostics, docs, release automation, regression game.
 
 ### Installed SDK for 0.1.0
 
-The proposed Windows x64 reference workflow starts with a versioned SDK ZIP.
+The Windows x64 reference workflow starts with a versioned SDK ZIP.
 The developer opens the launcher, creates a 3D Platformer project, presses
 Play and can package the game from the tools. Cargo runs behind those
 actions. The first native build requires the documented Rust and MSVC
-toolchain. [ADR 0048](adr/0048-installed-sdk.md) defines the proposal.
+toolchain. [ADR 0048](adr/0048-installed-sdk.md) defines the SDK contract.
 
 1. Resolve installed SDKs and bind generated projects to their exact engine
    version. [#203](https://github.com/Manshooo/rgine/issues/203)

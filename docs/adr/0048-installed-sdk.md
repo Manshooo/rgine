@@ -1,6 +1,6 @@
 # ADR 0048: Installed rgine SDK
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
 - Issue: [#202](https://github.com/Manshooo/rgine/issues/202)
 
@@ -12,7 +12,7 @@ of the Cargo paths written when the game was generated. A release SDK needs
 one version selection for authoring, Play and packaging. The daily workflow
 should run from the tools without typing Cargo commands.
 
-## Proposed decision
+## Decision
 
 ### Distribution
 
