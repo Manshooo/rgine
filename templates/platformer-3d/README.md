@@ -67,3 +67,27 @@ cargo run --locked -p platformer-3d -- --pak platformer.pak
 An ordinary launch uses the embedded copy, including on Android. When an
 external archive is requested, a missing asset reports the archive and GUID.
 Keep the font's OFL license alongside distributions.
+
+### Select additional files
+
+Edit `package.ron` at the project root. For example, to ship translations and
+an optional settings preset while omitting draft translations:
+
+~~~ron
+(
+    include: ["locales", "presets/defaults.ron"],
+    exclude: ["locales/drafts"],
+)
+~~~
+
+Paths identify files or whole directories under `assets/`. Directories are
+included recursively. Exclusions take precedence. Additional files ship as
+their original bytes and are available through `Pak::get` using their sidecar
+GUID. Commit the `.meta` files generated on first inclusion. The build skips
+sidecars and symlinks encountered during directory traversal. Use a specific
+asset path or directory name for each rule. Use `"."` to select the whole asset directory.
+
+The platformer still compiles its level and expands its prefabs. Excluding
+required runtime content fails the build with the asset path. Desktop builds
+can omit `touch.xml`, which Android requires. Empty rules retain the original
+asset list. The same selection applies to the embedded and exported archive.

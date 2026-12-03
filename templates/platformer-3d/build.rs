@@ -5,6 +5,7 @@ use engine_core::{Reflect, TypeRegistry};
 use engine_scene::{SceneTypeName, Truth, TruthObject, register_prefabs};
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
+use std::path::Path;
 
 #[path = "src/level_data.rs"]
 mod level_data;
@@ -52,6 +53,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     })?;
     let compiled = level.compile(|_, object, _| lower(object))?.into_compiled();
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"));
+    println!("cargo:rerun-if-changed=package.ron");
+    println!("cargo:rerun-if-changed=assets");
+    let root = Path::new("assets");
+    let rules = engine_asset::PackageRules::load(Path::new("package.ron"))?;
+    let mut extras = rules.extra_files(root)?;
     let mut entries = BTreeMap::new();
     let mut ids = String::new();
     for (name, path) in [
@@ -63,8 +69,22 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("STYLE", "assets/ui.css"),
         ("FONT", "assets/fonts/ABeeZee-Regular.ttf"),
     ] {
+        let relative = Path::new(path).strip_prefix(root)?;
+        extras.remove(relative);
         let id = guid(path)?;
-        println!("cargo:rerun-if-changed={path}");
+        ids.push_str(&format!(
+            "pub const {name}: engine_asset::AssetGuid = engine_asset::AssetGuid::from_u128({});\n",
+            id.as_u128()
+        ));
+        if rules.excludes(relative) {
+            if name == "TOUCH" && env::var("CARGO_CFG_TARGET_OS")? != "android" {
+                continue;
+            }
+            return Err(format!(
+                "package.ron excludes {path}, required by the platformer on this target"
+            )
+            .into());
+        }
         let bytes = if path == LEVEL {
             ron::to_string(&compiled)?.into_bytes()
         } else {
@@ -73,10 +93,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         if entries.insert(id, bytes).is_some() {
             return Err(format!("{path}: duplicate GUID {}", id).into());
         }
-        ids.push_str(&format!(
-            "pub const {name}: engine_asset::AssetGuid = engine_asset::AssetGuid::from_u128({});\n",
-            id.as_u128()
-        ));
+    }
+    for relative in extras {
+        let path = root.join(relative);
+        let id = engine_asset::import_source_guid(&path)?;
+        if entries.insert(id, fs::read(&path)?).is_some() {
+            return Err(format!("{}: duplicate GUID {id}", path.display()).into());
+        }
     }
     fs::write(output.join("asset_ids.rs"), ids)?;
     engine_asset::pak::write_pak(&output.join("platformer.pak"), &entries)?;

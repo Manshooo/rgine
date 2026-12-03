@@ -57,6 +57,7 @@ fn creates_a_standalone_platformer() {
 
     for file in [
         "build.rs",
+        "package.ron",
         "assets/level.scene.ron",
         "assets/fonts/ABeeZee-Regular.ttf",
         "src/lib.rs",

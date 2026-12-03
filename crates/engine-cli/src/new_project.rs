@@ -64,6 +64,10 @@ pub fn create_project(
     for entry in ["build.rs", "assets", "src"] {
         copy_entry(&source.join(entry), &project.join(entry))?;
     }
+    let rules = source.join("package.ron");
+    if rules.try_exists().map_err(|error| at(&rules, error))? {
+        copy_entry(&rules, &project.join("package.ron"))?;
+    }
     for entry in ["rust-toolchain.toml", "LICENSE-APACHE", "LICENSE-MIT"] {
         copy_entry(&engine.join(entry), &project.join(entry))?;
     }
