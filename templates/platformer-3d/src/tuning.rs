@@ -9,11 +9,6 @@ pub struct Tuning {
 }
 
 impl Tuning {
-    pub fn bundled() -> Self {
-        ron::from_str(include_str!("../assets/tuning.ron")).expect("bundled platformer tuning")
-    }
-
-    #[cfg(feature = "dev-reload")]
     pub fn validate(&self) -> std::io::Result<()> {
         for (field, value) in [
             ("move_speed", self.move_speed),

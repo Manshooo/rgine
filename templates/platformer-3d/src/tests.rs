@@ -31,19 +31,20 @@ impl Fixture {
     }
 
     fn with_controls(viewport: Viewport, touch: bool) -> Self {
+        let pak = crate::assets::bundled().unwrap();
         let Game {
             app,
             player,
             interaction,
             ..
-        } = Game::build().unwrap();
+        } = Game::build(&pak).unwrap();
         let mut windows = Vec::new();
         Commands::default().create_windows(&[WindowDesc::default()], &mut windows);
         let mut fixture = Self {
             simulation: app.into_simulation(),
             player,
             window: windows[0],
-            overlay: Overlay::new(interaction, touch).unwrap(),
+            overlay: Overlay::new(&pak, interaction, touch).unwrap(),
             viewport,
         };
         for _ in 0..12 {

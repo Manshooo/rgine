@@ -1,5 +1,15 @@
 #![forbid(unsafe_code)]
 
+mod assets {
+    include!(concat!(env!("OUT_DIR"), "/asset_ids.rs"));
+
+    pub fn bundled() -> std::io::Result<engine_asset::pak::Pak> {
+        engine_asset::pak::Pak::mount(
+            std::path::Path::new("embedded platformer.pak"),
+            &include_bytes!(concat!(env!("OUT_DIR"), "/platformer.pak"))[..],
+        )
+    }
+}
 mod game;
 mod level;
 mod level_data;
@@ -25,22 +35,32 @@ fn run_android() {
 /// Launches the platformer on the active platform event loop.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     engine_app::core::init_logging();
+    let args = std::env::args_os().skip(1).collect::<Vec<_>>();
+    let pak = match args.as_slice() {
+        [] => assets::bundled()?,
+        [flag, path] if flag == "--pak" => engine_asset::pak::Pak::open(path.as_ref())?,
+        [flag, path] if flag == "--export-pak" => {
+            assets::bundled()?.save(path.as_ref())?;
+            return Ok(());
+        }
+        #[cfg(feature = "dev-reload")]
+        [flag, _] if flag == "--dev" => assets::bundled()?,
+        _ => return Err("usage: platformer-3d [--pak <archive> | --export-pak <archive> | --dev <assets> (dev-reload)]".into()),
+    };
     let Game {
         app,
         meshes,
         player,
         interaction,
-    } = Game::build()?;
-    let mut overlay = Overlay::new(interaction, cfg!(target_os = "android"))?;
+    } = Game::build(&pak)?;
+    let mut overlay = Overlay::new(&pak, interaction, cfg!(target_os = "android"))?;
     #[cfg(feature = "dev-reload")]
     let (app, development) = {
         use engine_app::hot_reload::RonReload;
         use std::{ffi::OsStr, path::PathBuf};
 
         let mut app = app;
-        let args = std::env::args_os().skip(1).collect::<Vec<_>>();
         let development = match args.as_slice() {
-            [] => None,
             [flag, dir] if flag == OsStr::new("--dev") => {
                 let dir = PathBuf::from(dir);
                 overlay.watch_hud(&dir)?;
@@ -49,7 +69,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 app.world_mut().resources_mut().insert(tuning);
                 Some((path, watcher))
             }
-            _ => return Err("usage: platformer-3d [--dev asset-directory]".into()),
+            _ => None,
         };
         (app, development)
     };

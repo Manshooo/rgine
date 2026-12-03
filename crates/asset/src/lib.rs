@@ -3,6 +3,7 @@
 mod cache;
 pub mod gltf_prop;
 pub mod ktx2;
+pub mod pak;
 mod sources;
 pub use cache::{ImportCache, ImportSettings, Importer};
 pub use sources::SourceFiles;
@@ -64,6 +65,16 @@ impl Sidecar {
             Err(error) => Err(error.error),
         }
     }
+}
+
+/// Read a tracked source identity during a build without creating a sidecar.
+pub fn source_guid(source: &Path) -> io::Result<AssetGuid> {
+    let mut path = source.as_os_str().to_owned();
+    path.push(".meta");
+    let path = Path::new(&path);
+    Sidecar::read(path)
+        .map(|meta| meta.guid)
+        .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display())))
 }
 
 #[derive(Debug)]

@@ -1,9 +1,10 @@
 use std::{env, error::Error, fs, io, path::PathBuf};
 
+use engine_asset::AssetGuid;
 use engine_core::{Reflect, TypeRegistry};
 use engine_scene::{SceneTypeName, Truth, TruthObject, register_prefabs};
 use serde::de::DeserializeOwned;
-use uuid::Uuid;
+use std::collections::BTreeMap;
 
 #[path = "src/level_data.rs"]
 mod level_data;
@@ -12,8 +13,10 @@ use level_data::{Kind, Piece};
 const LEVEL: &str = "assets/level.scene.ron";
 const PLATFORM: &str = "assets/platform.prefab.ron";
 const COIN: &str = "assets/coin.prefab.ron";
-const PLATFORM_GUID: Uuid = Uuid::from_u128(100);
-const COIN_GUID: Uuid = Uuid::from_u128(101);
+fn guid(path: &str) -> io::Result<AssetGuid> {
+    println!("cargo:rerun-if-changed={path}.meta");
+    engine_asset::source_guid(path.as_ref())
+}
 
 #[derive(Reflect)]
 #[allow(dead_code)]
@@ -36,14 +39,47 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let platform = load(PLATFORM)?;
     let coin = load(COIN)?;
-    let level = load(LEVEL)?.resolve_prefabs(|guid| match guid {
-        PLATFORM_GUID => Some(&platform),
-        COIN_GUID => Some(&coin),
-        _ => None,
+    let platform_guid = guid(PLATFORM)?;
+    let coin_guid = guid(COIN)?;
+    let level = load(LEVEL)?.resolve_prefabs(|id| {
+        if id == platform_guid {
+            Some(&platform)
+        } else if id == coin_guid {
+            Some(&coin)
+        } else {
+            None
+        }
     })?;
     let compiled = level.compile(|_, object, _| lower(object))?.into_compiled();
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"));
-    fs::write(output.join("level.ron"), ron::to_string(&compiled)?)?;
+    let mut entries = BTreeMap::new();
+    let mut ids = String::new();
+    for (name, path) in [
+        ("LEVEL", LEVEL),
+        ("TUNING", "assets/tuning.ron"),
+        ("HUD", "assets/hud.xml"),
+        ("PAUSE", "assets/pause.xml"),
+        ("TOUCH", "assets/touch.xml"),
+        ("STYLE", "assets/ui.css"),
+        ("FONT", "assets/fonts/ABeeZee-Regular.ttf"),
+    ] {
+        let id = guid(path)?;
+        println!("cargo:rerun-if-changed={path}");
+        let bytes = if path == LEVEL {
+            ron::to_string(&compiled)?.into_bytes()
+        } else {
+            fs::read(path)?
+        };
+        if entries.insert(id, bytes).is_some() {
+            return Err(format!("{path}: duplicate GUID {}", id).into());
+        }
+        ids.push_str(&format!(
+            "pub const {name}: engine_asset::AssetGuid = engine_asset::AssetGuid::from_u128({});\n",
+            id.as_u128()
+        ));
+    }
+    fs::write(output.join("asset_ids.rs"), ids)?;
+    engine_asset::pak::write_pak(&output.join("platformer.pak"), &entries)?;
     Ok(())
 }
 

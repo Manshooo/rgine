@@ -49,13 +49,13 @@ pub struct Game {
 }
 
 impl Game {
-    pub fn build() -> Result<Self, Box<dyn Error>> {
+    pub fn build(pak: &engine_asset::pak::Pak) -> Result<Self, Box<dyn Error>> {
         let mut meshes = MeshRegistry::default();
         let level::Level {
             mut world,
             start,
             coin_total,
-        } = level::load(&mut meshes)?;
+        } = level::load(pak, &mut meshes)?;
         let player = world.spawn_empty();
         world.insert(player, player_body(start)).unwrap();
         world
@@ -114,7 +114,9 @@ impl Game {
         *app.world_mut() = world;
         app.insert_resource(physics);
         app.insert_resource(Menu::default());
-        app.world_mut().resources_mut().insert(Tuning::bundled());
+        let tuning: Tuning = ron::de::from_bytes(pak.get(crate::assets::TUNING)?)?;
+        tuning.validate()?;
+        app.world_mut().resources_mut().insert(tuning);
         install_input(&mut app, Rc::clone(&interaction));
         app.add_system(move |world, commands, step, _| {
             update(world, commands, step, player, start)

@@ -1791,13 +1791,13 @@ name = "platformer-3d"
 version = "0.1.0"
 dependencies = [
  "engine-app",
+ "engine-asset",
  "engine-core",
  "engine-ecs",
  "engine-scene",
  "engine-ui",
  "ron",
  "serde",
- "uuid",
 ]
 
 [[package]]

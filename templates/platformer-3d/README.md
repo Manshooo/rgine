@@ -51,3 +51,19 @@ cargo run --locked -p platformer-3d --features dev-reload -- --dev $dev
 ```
 
 Edit `tuning.ron` for movement, jumps or gravity, `hud.xml` for the HUD layout, or `ui.css` for the stylesheet. The game reports applied edits and source errors in the terminal. With invalid files it keeps the last valid values. See the [Phase 4 verification](../../docs/phase-4-exit.md) for the desktop and Android route.
+
+## Runtime archive
+
+The build writes a version-one archive containing the compiled level, tuning,
+HUD, pause and touch layouts, stylesheet and font. Each entry uses its source
+asset's tracked `.meta` GUID. To export it and launch using only that file
+for runtime assets, run:
+
+~~~sh
+cargo run --locked -p platformer-3d -- --export-pak platformer.pak
+cargo run --locked -p platformer-3d -- --pak platformer.pak
+~~~
+
+An ordinary launch uses the embedded copy, including on Android. When an
+external archive is requested, a missing asset reports the archive and GUID.
+Keep the font's OFL license alongside distributions.
