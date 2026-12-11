@@ -66,6 +66,7 @@ enum Prompt {
     Open,
     Save,
     Rename(ObjectId),
+    Package,
     EditField {
         id: ObjectId,
         name: &'static str,
@@ -94,6 +95,7 @@ impl Dialog {
             Prompt::Open => "Open project or scene",
             Prompt::Save => "Save level",
             Prompt::Rename(_) => "Rename node",
+            Prompt::Package => "Package destination directory",
             Prompt::EditField { label, .. } => label,
             Prompt::Delete(_) => "Delete this node and its descendants?",
             Prompt::Quit => "Discard unsaved changes and close?",
@@ -107,6 +109,7 @@ impl Dialog {
             Prompt::Open => "Open",
             Prompt::Save => "Save",
             Prompt::Rename(_) => "Rename",
+            Prompt::Package => "Package",
             Prompt::EditField { .. } | Prompt::Component(..) => "Apply",
             Prompt::Delete(_) => "Delete",
             Prompt::Quit => "Close",
@@ -135,6 +138,7 @@ pub(crate) struct Hierarchy<'registry> {
     pub exit: bool,
     pub play: Option<crate::project::Play>,
     pub job: Option<crate::project::Play>,
+    pub play_after_build: bool,
     pub log: std::collections::VecDeque<String>,
     last_poll: std::time::Instant,
     pointer: Option<Vec2>,
@@ -156,6 +160,7 @@ impl<'registry> Hierarchy<'registry> {
             exit: false,
             play: None,
             job: None,
+            play_after_build: false,
             log: Default::default(),
             last_poll: std::time::Instant::now(),
             pointer: None,
@@ -203,6 +208,7 @@ impl<'registry> Hierarchy<'registry> {
                 self.document.open(Path::new(entry))?;
                 self.play = None;
                 self.job = None;
+                self.play_after_build = false;
                 self.log.clear();
                 self.moving = None;
                 self.offset = 0;
@@ -210,6 +216,15 @@ impl<'registry> Hierarchy<'registry> {
             }
             Prompt::Save => self.document.save(Path::new(entry))?,
             Prompt::Rename(id) => self.document.rename(id, entry)?,
+            Prompt::Package => {
+                if entry.trim().is_empty() {
+                    return Err("Enter a destination directory".into());
+                }
+                self.job = Some(self.document.project.package(Path::new(entry))?);
+                self.show_panel(Panel::Console);
+                self.notice = "Packaging game".into();
+                self.record(self.notice.clone());
+            }
             Prompt::EditField { id, name, .. } => self.document.edit_field(id, name, entry)?,
             Prompt::Delete(id) => self
                 .document
@@ -224,6 +239,7 @@ impl<'registry> Hierarchy<'registry> {
     fn reset(&mut self) {
         self.play = None;
         self.job = None;
+        self.play_after_build = false;
         self.document.reset();
         self.moving = None;
         self.offset = 0;
@@ -242,7 +258,7 @@ impl<'registry> Hierarchy<'registry> {
         self.panel_offset = 0;
     }
 
-    fn act(&mut self, action: Action) -> Result<(), String> {
+    pub(crate) fn act(&mut self, action: Action) -> Result<(), String> {
         self.notice.clear();
         let selected = self.document.selected;
         match action {
@@ -309,6 +325,12 @@ impl<'registry> Hierarchy<'registry> {
                 self.notice = "Published reload snapshot to Play".into();
                 self.record(self.notice.clone());
             }
+            Action::Tool("package") => {
+                if self.job.is_some() {
+                    return Err("Another tool is running".into());
+                }
+                self.prompt(Prompt::Package, Some("dist/game".into()));
+            }
             Action::Tool(tool) => {
                 if self.job.is_some() {
                     return Err("Another tool is running".into());
@@ -320,10 +342,19 @@ impl<'registry> Hierarchy<'registry> {
                 );
                 self.notice = format!("Started {tool}");
                 self.record(self.notice.clone());
+                if tool == "build" {
+                    self.show_panel(Panel::Console);
+                }
             }
             Action::Play => {
-                if self.play.take().is_none() {
-                    self.play = Some(self.document.project.start(|| self.document.snapshot())?);
+                if self.play.take().is_some() {
+                    return Ok(());
+                }
+                if self.document.project.tools.contains_key("build") {
+                    self.act(Action::Tool("build"))?;
+                    self.play_after_build = true;
+                } else {
+                    self.start_play()?;
                 }
             }
             Action::Component(id, component, None) => {
@@ -444,7 +475,8 @@ impl<'registry> Hierarchy<'registry> {
         }
         self.last_poll = std::time::Instant::now();
         let mut messages = Vec::new();
-        for slot in [&mut self.play, &mut self.job] {
+        let mut start_play = false;
+        for (tool, slot) in [(false, &mut self.play), (true, &mut self.job)] {
             let Some(job) = slot else { continue };
             let status = job.status();
             match job.output() {
@@ -453,20 +485,36 @@ impl<'registry> Hierarchy<'registry> {
                 }
                 Err(e) => messages.push(e.to_string()),
             }
-            let finished = match status {
+            let finished = match &status {
                 Ok(None) => continue,
                 Ok(Some(status)) => format!("{} exited with {status}", job.label),
                 Err(e) => format!("{}: {e}", job.label),
             };
+            if tool && self.play_after_build {
+                self.play_after_build = false;
+                start_play = matches!(status, Ok(Some(status)) if status.success());
+            }
             self.notice = finished.clone();
             messages.push(finished);
             *slot = None;
+        }
+        if start_play {
+            self.notice = match self.start_play() {
+                Ok(()) => "Started Play".into(),
+                Err(error) => error,
+            };
+            messages.push(self.notice.clone());
         }
         let changed = !messages.is_empty();
         for msg in messages {
             self.record(msg);
         }
         changed
+    }
+
+    fn start_play(&mut self) -> Result<(), String> {
+        self.play = Some(self.document.project.start(|| self.document.snapshot())?);
+        Ok(())
     }
 
     fn record(&mut self, line: String) {
@@ -716,7 +764,7 @@ pub(crate) fn contains(rect: Rect, point: Vec2) -> bool {
     rect.min.cmple(point).all() && point.cmplt(rect.max).all()
 }
 
-#[cfg(all(test, windows))]
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::{
@@ -724,6 +772,75 @@ mod tests {
         time::{Duration, Instant},
     };
 
+    #[test]
+    fn play_waits_for_the_configured_build_and_reports_failure() {
+        let registry = crate::document::registry();
+        let dir = tempfile::tempdir().unwrap();
+        let shell = if cfg!(windows) {
+            std::env::var("COMSPEC").unwrap_or_else(|_| "C:\\Windows\\System32\\cmd.exe".into())
+        } else {
+            "/bin/sh".into()
+        };
+        for success in [false, true] {
+            let project = dir.path().join(success.to_string());
+            fs::create_dir(&project).unwrap();
+            let manifest = project.join("project.ron");
+            let (flag, build, play) = if cfg!(windows) {
+                (
+                    "/c",
+                    if success {
+                        "echo fresh>built"
+                    } else {
+                        "echo compile error & exit /b 7"
+                    },
+                    "if exist built echo played>played",
+                )
+            } else {
+                (
+                    "-c",
+                    if success {
+                        "echo fresh > built"
+                    } else {
+                        "echo compile error; exit 7"
+                    },
+                    "test -f built && echo played > played",
+                )
+            };
+            fs::write(
+                &manifest,
+                format!(
+                    r#"(schema_version: 1, editor: (
+                        play: Some((executable: {shell:?}, args: [{flag:?}, {play:?}], standalone: true)),
+                        tools: {{"build": (executable: {shell:?}, args: [{flag:?}, {build:?}])}},
+                    ))"#
+                ),
+            )
+            .unwrap();
+            let mut state = Hierarchy::new(Document::new(&registry));
+            state.document.project = crate::project::Project::open(&manifest).unwrap();
+            state.act(Action::Play).unwrap();
+            assert!(state.play_after_build && state.play.is_none());
+            let started = Instant::now();
+            while (state.job.is_some() || state.play.is_some())
+                && started.elapsed() < Duration::from_secs(10)
+            {
+                state.poll_play();
+                std::thread::sleep(Duration::from_millis(15));
+            }
+            assert!(state.job.is_none() && state.play.is_none());
+            assert_eq!(project.join("played").is_file(), success, "{:?}", state.log);
+            if !success {
+                assert!(
+                    state.log.iter().any(|line| line.contains("compile error")),
+                    "{:?}",
+                    state.log
+                );
+                assert_eq!(state.document.project.root, project);
+            }
+        }
+    }
+
+    #[cfg(windows)]
     #[test]
     #[ignore = "plays a short WAV using the Windows desktop audio backend"]
     fn audio_panel_assigns_reopens_and_auditions_clip() {

@@ -1,0 +1,4 @@
+pub mod engine_devtools
+pub mod engine_devtools::frame_capture
+pub fn engine_devtools::frame_capture::inspect(serde_json::value::Value) -> core::result::Result<(serde_json::value::Value, serde_json::value::Value), alloc::boxed::Box<dyn core::error::Error>>
+pub const engine_devtools::VERSION: &str

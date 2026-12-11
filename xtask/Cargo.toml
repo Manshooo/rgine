@@ -10,3 +10,5 @@ publish = false
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+quote.workspace = true
+syn = { workspace = true, features = ["full", "visit"] }

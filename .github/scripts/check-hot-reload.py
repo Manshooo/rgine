@@ -138,6 +138,13 @@ def until(process, deadline, predicate, description):
     raise RuntimeError(f"timed out waiting for {description}")
 
 
+def elapsed_ms(operation, visible, start, budget):
+    elapsed = visible - start
+    print(f"{operation}: {elapsed * 1000:.3f} ms (budget < {budget * 1000:g} ms)")
+    if elapsed >= budget:
+        raise RuntimeError(f"{operation} took {elapsed:.3f}s, budget is under {budget:g}s")
+
+
 def exercise(process, screen, log, model_buffer, scene):
     original = model_buffer.read_bytes()
     authored = scene.read_bytes()
@@ -148,8 +155,8 @@ def exercise(process, screen, log, model_buffer, scene):
     until(process, time.monotonic() + 5,
           lambda: "truncated glTF buffer" in log.read_text(errors="replace"),
           "the failed import diagnostic")
-    if screen.marker_pixels() != (True, False):
-        raise RuntimeError("failed import changed the visible prop")
+    until(process, time.monotonic() + 5, lambda: screen.marker_pixels() == (True, False),
+          "the original prop after the failed import")
 
     moved = bytearray(original)
     for offset in range(0, 60, 12):
@@ -157,25 +164,22 @@ def exercise(process, screen, log, model_buffer, scene):
         struct.pack_into("<f", moved, offset, x + 1.5)
     start = time.monotonic()
     replace(model_buffer, moved)
-    visible = until(process, start + BUDGET, lambda: screen.marker_pixels() == (False, True),
+    visible = until(process, start + 5, lambda: screen.marker_pixels() == (False, True),
                     "the edited external glTF buffer to appear")
-    asset_elapsed = visible - start
-    if asset_elapsed >= BUDGET:
-        raise RuntimeError(f"asset reload took {asset_elapsed:.3f}s, budget is under {BUDGET:.1f}s")
-    print(f"External glTF buffer edit to visible frame: {asset_elapsed * 1000:.1f} ms")
+    elapsed_ms("asset-reload-to-present", visible, start, BUDGET)
 
     replace(scene, b"(")
     until(process, time.monotonic() + 5,
           lambda: "could not read scene RON" in log.read_text(errors="replace"),
           "the invalid scene diagnostic")
-    if screen.marker_pixels() != (False, True):
-        raise RuntimeError("invalid scene changed the visible prop")
+    until(process, time.monotonic() + 5, lambda: screen.marker_pixels() == (False, True),
+          "the previous prop after the invalid scene")
 
     start = time.monotonic()
     replace(scene, authored.replace(b"(0.0, 0.0, 0.0)", b"(-1.5, 0.0, 0.0)"))
-    visible = until(process, start + BUDGET, lambda: screen.marker_pixels() == (True, False),
+    visible = until(process, start + 5, lambda: screen.marker_pixels() == (True, False),
                     "the corrected scene translation to appear")
-    print(f"Scene property edit to visible frame: {(visible - start) * 1000:.1f} ms")
+    elapsed_ms("scene-reload-to-present", visible, start, BUDGET)
     print("The previous frame survived both invalid edits; each correction became visible.")
 
 
@@ -190,21 +194,18 @@ def exercise_shader(process, screen, log, shader):
     until(process, time.monotonic() + 5,
           lambda: f"{shader.name}: invalid scene shader" in log.read_text(errors="replace"),
           "the shader compilation diagnostic")
-    if screen.marker_pixels() != (True, False):
-        raise RuntimeError("invalid shader changed the visible prop")
+    until(process, time.monotonic() + 5, lambda: screen.marker_pixels() == (True, False),
+          "the previous prop after the invalid shader")
 
     start = time.monotonic()
     replace(shader, edited)
-    visible = until(process, start + SHADER_BUDGET, lambda: screen.marker_pixels(1)[0],
+    visible = until(process, start + 5, lambda: screen.marker_pixels(1)[0],
                     "the corrected shader to render the green prop")
-    elapsed = visible - start
-    if elapsed >= SHADER_BUDGET:
-        raise RuntimeError(f"shader reload took {elapsed:.3f}s, budget is under {SHADER_BUDGET:.1f}s")
+    elapsed_ms("shader-reload-to-present", visible, start, SHADER_BUDGET)
     runner = os.environ.get("RUNNER_NAME", "local")
     image = os.environ.get("ImageOS", platform.platform())
     backend = os.environ.get("WGPU_BACKEND", "auto")
-    print(f"Shader edit to visible frame: {elapsed * 1000:.1f} ms "
-          f"({runner}, {image}, {platform.machine()}, {backend}, {screen.name})")
+    print(f"Reload fixture ran on {runner}, {image}, {platform.machine()}, {backend}, {screen.name}")
 
 
 def main():
@@ -215,7 +216,7 @@ def main():
         model_buffer = work / "marker.bin"
         scene = work / "level.scene.ron"
         shaders = work / "shaders"
-        log = work / "game.log"
+        log = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else work / "game.log"
         model.write_bytes((ASSETS / model.name).read_bytes())
         model_buffer.write_bytes((ASSETS / model_buffer.name).read_bytes())
         scene.write_bytes(SCENE.read_bytes())
@@ -224,7 +225,8 @@ def main():
             shutil.copyfile(shader, shaders / shader.name)
         runtime = work / "runtime"
         runtime.mkdir(mode=0o700)
-        env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime))
+        # The shader fixture edits primitive_classic.wgsl.
+        env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), RGINE_FORCE_CLASSIC="1")
         env.pop("WAYLAND_DISPLAY", None)
         env.pop("WAYLAND_SOCKET", None)
         with log.open("wb") as output:

@@ -582,6 +582,7 @@ dependencies = [
  "engine-asset",
  "engine-scene",
  "ron",
+ "semver",
  "serde",
  "serde_json",
  "tempfile",
@@ -637,6 +638,7 @@ name = "engine-editor"
 version = "0.1.0"
 dependencies = [
  "engine-asset",
+ "engine-cli",
  "engine-core",
  "engine-ecs",
  "engine-platform",
@@ -2412,9 +2414,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.151"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -3614,8 +3616,10 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 name = "xtask"
 version = "0.1.0"
 dependencies = [
+ "quote",
  "serde",
  "serde_json",
+ "syn 2.0.119",
 ]
 
 [[package]]

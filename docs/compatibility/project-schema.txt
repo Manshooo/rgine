@@ -1,0 +1,139 @@
+crates/asset/src/lib.rs::Sidecar struct  # [serde (deny_unknown_fields)]
+crates/asset/src/lib.rs::Sidecar named
+crates/asset/src/lib.rs::Sidecar field schema_version: u32
+crates/asset/src/lib.rs::Sidecar field guid: AssetGuid
+crates/asset/src/lib.rs::Sidecar field importer_settings: BTreeMap < String , ron :: Value >
+crates/asset/src/package_rules.rs::PackageRules struct  # [serde (default , deny_unknown_fields)]
+crates/asset/src/package_rules.rs::PackageRules named
+crates/asset/src/package_rules.rs::PackageRules field include: Vec < PathBuf >
+crates/asset/src/package_rules.rs::PackageRules field exclude: Vec < PathBuf >
+crates/asset/src/package_rules.rs::PackageRules field loose: BTreeMap < PathBuf , PathBuf >
+crates/engine-cli/src/new_project.rs::ProjectManifest struct < 'a >
+crates/engine-cli/src/new_project.rs::ProjectManifest named
+crates/engine-cli/src/new_project.rs::ProjectManifest field schema_version: u32
+crates/engine-cli/src/new_project.rs::ProjectManifest field name: & 'a str
+crates/engine-cli/src/new_project.rs::ProjectManifest field engine_version: String
+crates/engine-cli/src/new_project.rs::ProjectManifest field sdk: bool # [serde (skip_serializing_if = "std::ops::Not::not")]
+crates/engine-cli/src/new_project.rs::ProjectManifest field game_id: String
+crates/engine-cli/src/new_project.rs::ProjectManifest field editor: EditorManifest
+crates/engine-cli/src/new_project.rs::EditorManifest struct
+crates/engine-cli/src/new_project.rs::EditorManifest named
+crates/engine-cli/src/new_project.rs::EditorManifest optional-field scene: Option < & 'static str >
+crates/engine-cli/src/new_project.rs::EditorManifest optional-field play: Option < EditorPlay > # [serde (skip_serializing_if = "Option::is_none")]
+crates/engine-cli/src/new_project.rs::EditorManifest field tools: BTreeMap < & 'static str , EditorTool > # [serde (skip_serializing_if = "BTreeMap::is_empty")]
+crates/engine-cli/src/new_project.rs::EditorPlay struct
+crates/engine-cli/src/new_project.rs::EditorPlay named
+crates/engine-cli/src/new_project.rs::EditorPlay field executable: & 'static str
+crates/engine-cli/src/new_project.rs::EditorPlay field standalone: bool
+crates/engine-cli/src/new_project.rs::EditorTool struct
+crates/engine-cli/src/new_project.rs::EditorTool named
+crates/engine-cli/src/new_project.rs::EditorTool field executable: & 'static str
+crates/engine-cli/src/new_project.rs::EditorTool field args: Vec < & 'static str >
+crates/engine-cli/src/sdk.rs::Manifest struct
+crates/engine-cli/src/sdk.rs::Manifest named
+crates/engine-cli/src/sdk.rs::Manifest field version: String
+crates/engine-cli/src/sdk.rs::Manifest field revision: String
+crates/engine-cli/src/sdk.rs::Manifest field host: String
+apps/editor/src/project.rs::Manifest struct
+apps/editor/src/project.rs::Manifest named
+apps/editor/src/project.rs::Manifest field schema_version: u32
+apps/editor/src/project.rs::Manifest optional-field editor: Project # [serde (default)]
+apps/editor/src/project.rs::Project struct
+apps/editor/src/project.rs::Project named
+apps/editor/src/project.rs::Project optional-field components: ProjectComponents # [serde (default)]
+apps/editor/src/project.rs::Project optional-field scene: Option < PathBuf > # [serde (default)]
+apps/editor/src/project.rs::Project optional-field play: Option < PlayLaunch > # [serde (default)]
+apps/editor/src/project.rs::Project optional-field tools: std :: collections :: BTreeMap < String , Launch > # [serde (default)]
+apps/editor/src/project.rs::Launch struct
+apps/editor/src/project.rs::Launch named
+apps/editor/src/project.rs::Launch field executable: PathBuf
+apps/editor/src/project.rs::Launch optional-field args: Vec < String > # [serde (default)]
+apps/editor/src/project.rs::PlayLaunch struct  # [serde (rename = "Launch")]
+apps/editor/src/project.rs::PlayLaunch named
+apps/editor/src/project.rs::PlayLaunch field executable: PathBuf
+apps/editor/src/project.rs::PlayLaunch optional-field args: Vec < String > # [serde (default)]
+apps/editor/src/project.rs::PlayLaunch optional-field standalone: bool # [serde (default)]
+crates/scene/src/truth/persistence.rs::SCENE_VERSION constant 2
+crates/scene/src/truth/persistence.rs::SceneFile struct < T > # [serde (deny_unknown_fields)]
+crates/scene/src/truth/persistence.rs::SceneFile named
+crates/scene/src/truth/persistence.rs::SceneFile field schema_version: u32
+crates/scene/src/truth/persistence.rs::SceneFile field objects: BTreeMap < ObjectId , SavedObject < T > > # [serde (deserialize_with = "unique_map" , bound (deserialize = "T: Deserialize<'de>"))]
+crates/scene/src/truth/persistence.rs::SavedObject struct < T > # [serde (deny_unknown_fields)]
+crates/scene/src/truth/persistence.rs::SavedObject named
+crates/scene/src/truth/persistence.rs::SavedObject field object_type: SavedType
+crates/scene/src/truth/persistence.rs::SavedObject optional-field parent: Option < ObjectId >
+crates/scene/src/truth/persistence.rs::SavedObject field properties: BTreeMap < String , T > # [serde (deserialize_with = "unique_map" , bound (deserialize = "T: Deserialize<'de>"))]
+crates/scene/src/truth/persistence.rs::SavedType struct  # [serde (deny_unknown_fields)]
+crates/scene/src/truth/persistence.rs::SavedType named
+crates/scene/src/truth/persistence.rs::SavedType field name: String
+crates/scene/src/truth/persistence.rs::SavedType field version: u32
+crates/scene/src/truth/persistence.rs::SceneV1 struct  # [serde (deny_unknown_fields)]
+crates/scene/src/truth/persistence.rs::SceneV1 named
+crates/scene/src/truth/persistence.rs::SceneV1 field _schema_version: u32 # [serde (rename = "schema_version")]
+crates/scene/src/truth/persistence.rs::SceneV1 field objects: BTreeMap < ObjectId , ObjectV1 > # [serde (deserialize_with = "unique_map")]
+crates/scene/src/truth/persistence.rs::ObjectV1 struct  # [serde (deny_unknown_fields)]
+crates/scene/src/truth/persistence.rs::ObjectV1 named
+crates/scene/src/truth/persistence.rs::ObjectV1 field type_name: String
+crates/scene/src/truth/persistence.rs::ObjectV1 field type_version: u32
+crates/scene/src/truth/persistence.rs::ObjectV1 optional-field parent: Option < ObjectId >
+crates/scene/src/truth/persistence.rs::ObjectV1 field properties: BTreeMap < String , Box < RawValue > > # [serde (deserialize_with = "unique_map")]
+crates/scene/src/compiled.rs::COMPILED_SCENE_VERSION constant 1
+crates/scene/src/compiled.rs::SceneNodeId struct  # [serde (transparent)]
+crates/scene/src/compiled.rs::SceneNodeId tuple (u32)
+crates/scene/src/compiled.rs::CompiledScene struct < T >
+crates/scene/src/compiled.rs::CompiledScene named
+crates/scene/src/compiled.rs::CompiledScene field schema_version: u32
+crates/scene/src/compiled.rs::CompiledScene field nodes: Vec < CompiledNode < T > >
+crates/scene/src/compiled.rs::CompiledNode struct < T >
+crates/scene/src/compiled.rs::CompiledNode named
+crates/scene/src/compiled.rs::CompiledNode optional-field parent: Option < SceneNodeId >
+crates/scene/src/compiled.rs::CompiledNode field data: T
+crates/scene/src/project.rs::ProjectValue enum
+crates/scene/src/project.rs::ProjectValue variant Text (String)
+crates/scene/src/project.rs::ProjectValue variant Number (f64)
+crates/scene/src/project.rs::ProjectValue variant Bool (bool)
+crates/scene/src/project.rs::ProjectFields alias BTreeMap < String , ProjectValue >
+crates/scene/src/project.rs::ProjectComponents alias BTreeMap < String , ProjectFields >
+crates/scene/src/project.rs::ProjectNode struct
+crates/scene/src/project.rs::ProjectNode named
+crates/scene/src/project.rs::ProjectNode field id: String
+crates/scene/src/project.rs::ProjectNode optional-field name: Option < String >
+crates/scene/src/project.rs::ProjectNode optional-field position: Option < [f32 ; 3] >
+crates/scene/src/project.rs::ProjectNode optional-field rotation: Option < [f32 ; 3] >
+crates/scene/src/project.rs::ProjectNode optional-field scale: Option < [f32 ; 3] >
+crates/scene/src/project.rs::ProjectNode optional-field mesh: Option < String >
+crates/scene/src/project.rs::ProjectNode field components: ProjectComponents
+crates/scene/src/project.rs::ProjectNode optional-field systems: NodeSystems # [serde (default)]
+crates/scene/src/project.rs::NodeSystems struct
+crates/scene/src/project.rs::NodeSystems named
+crates/scene/src/project.rs::NodeSystems optional-field camera: Option < CameraSettings >
+crates/scene/src/project.rs::NodeSystems optional-field light: Option < LightSettings >
+crates/scene/src/project.rs::NodeSystems optional-field material: Option < MaterialSettings >
+crates/scene/src/project.rs::NodeSystems optional-field body: Option < Body >
+crates/scene/src/project.rs::NodeSystems optional-field collider: Option < BoxCollider >
+crates/scene/src/project.rs::NodeSystems optional-field layout: Option < String >
+crates/scene/src/project.rs::NodeSystems optional-field style: Option < String >
+crates/scene/src/project.rs::NodeSystems optional-field input: Option < String >
+crates/scene/src/project.rs::NodeSystems optional-field audio: Option < std :: path :: PathBuf >
+crates/scene/src/project.rs::CameraSettings struct  # [serde (deny_unknown_fields)]
+crates/scene/src/project.rs::CameraSettings named
+crates/scene/src/project.rs::CameraSettings field fov_degrees: f32
+crates/scene/src/project.rs::CameraSettings field near: f32
+crates/scene/src/project.rs::CameraSettings field far: f32
+crates/scene/src/project.rs::LightSettings struct  # [serde (deny_unknown_fields)]
+crates/scene/src/project.rs::LightSettings named
+crates/scene/src/project.rs::LightSettings field direction: [f32 ; 3]
+crates/scene/src/project.rs::LightSettings field intensity: f32
+crates/scene/src/project.rs::MaterialSettings struct  # [serde (deny_unknown_fields)]
+crates/scene/src/project.rs::MaterialSettings named
+crates/scene/src/project.rs::MaterialSettings field color: [f32 ; 3]
+crates/scene/src/project.rs::MaterialSettings field metallic: f32
+crates/scene/src/project.rs::MaterialSettings field roughness: f32
+crates/scene/src/project.rs::Body enum
+crates/scene/src/project.rs::Body variant Fixed unit
+crates/scene/src/project.rs::Body variant Dynamic unit
+crates/scene/src/project.rs::Body variant Kinematic unit
+crates/scene/src/project.rs::BoxCollider struct  # [serde (deny_unknown_fields)]
+crates/scene/src/project.rs::BoxCollider named
+crates/scene/src/project.rs::BoxCollider field half_extents: [f32 ; 3]
+crates/scene/src/project.rs::BoxCollider field sensor: bool

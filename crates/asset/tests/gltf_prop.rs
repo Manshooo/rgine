@@ -90,6 +90,12 @@ fn measures_warm_reimport_of_ten_thousand_triangles() {
         *sample = start.elapsed();
     }
     samples.sort();
-    eprintln!("Warm import median for 10,000 triangles: {:?}", samples[2]);
-    assert!(samples[2] < Duration::from_millis(100), "{samples:?}");
+    eprintln!(
+        "warm-gltf-import: {:.3} ms (budget < 100 ms; five 10,000-triangle cache hits)",
+        samples[2].as_secs_f64() * 1000.0
+    );
+    assert!(
+        samples[2] < Duration::from_millis(100),
+        "warm glTF cache hit must be under 100 ms, observed samples: {samples:?}"
+    );
 }

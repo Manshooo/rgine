@@ -87,6 +87,84 @@ jobs:
         with:
           command: check all
 
+  schema-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - name: Compare persisted data schemas
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: |
+          python .github/scripts/check-compatibility-test.py
+          python .github/scripts/check-compatibility.py schema --against "$BASE_REVISION"
+      - name: Verify supported migrations and round-trips
+        run: |
+          cargo test --locked -p engine-cli --test project_migrate
+          cargo test --locked -p engine-scene --test persistence --test compiled_scene
+
+  rust-api-compatibility:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-05-29
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: '. -> target/api-snapshots'
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: cargo +stable install cargo-public-api --version 0.53.0 --locked
+      - name: Compare public Rust APIs
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: python .github/scripts/check-compatibility.py api --against $env:BASE_REVISION
+
+  iteration-build-budgets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - name: Record runner and build configuration
+        run: |
+          mkdir -p target/iteration-evidence
+          {
+            printf 'Runner %s, image %s %s\n' "$RUNNER_NAME" "$ImageOS" "$ImageVersion"
+            uname -a
+            rustc --version
+            git rev-parse HEAD
+          } > target/iteration-evidence/runner.txt
+      - name: Check the incremental gameplay build budget
+        env:
+          CARGO_INCREMENTAL: '1'
+        run: |
+          set -o pipefail
+          python .github/scripts/check-incremental-build.py 2>&1 | tee target/iteration-evidence/incremental-build.log
+      - name: Check the warm glTF import budget
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          cargo test --locked --release -p engine-asset --test gltf_prop measures_warm_reimport_of_ten_thousand_triangles -- --exact --nocapture 2>&1 | tee target/iteration-evidence/warm-gltf-import.log
+      - name: Retain build and import timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iteration-build-budgets-${{ github.sha }}
+          path: target/iteration-evidence
+          if-no-files-found: warn
+
   android:
     runs-on: ubuntu-latest
     steps:

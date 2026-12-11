@@ -1,0 +1,2 @@
+pub mod engine_ecs_macros
+pub proc macro engine_ecs_macros::#[derive(Component)]

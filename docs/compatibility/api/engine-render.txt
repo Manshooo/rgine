@@ -1,0 +1,1084 @@
+pub mod engine_render
+pub mod engine_render::canvas
+pub use engine_render::canvas::Affine2
+pub use engine_render::canvas::Vec2
+pub struct engine_render::canvas::Canvas
+impl engine_render::canvas::Canvas
+pub fn engine_render::canvas::Canvas::clear(&mut self)
+pub fn engine_render::canvas::Canvas::line(&mut self, glam::f32::vec2::Vec2, glam::f32::vec2::Vec2, f32, glam::f32::affine2::Affine2, [f32; 4])
+pub fn engine_render::canvas::Canvas::pop_clip(&mut self) -> bool
+pub fn engine_render::canvas::Canvas::push_clip(&mut self, engine_render::canvas::Rect)
+pub fn engine_render::canvas::Canvas::solid_quad(&mut self, engine_render::canvas::Rect, glam::f32::affine2::Affine2, [f32; 4])
+pub fn engine_render::canvas::Canvas::textured_quad(&mut self, engine_render::canvas::Rect, engine_render::canvas::Rect, glam::f32::affine2::Affine2, [f32; 4], engine_render::resources::SampledGroupHandle)
+impl core::default::Default for engine_render::canvas::Canvas
+pub fn engine_render::canvas::Canvas::default() -> engine_render::canvas::Canvas
+impl core::marker::Freeze for engine_render::canvas::Canvas
+impl core::marker::Send for engine_render::canvas::Canvas
+impl core::marker::Sync for engine_render::canvas::Canvas
+impl core::marker::Unpin for engine_render::canvas::Canvas
+impl core::marker::UnsafeUnpin for engine_render::canvas::Canvas
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::canvas::Canvas
+impl core::panic::unwind_safe::UnwindSafe for engine_render::canvas::Canvas
+pub struct engine_render::canvas::Rect
+pub engine_render::canvas::Rect::max: glam::f32::vec2::Vec2
+pub engine_render::canvas::Rect::min: glam::f32::vec2::Vec2
+impl engine_render::canvas::Rect
+pub fn engine_render::canvas::Rect::from_min_size(glam::f32::vec2::Vec2, glam::f32::vec2::Vec2) -> Self
+impl core::clone::Clone for engine_render::canvas::Rect
+pub fn engine_render::canvas::Rect::clone(&self) -> engine_render::canvas::Rect
+impl core::cmp::PartialEq for engine_render::canvas::Rect
+pub fn engine_render::canvas::Rect::eq(&self, &engine_render::canvas::Rect) -> bool
+impl core::fmt::Debug for engine_render::canvas::Rect
+pub fn engine_render::canvas::Rect::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::canvas::Rect
+impl core::marker::StructuralPartialEq for engine_render::canvas::Rect
+impl core::marker::Freeze for engine_render::canvas::Rect
+impl core::marker::Send for engine_render::canvas::Rect
+impl core::marker::Sync for engine_render::canvas::Rect
+impl core::marker::Unpin for engine_render::canvas::Rect
+impl core::marker::UnsafeUnpin for engine_render::canvas::Rect
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::canvas::Rect
+impl core::panic::unwind_safe::UnwindSafe for engine_render::canvas::Rect
+pub struct engine_render::canvas::Viewport
+impl engine_render::canvas::Viewport
+pub fn engine_render::canvas::Viewport::display_scale(self) -> f32
+pub fn engine_render::canvas::Viewport::logical_size(self) -> glam::f32::vec2::Vec2
+pub fn engine_render::canvas::Viewport::new([u32; 2], f32) -> core::option::Option<Self>
+pub fn engine_render::canvas::Viewport::physical_size(self) -> [u32; 2]
+pub fn engine_render::canvas::Viewport::pixel_rect(self, engine_render::canvas::Rect) -> core::option::Option<[u32; 4]>
+impl core::clone::Clone for engine_render::canvas::Viewport
+pub fn engine_render::canvas::Viewport::clone(&self) -> engine_render::canvas::Viewport
+impl core::cmp::PartialEq for engine_render::canvas::Viewport
+pub fn engine_render::canvas::Viewport::eq(&self, &engine_render::canvas::Viewport) -> bool
+impl core::fmt::Debug for engine_render::canvas::Viewport
+pub fn engine_render::canvas::Viewport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::canvas::Viewport
+impl core::marker::StructuralPartialEq for engine_render::canvas::Viewport
+impl core::marker::Freeze for engine_render::canvas::Viewport
+impl core::marker::Send for engine_render::canvas::Viewport
+impl core::marker::Sync for engine_render::canvas::Viewport
+impl core::marker::Unpin for engine_render::canvas::Viewport
+impl core::marker::UnsafeUnpin for engine_render::canvas::Viewport
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::canvas::Viewport
+impl core::panic::unwind_safe::UnwindSafe for engine_render::canvas::Viewport
+pub mod engine_render::graph
+#[non_exhaustive] pub enum engine_render::graph::GraphError
+pub engine_render::graph::GraphError::Cycle
+pub engine_render::graph::GraphError::Cycle::passes: alloc::vec::Vec<alloc::string::String>
+pub engine_render::graph::GraphError::ForeignResource
+pub engine_render::graph::GraphError::ForeignResource::consumer: alloc::string::String
+pub engine_render::graph::GraphError::MissingProducer
+pub engine_render::graph::GraphError::MissingProducer::consumer: alloc::string::String
+pub engine_render::graph::GraphError::MissingProducer::resource: alloc::string::String
+pub engine_render::graph::GraphError::MultipleProducers
+pub engine_render::graph::GraphError::MultipleProducers::first: alloc::string::String
+pub engine_render::graph::GraphError::MultipleProducers::resource: alloc::string::String
+pub engine_render::graph::GraphError::MultipleProducers::second: alloc::string::String
+impl core::cmp::Eq for engine_render::graph::GraphError
+impl core::cmp::PartialEq for engine_render::graph::GraphError
+pub fn engine_render::graph::GraphError::eq(&self, &engine_render::graph::GraphError) -> bool
+impl core::error::Error for engine_render::graph::GraphError
+impl core::fmt::Debug for engine_render::graph::GraphError
+pub fn engine_render::graph::GraphError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_render::graph::GraphError
+pub fn engine_render::graph::GraphError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_render::graph::GraphError
+impl core::marker::Freeze for engine_render::graph::GraphError
+impl core::marker::Send for engine_render::graph::GraphError
+impl core::marker::Sync for engine_render::graph::GraphError
+impl core::marker::Unpin for engine_render::graph::GraphError
+impl core::marker::UnsafeUnpin for engine_render::graph::GraphError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::GraphError
+impl core::panic::unwind_safe::UnwindSafe for engine_render::graph::GraphError
+pub struct engine_render::graph::CompiledGraph<P, D>
+impl<P, D> engine_render::graph::CompiledGraph<P, D>
+pub fn engine_render::graph::CompiledGraph<P, D>::allocate_transients<T, E>(&self, impl core::ops::function::FnMut(&D) -> core::result::Result<T, E>) -> core::result::Result<engine_render::graph::TransientAllocations<T>, E>
+pub fn engine_render::graph::CompiledGraph<P, D>::execute<E>(&self, impl core::ops::function::FnMut(&engine_render::graph::Pass<P>) -> core::result::Result<(), E>) -> core::result::Result<(), E>
+pub fn engine_render::graph::CompiledGraph<P, D>::exports(&self) -> &[engine_render::graph::ResourceId]
+pub fn engine_render::graph::CompiledGraph<P, D>::resource_lifetime(&self, engine_render::graph::ResourceId) -> core::option::Option<engine_render::graph::ResourceLifetime>
+pub fn engine_render::graph::CompiledGraph<P, D>::transient_allocation(&self, engine_render::graph::ResourceId) -> core::option::Option<engine_render::graph::TransientAllocationId>
+pub fn engine_render::graph::CompiledGraph<P, D>::transient_allocation_count(&self) -> usize
+impl<P, D> core::marker::Freeze for engine_render::graph::CompiledGraph<P, D>
+impl<P, D> core::marker::Send for engine_render::graph::CompiledGraph<P, D> where P: core::marker::Send, D: core::marker::Send
+impl<P, D> core::marker::Sync for engine_render::graph::CompiledGraph<P, D> where P: core::marker::Sync, D: core::marker::Sync
+impl<P, D> core::marker::Unpin for engine_render::graph::CompiledGraph<P, D> where P: core::marker::Unpin, D: core::marker::Unpin
+impl<P, D> core::marker::UnsafeUnpin for engine_render::graph::CompiledGraph<P, D>
+impl<P, D> core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::CompiledGraph<P, D> where P: core::panic::unwind_safe::RefUnwindSafe, D: core::panic::unwind_safe::RefUnwindSafe
+impl<P, D> core::panic::unwind_safe::UnwindSafe for engine_render::graph::CompiledGraph<P, D> where P: core::panic::unwind_safe::UnwindSafe, D: core::panic::unwind_safe::UnwindSafe
+pub struct engine_render::graph::Pass<P>
+impl<P> engine_render::graph::Pass<P>
+pub fn engine_render::graph::Pass<P>::data(&self) -> &P
+pub fn engine_render::graph::Pass<P>::name(&self) -> &str
+pub fn engine_render::graph::Pass<P>::reads(&self) -> &[engine_render::graph::ResourceId]
+pub fn engine_render::graph::Pass<P>::writes(&self) -> &[engine_render::graph::ResourceId]
+impl<P> core::marker::Freeze for engine_render::graph::Pass<P> where P: core::marker::Freeze
+impl<P> core::marker::Send for engine_render::graph::Pass<P> where P: core::marker::Send
+impl<P> core::marker::Sync for engine_render::graph::Pass<P> where P: core::marker::Sync
+impl<P> core::marker::Unpin for engine_render::graph::Pass<P> where P: core::marker::Unpin
+impl<P> core::marker::UnsafeUnpin for engine_render::graph::Pass<P> where P: core::marker::UnsafeUnpin
+impl<P> core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::Pass<P> where P: core::panic::unwind_safe::RefUnwindSafe
+impl<P> core::panic::unwind_safe::UnwindSafe for engine_render::graph::Pass<P> where P: core::panic::unwind_safe::UnwindSafe
+pub struct engine_render::graph::RenderGraph<P, D>
+impl<P, D> engine_render::graph::RenderGraph<P, D>
+pub fn engine_render::graph::RenderGraph<P, D>::add_pass(&mut self, impl core::convert::Into<alloc::string::String>, &[engine_render::graph::ResourceId], &[engine_render::graph::ResourceId], P)
+pub fn engine_render::graph::RenderGraph<P, D>::add_side_effect_pass(&mut self, impl core::convert::Into<alloc::string::String>, &[engine_render::graph::ResourceId], &[engine_render::graph::ResourceId], P)
+pub fn engine_render::graph::RenderGraph<P, D>::compile(self) -> core::result::Result<engine_render::graph::CompiledGraph<P, D>, engine_render::graph::GraphError> where D: core::clone::Clone + core::cmp::Eq + core::hash::Hash
+pub fn engine_render::graph::RenderGraph<P, D>::export(&mut self, engine_render::graph::ResourceId)
+pub fn engine_render::graph::RenderGraph<P, D>::import(&mut self, impl core::convert::Into<alloc::string::String>) -> engine_render::graph::ResourceId
+pub fn engine_render::graph::RenderGraph<P, D>::persistent(&mut self, impl core::convert::Into<alloc::string::String>) -> engine_render::graph::ResourceId
+pub fn engine_render::graph::RenderGraph<P, D>::transient(&mut self, impl core::convert::Into<alloc::string::String>) -> engine_render::graph::ResourceId
+pub fn engine_render::graph::RenderGraph<P, D>::transient_with_descriptor(&mut self, impl core::convert::Into<alloc::string::String>, D) -> engine_render::graph::ResourceId
+pub fn engine_render::graph::RenderGraph<P, D>::with_transient_descriptors() -> Self
+impl<P> engine_render::graph::RenderGraph<P>
+pub fn engine_render::graph::RenderGraph<P>::new() -> Self
+impl<P> core::default::Default for engine_render::graph::RenderGraph<P>
+pub fn engine_render::graph::RenderGraph<P>::default() -> Self
+impl<P, D> core::marker::Freeze for engine_render::graph::RenderGraph<P, D>
+impl<P, D> core::marker::Send for engine_render::graph::RenderGraph<P, D> where P: core::marker::Send, D: core::marker::Send
+impl<P, D> core::marker::Sync for engine_render::graph::RenderGraph<P, D> where P: core::marker::Sync, D: core::marker::Sync
+impl<P, D> core::marker::Unpin for engine_render::graph::RenderGraph<P, D> where P: core::marker::Unpin, D: core::marker::Unpin
+impl<P, D> core::marker::UnsafeUnpin for engine_render::graph::RenderGraph<P, D>
+impl<P, D> core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::RenderGraph<P, D> where P: core::panic::unwind_safe::RefUnwindSafe, D: core::panic::unwind_safe::RefUnwindSafe
+impl<P, D> core::panic::unwind_safe::UnwindSafe for engine_render::graph::RenderGraph<P, D> where P: core::panic::unwind_safe::UnwindSafe, D: core::panic::unwind_safe::UnwindSafe
+pub struct engine_render::graph::ResourceId
+impl core::clone::Clone for engine_render::graph::ResourceId
+pub fn engine_render::graph::ResourceId::clone(&self) -> engine_render::graph::ResourceId
+impl core::cmp::Eq for engine_render::graph::ResourceId
+impl core::cmp::PartialEq for engine_render::graph::ResourceId
+pub fn engine_render::graph::ResourceId::eq(&self, &engine_render::graph::ResourceId) -> bool
+impl core::fmt::Debug for engine_render::graph::ResourceId
+pub fn engine_render::graph::ResourceId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::graph::ResourceId
+pub fn engine_render::graph::ResourceId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::graph::ResourceId
+impl core::marker::StructuralPartialEq for engine_render::graph::ResourceId
+impl core::marker::Freeze for engine_render::graph::ResourceId
+impl core::marker::Send for engine_render::graph::ResourceId
+impl core::marker::Sync for engine_render::graph::ResourceId
+impl core::marker::Unpin for engine_render::graph::ResourceId
+impl core::marker::UnsafeUnpin for engine_render::graph::ResourceId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::ResourceId
+impl core::panic::unwind_safe::UnwindSafe for engine_render::graph::ResourceId
+pub struct engine_render::graph::ResourceLifetime
+pub engine_render::graph::ResourceLifetime::first_use: usize
+pub engine_render::graph::ResourceLifetime::last_use: usize
+impl core::clone::Clone for engine_render::graph::ResourceLifetime
+pub fn engine_render::graph::ResourceLifetime::clone(&self) -> engine_render::graph::ResourceLifetime
+impl core::cmp::Eq for engine_render::graph::ResourceLifetime
+impl core::cmp::PartialEq for engine_render::graph::ResourceLifetime
+pub fn engine_render::graph::ResourceLifetime::eq(&self, &engine_render::graph::ResourceLifetime) -> bool
+impl core::fmt::Debug for engine_render::graph::ResourceLifetime
+pub fn engine_render::graph::ResourceLifetime::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::graph::ResourceLifetime
+impl core::marker::StructuralPartialEq for engine_render::graph::ResourceLifetime
+impl core::marker::Freeze for engine_render::graph::ResourceLifetime
+impl core::marker::Send for engine_render::graph::ResourceLifetime
+impl core::marker::Sync for engine_render::graph::ResourceLifetime
+impl core::marker::Unpin for engine_render::graph::ResourceLifetime
+impl core::marker::UnsafeUnpin for engine_render::graph::ResourceLifetime
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::ResourceLifetime
+impl core::panic::unwind_safe::UnwindSafe for engine_render::graph::ResourceLifetime
+pub struct engine_render::graph::TransientAllocationId
+impl core::clone::Clone for engine_render::graph::TransientAllocationId
+pub fn engine_render::graph::TransientAllocationId::clone(&self) -> engine_render::graph::TransientAllocationId
+impl core::cmp::Eq for engine_render::graph::TransientAllocationId
+impl core::cmp::PartialEq for engine_render::graph::TransientAllocationId
+pub fn engine_render::graph::TransientAllocationId::eq(&self, &engine_render::graph::TransientAllocationId) -> bool
+impl core::fmt::Debug for engine_render::graph::TransientAllocationId
+pub fn engine_render::graph::TransientAllocationId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::graph::TransientAllocationId
+pub fn engine_render::graph::TransientAllocationId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::graph::TransientAllocationId
+impl core::marker::StructuralPartialEq for engine_render::graph::TransientAllocationId
+impl core::marker::Freeze for engine_render::graph::TransientAllocationId
+impl core::marker::Send for engine_render::graph::TransientAllocationId
+impl core::marker::Sync for engine_render::graph::TransientAllocationId
+impl core::marker::Unpin for engine_render::graph::TransientAllocationId
+impl core::marker::UnsafeUnpin for engine_render::graph::TransientAllocationId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::TransientAllocationId
+impl core::panic::unwind_safe::UnwindSafe for engine_render::graph::TransientAllocationId
+pub struct engine_render::graph::TransientAllocations<T>
+impl<T> engine_render::graph::TransientAllocations<T>
+pub fn engine_render::graph::TransientAllocations<T>::get(&self, engine_render::graph::TransientAllocationId) -> core::option::Option<&T>
+impl<T> core::marker::Freeze for engine_render::graph::TransientAllocations<T>
+impl<T> core::marker::Send for engine_render::graph::TransientAllocations<T> where T: core::marker::Send
+impl<T> core::marker::Sync for engine_render::graph::TransientAllocations<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for engine_render::graph::TransientAllocations<T> where T: core::marker::Unpin
+impl<T> core::marker::UnsafeUnpin for engine_render::graph::TransientAllocations<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_render::graph::TransientAllocations<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_render::graph::TransientAllocations<T> where T: core::panic::unwind_safe::UnwindSafe
+pub mod engine_render::profile
+pub enum engine_render::profile::GpuSample
+pub engine_render::profile::GpuSample::Complete
+pub engine_render::profile::GpuSample::Complete::passes: alloc::vec::Vec<engine_render::profile::GpuPassTime>
+pub engine_render::profile::GpuSample::Dropped
+pub engine_render::profile::GpuSample::Incomplete
+pub engine_render::profile::GpuSample::Unavailable
+impl core::fmt::Debug for engine_render::profile::GpuSample
+pub fn engine_render::profile::GpuSample::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_render::profile::GpuSample
+pub fn engine_render::profile::GpuSample::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for engine_render::profile::GpuSample
+impl core::marker::Send for engine_render::profile::GpuSample
+impl core::marker::Sync for engine_render::profile::GpuSample
+impl core::marker::Unpin for engine_render::profile::GpuSample
+impl core::marker::UnsafeUnpin for engine_render::profile::GpuSample
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::profile::GpuSample
+impl core::panic::unwind_safe::UnwindSafe for engine_render::profile::GpuSample
+pub struct engine_render::profile::GpuPassTime
+pub engine_render::profile::GpuPassTime::duration_ns: u64
+pub engine_render::profile::GpuPassTime::name: &'static str
+pub engine_render::profile::GpuPassTime::offset_ns: u64
+impl core::fmt::Debug for engine_render::profile::GpuPassTime
+pub fn engine_render::profile::GpuPassTime::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_render::profile::GpuPassTime
+pub fn engine_render::profile::GpuPassTime::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for engine_render::profile::GpuPassTime
+impl core::marker::Send for engine_render::profile::GpuPassTime
+impl core::marker::Sync for engine_render::profile::GpuPassTime
+impl core::marker::Unpin for engine_render::profile::GpuPassTime
+impl core::marker::UnsafeUnpin for engine_render::profile::GpuPassTime
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::profile::GpuPassTime
+impl core::panic::unwind_safe::UnwindSafe for engine_render::profile::GpuPassTime
+pub struct engine_render::profile::Graphics
+pub engine_render::profile::Graphics::adapter: alloc::string::String
+pub engine_render::profile::Graphics::backend: alloc::string::String
+pub engine_render::profile::Graphics::binding_mode: alloc::string::String
+pub engine_render::profile::Graphics::drawable_size: [u32; 2]
+pub engine_render::profile::Graphics::driver: alloc::string::String
+pub engine_render::profile::Graphics::present_mode: alloc::string::String
+pub engine_render::profile::Graphics::surface_format: alloc::string::String
+impl core::clone::Clone for engine_render::profile::Graphics
+pub fn engine_render::profile::Graphics::clone(&self) -> engine_render::profile::Graphics
+impl core::cmp::Eq for engine_render::profile::Graphics
+impl core::cmp::PartialEq for engine_render::profile::Graphics
+pub fn engine_render::profile::Graphics::eq(&self, &engine_render::profile::Graphics) -> bool
+impl core::fmt::Debug for engine_render::profile::Graphics
+pub fn engine_render::profile::Graphics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_render::profile::Graphics
+impl serde_core::ser::Serialize for engine_render::profile::Graphics
+pub fn engine_render::profile::Graphics::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for engine_render::profile::Graphics
+impl core::marker::Send for engine_render::profile::Graphics
+impl core::marker::Sync for engine_render::profile::Graphics
+impl core::marker::Unpin for engine_render::profile::Graphics
+impl core::marker::UnsafeUnpin for engine_render::profile::Graphics
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::profile::Graphics
+impl core::panic::unwind_safe::UnwindSafe for engine_render::profile::Graphics
+pub struct engine_render::profile::PassWork
+pub engine_render::profile::PassWork::bind_group_changes: u64
+pub engine_render::profile::PassWork::bind_group_sets: u64
+pub engine_render::profile::PassWork::draw_calls: u64
+pub engine_render::profile::PassWork::instances: u64
+pub engine_render::profile::PassWork::name: &'static str
+pub engine_render::profile::PassWork::pipeline_changes: u64
+pub engine_render::profile::PassWork::triangles: u64
+impl core::clone::Clone for engine_render::profile::PassWork
+pub fn engine_render::profile::PassWork::clone(&self) -> engine_render::profile::PassWork
+impl core::default::Default for engine_render::profile::PassWork
+pub fn engine_render::profile::PassWork::default() -> engine_render::profile::PassWork
+impl core::fmt::Debug for engine_render::profile::PassWork
+pub fn engine_render::profile::PassWork::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_render::profile::PassWork
+pub fn engine_render::profile::PassWork::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for engine_render::profile::PassWork
+impl core::marker::Send for engine_render::profile::PassWork
+impl core::marker::Sync for engine_render::profile::PassWork
+impl core::marker::Unpin for engine_render::profile::PassWork
+impl core::marker::UnsafeUnpin for engine_render::profile::PassWork
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::profile::PassWork
+impl core::panic::unwind_safe::UnwindSafe for engine_render::profile::PassWork
+pub struct engine_render::profile::RenderSample
+pub engine_render::profile::RenderSample::acquisition: core::option::Option<&'static str>
+pub engine_render::profile::RenderSample::gpu: core::option::Option<engine_render::profile::GpuSample>
+pub engine_render::profile::RenderSample::passes: alloc::vec::Vec<engine_render::profile::PassWork>
+pub engine_render::profile::RenderSample::pipeline_creations: usize
+pub engine_render::profile::RenderSample::presented_at: core::option::Option<std::time::Instant>
+pub engine_render::profile::RenderSample::spans: alloc::vec::Vec<engine_render::profile::Span>
+pub engine_render::profile::RenderSample::uploads: engine_render::profile::Uploads
+impl core::default::Default for engine_render::profile::RenderSample
+pub fn engine_render::profile::RenderSample::default() -> engine_render::profile::RenderSample
+impl core::fmt::Debug for engine_render::profile::RenderSample
+pub fn engine_render::profile::RenderSample::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_render::profile::RenderSample
+impl core::marker::Send for engine_render::profile::RenderSample
+impl core::marker::Sync for engine_render::profile::RenderSample
+impl core::marker::Unpin for engine_render::profile::RenderSample
+impl core::marker::UnsafeUnpin for engine_render::profile::RenderSample
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::profile::RenderSample
+impl core::panic::unwind_safe::UnwindSafe for engine_render::profile::RenderSample
+pub struct engine_render::profile::Span
+pub engine_render::profile::Span::elapsed: core::time::Duration
+pub engine_render::profile::Span::name: &'static str
+pub engine_render::profile::Span::start: std::time::Instant
+impl engine_render::profile::Span
+pub fn engine_render::profile::Span::since(&'static str, std::time::Instant) -> Self
+impl core::clone::Clone for engine_render::profile::Span
+pub fn engine_render::profile::Span::clone(&self) -> engine_render::profile::Span
+impl core::fmt::Debug for engine_render::profile::Span
+pub fn engine_render::profile::Span::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::profile::Span
+impl core::marker::Freeze for engine_render::profile::Span
+impl core::marker::Send for engine_render::profile::Span
+impl core::marker::Sync for engine_render::profile::Span
+impl core::marker::Unpin for engine_render::profile::Span
+impl core::marker::UnsafeUnpin for engine_render::profile::Span
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::profile::Span
+impl core::panic::unwind_safe::UnwindSafe for engine_render::profile::Span
+pub struct engine_render::profile::Uploads
+pub engine_render::profile::Uploads::bytes: u64
+pub engine_render::profile::Uploads::calls: u64
+pub engine_render::profile::Uploads::dropped_spans: u64
+pub engine_render::profile::Uploads::elapsed: core::time::Duration
+pub engine_render::profile::Uploads::spans: alloc::vec::Vec<engine_render::profile::Span>
+impl core::default::Default for engine_render::profile::Uploads
+pub fn engine_render::profile::Uploads::default() -> engine_render::profile::Uploads
+impl core::fmt::Debug for engine_render::profile::Uploads
+pub fn engine_render::profile::Uploads::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_render::profile::Uploads
+impl core::marker::Send for engine_render::profile::Uploads
+impl core::marker::Sync for engine_render::profile::Uploads
+impl core::marker::Unpin for engine_render::profile::Uploads
+impl core::marker::UnsafeUnpin for engine_render::profile::Uploads
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::profile::Uploads
+impl core::panic::unwind_safe::UnwindSafe for engine_render::profile::Uploads
+pub mod engine_render::resources
+pub enum engine_render::resources::BindingMode
+pub engine_render::resources::BindingMode::Bindless
+pub engine_render::resources::BindingMode::Classic
+impl core::clone::Clone for engine_render::resources::BindingMode
+pub fn engine_render::resources::BindingMode::clone(&self) -> engine_render::resources::BindingMode
+impl core::cmp::Eq for engine_render::resources::BindingMode
+impl core::cmp::PartialEq for engine_render::resources::BindingMode
+pub fn engine_render::resources::BindingMode::eq(&self, &engine_render::resources::BindingMode) -> bool
+impl core::fmt::Debug for engine_render::resources::BindingMode
+pub fn engine_render::resources::BindingMode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::BindingMode
+pub fn engine_render::resources::BindingMode::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::BindingMode
+impl core::marker::StructuralPartialEq for engine_render::resources::BindingMode
+impl core::marker::Freeze for engine_render::resources::BindingMode
+impl core::marker::Send for engine_render::resources::BindingMode
+impl core::marker::Sync for engine_render::resources::BindingMode
+impl core::marker::Unpin for engine_render::resources::BindingMode
+impl core::marker::UnsafeUnpin for engine_render::resources::BindingMode
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::BindingMode
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::BindingMode
+pub enum engine_render::resources::BufferKind
+pub engine_render::resources::BufferKind::Index
+pub engine_render::resources::BufferKind::Uniform
+pub engine_render::resources::BufferKind::Vertex
+impl core::clone::Clone for engine_render::resources::BufferKind
+pub fn engine_render::resources::BufferKind::clone(&self) -> engine_render::resources::BufferKind
+impl core::cmp::Eq for engine_render::resources::BufferKind
+impl core::cmp::PartialEq for engine_render::resources::BufferKind
+pub fn engine_render::resources::BufferKind::eq(&self, &engine_render::resources::BufferKind) -> bool
+impl core::fmt::Debug for engine_render::resources::BufferKind
+pub fn engine_render::resources::BufferKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::BufferKind
+pub fn engine_render::resources::BufferKind::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::BufferKind
+impl core::marker::StructuralPartialEq for engine_render::resources::BufferKind
+impl core::marker::Freeze for engine_render::resources::BufferKind
+impl core::marker::Send for engine_render::resources::BufferKind
+impl core::marker::Sync for engine_render::resources::BufferKind
+impl core::marker::Unpin for engine_render::resources::BufferKind
+impl core::marker::UnsafeUnpin for engine_render::resources::BufferKind
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::BufferKind
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::BufferKind
+pub enum engine_render::resources::CompareFunction
+pub engine_render::resources::CompareFunction::Greater
+pub engine_render::resources::CompareFunction::GreaterEqual
+pub engine_render::resources::CompareFunction::Less
+pub engine_render::resources::CompareFunction::LessEqual
+impl core::clone::Clone for engine_render::resources::CompareFunction
+pub fn engine_render::resources::CompareFunction::clone(&self) -> engine_render::resources::CompareFunction
+impl core::cmp::Eq for engine_render::resources::CompareFunction
+impl core::cmp::PartialEq for engine_render::resources::CompareFunction
+pub fn engine_render::resources::CompareFunction::eq(&self, &engine_render::resources::CompareFunction) -> bool
+impl core::fmt::Debug for engine_render::resources::CompareFunction
+pub fn engine_render::resources::CompareFunction::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::CompareFunction
+impl core::marker::StructuralPartialEq for engine_render::resources::CompareFunction
+impl core::marker::Freeze for engine_render::resources::CompareFunction
+impl core::marker::Send for engine_render::resources::CompareFunction
+impl core::marker::Sync for engine_render::resources::CompareFunction
+impl core::marker::Unpin for engine_render::resources::CompareFunction
+impl core::marker::UnsafeUnpin for engine_render::resources::CompareFunction
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::CompareFunction
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::CompareFunction
+#[non_exhaustive] pub enum engine_render::resources::ResourceError
+pub engine_render::resources::ResourceError::Backend(alloc::string::String)
+pub engine_render::resources::ResourceError::ForeignHandle
+pub engine_render::resources::ResourceError::IncompatibleReplacement(alloc::string::String)
+pub engine_render::resources::ResourceError::InvalidDescriptor(alloc::string::String)
+pub engine_render::resources::ResourceError::InvalidRange(alloc::string::String)
+pub engine_render::resources::ResourceError::StaleHandle
+impl core::cmp::Eq for engine_render::resources::ResourceError
+impl core::cmp::PartialEq for engine_render::resources::ResourceError
+pub fn engine_render::resources::ResourceError::eq(&self, &engine_render::resources::ResourceError) -> bool
+impl core::convert::From<engine_render::resources::ResourceError> for engine_render::RenderError
+pub fn engine_render::RenderError::from(engine_render::resources::ResourceError) -> Self
+impl core::error::Error for engine_render::resources::ResourceError
+impl core::fmt::Debug for engine_render::resources::ResourceError
+pub fn engine_render::resources::ResourceError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_render::resources::ResourceError
+pub fn engine_render::resources::ResourceError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_render::resources::ResourceError
+impl core::marker::Freeze for engine_render::resources::ResourceError
+impl core::marker::Send for engine_render::resources::ResourceError
+impl core::marker::Sync for engine_render::resources::ResourceError
+impl core::marker::Unpin for engine_render::resources::ResourceError
+impl core::marker::UnsafeUnpin for engine_render::resources::ResourceError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::ResourceError
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::ResourceError
+pub enum engine_render::resources::SamplerAddressMode
+pub engine_render::resources::SamplerAddressMode::ClampToEdge
+pub engine_render::resources::SamplerAddressMode::MirrorRepeat
+pub engine_render::resources::SamplerAddressMode::Repeat
+impl core::clone::Clone for engine_render::resources::SamplerAddressMode
+pub fn engine_render::resources::SamplerAddressMode::clone(&self) -> engine_render::resources::SamplerAddressMode
+impl core::cmp::Eq for engine_render::resources::SamplerAddressMode
+impl core::cmp::PartialEq for engine_render::resources::SamplerAddressMode
+pub fn engine_render::resources::SamplerAddressMode::eq(&self, &engine_render::resources::SamplerAddressMode) -> bool
+impl core::fmt::Debug for engine_render::resources::SamplerAddressMode
+pub fn engine_render::resources::SamplerAddressMode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::SamplerAddressMode
+impl core::marker::StructuralPartialEq for engine_render::resources::SamplerAddressMode
+impl core::marker::Freeze for engine_render::resources::SamplerAddressMode
+impl core::marker::Send for engine_render::resources::SamplerAddressMode
+impl core::marker::Sync for engine_render::resources::SamplerAddressMode
+impl core::marker::Unpin for engine_render::resources::SamplerAddressMode
+impl core::marker::UnsafeUnpin for engine_render::resources::SamplerAddressMode
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SamplerAddressMode
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SamplerAddressMode
+pub enum engine_render::resources::SamplerFilter
+pub engine_render::resources::SamplerFilter::Linear
+pub engine_render::resources::SamplerFilter::Nearest
+impl core::clone::Clone for engine_render::resources::SamplerFilter
+pub fn engine_render::resources::SamplerFilter::clone(&self) -> engine_render::resources::SamplerFilter
+impl core::cmp::Eq for engine_render::resources::SamplerFilter
+impl core::cmp::PartialEq for engine_render::resources::SamplerFilter
+pub fn engine_render::resources::SamplerFilter::eq(&self, &engine_render::resources::SamplerFilter) -> bool
+impl core::fmt::Debug for engine_render::resources::SamplerFilter
+pub fn engine_render::resources::SamplerFilter::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::SamplerFilter
+impl core::marker::StructuralPartialEq for engine_render::resources::SamplerFilter
+impl core::marker::Freeze for engine_render::resources::SamplerFilter
+impl core::marker::Send for engine_render::resources::SamplerFilter
+impl core::marker::Sync for engine_render::resources::SamplerFilter
+impl core::marker::Unpin for engine_render::resources::SamplerFilter
+impl core::marker::UnsafeUnpin for engine_render::resources::SamplerFilter
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SamplerFilter
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SamplerFilter
+pub enum engine_render::resources::SamplerKind
+pub engine_render::resources::SamplerKind::Comparison(engine_render::resources::CompareFunction)
+pub engine_render::resources::SamplerKind::Filtering
+pub engine_render::resources::SamplerKind::NonFiltering
+impl core::clone::Clone for engine_render::resources::SamplerKind
+pub fn engine_render::resources::SamplerKind::clone(&self) -> engine_render::resources::SamplerKind
+impl core::cmp::Eq for engine_render::resources::SamplerKind
+impl core::cmp::PartialEq for engine_render::resources::SamplerKind
+pub fn engine_render::resources::SamplerKind::eq(&self, &engine_render::resources::SamplerKind) -> bool
+impl core::fmt::Debug for engine_render::resources::SamplerKind
+pub fn engine_render::resources::SamplerKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::SamplerKind
+impl core::marker::StructuralPartialEq for engine_render::resources::SamplerKind
+impl core::marker::Freeze for engine_render::resources::SamplerKind
+impl core::marker::Send for engine_render::resources::SamplerKind
+impl core::marker::Sync for engine_render::resources::SamplerKind
+impl core::marker::Unpin for engine_render::resources::SamplerKind
+impl core::marker::UnsafeUnpin for engine_render::resources::SamplerKind
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SamplerKind
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SamplerKind
+pub enum engine_render::resources::TextureFormat
+pub engine_render::resources::TextureFormat::Depth16Unorm
+pub engine_render::resources::TextureFormat::R32Float
+pub engine_render::resources::TextureFormat::Rgba8Unorm
+pub engine_render::resources::TextureFormat::Rgba8UnormSrgb
+impl core::clone::Clone for engine_render::resources::TextureFormat
+pub fn engine_render::resources::TextureFormat::clone(&self) -> engine_render::resources::TextureFormat
+impl core::cmp::Eq for engine_render::resources::TextureFormat
+impl core::cmp::PartialEq for engine_render::resources::TextureFormat
+pub fn engine_render::resources::TextureFormat::eq(&self, &engine_render::resources::TextureFormat) -> bool
+impl core::fmt::Debug for engine_render::resources::TextureFormat
+pub fn engine_render::resources::TextureFormat::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::TextureFormat
+impl core::marker::StructuralPartialEq for engine_render::resources::TextureFormat
+impl core::marker::Freeze for engine_render::resources::TextureFormat
+impl core::marker::Send for engine_render::resources::TextureFormat
+impl core::marker::Sync for engine_render::resources::TextureFormat
+impl core::marker::Unpin for engine_render::resources::TextureFormat
+impl core::marker::UnsafeUnpin for engine_render::resources::TextureFormat
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::TextureFormat
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::TextureFormat
+pub enum engine_render::resources::TextureSampleType
+pub engine_render::resources::TextureSampleType::Depth
+pub engine_render::resources::TextureSampleType::FilterableFloat
+pub engine_render::resources::TextureSampleType::UnfilterableFloat
+impl core::clone::Clone for engine_render::resources::TextureSampleType
+pub fn engine_render::resources::TextureSampleType::clone(&self) -> engine_render::resources::TextureSampleType
+impl core::cmp::Eq for engine_render::resources::TextureSampleType
+impl core::cmp::PartialEq for engine_render::resources::TextureSampleType
+pub fn engine_render::resources::TextureSampleType::eq(&self, &engine_render::resources::TextureSampleType) -> bool
+impl core::fmt::Debug for engine_render::resources::TextureSampleType
+pub fn engine_render::resources::TextureSampleType::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::TextureSampleType
+pub fn engine_render::resources::TextureSampleType::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::TextureSampleType
+impl core::marker::StructuralPartialEq for engine_render::resources::TextureSampleType
+impl core::marker::Freeze for engine_render::resources::TextureSampleType
+impl core::marker::Send for engine_render::resources::TextureSampleType
+impl core::marker::Sync for engine_render::resources::TextureSampleType
+impl core::marker::Unpin for engine_render::resources::TextureSampleType
+impl core::marker::UnsafeUnpin for engine_render::resources::TextureSampleType
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::TextureSampleType
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::TextureSampleType
+pub enum engine_render::resources::TextureViewDimension
+pub engine_render::resources::TextureViewDimension::D2
+pub engine_render::resources::TextureViewDimension::D2Array
+impl core::clone::Clone for engine_render::resources::TextureViewDimension
+pub fn engine_render::resources::TextureViewDimension::clone(&self) -> engine_render::resources::TextureViewDimension
+impl core::cmp::Eq for engine_render::resources::TextureViewDimension
+impl core::cmp::PartialEq for engine_render::resources::TextureViewDimension
+pub fn engine_render::resources::TextureViewDimension::eq(&self, &engine_render::resources::TextureViewDimension) -> bool
+impl core::fmt::Debug for engine_render::resources::TextureViewDimension
+pub fn engine_render::resources::TextureViewDimension::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::TextureViewDimension
+pub fn engine_render::resources::TextureViewDimension::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::TextureViewDimension
+impl core::marker::StructuralPartialEq for engine_render::resources::TextureViewDimension
+impl core::marker::Freeze for engine_render::resources::TextureViewDimension
+impl core::marker::Send for engine_render::resources::TextureViewDimension
+impl core::marker::Sync for engine_render::resources::TextureViewDimension
+impl core::marker::Unpin for engine_render::resources::TextureViewDimension
+impl core::marker::UnsafeUnpin for engine_render::resources::TextureViewDimension
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::TextureViewDimension
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::TextureViewDimension
+pub struct engine_render::resources::BufferDescriptor
+pub engine_render::resources::BufferDescriptor::kind: engine_render::resources::BufferKind
+pub engine_render::resources::BufferDescriptor::size: u64
+impl core::clone::Clone for engine_render::resources::BufferDescriptor
+pub fn engine_render::resources::BufferDescriptor::clone(&self) -> engine_render::resources::BufferDescriptor
+impl core::cmp::Eq for engine_render::resources::BufferDescriptor
+impl core::cmp::PartialEq for engine_render::resources::BufferDescriptor
+pub fn engine_render::resources::BufferDescriptor::eq(&self, &engine_render::resources::BufferDescriptor) -> bool
+impl core::fmt::Debug for engine_render::resources::BufferDescriptor
+pub fn engine_render::resources::BufferDescriptor::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::BufferDescriptor
+impl core::marker::StructuralPartialEq for engine_render::resources::BufferDescriptor
+impl core::marker::Freeze for engine_render::resources::BufferDescriptor
+impl core::marker::Send for engine_render::resources::BufferDescriptor
+impl core::marker::Sync for engine_render::resources::BufferDescriptor
+impl core::marker::Unpin for engine_render::resources::BufferDescriptor
+impl core::marker::UnsafeUnpin for engine_render::resources::BufferDescriptor
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::BufferDescriptor
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::BufferDescriptor
+pub struct engine_render::resources::BufferHandle(_)
+impl core::clone::Clone for engine_render::resources::BufferHandle
+pub fn engine_render::resources::BufferHandle::clone(&self) -> engine_render::resources::BufferHandle
+impl core::cmp::Eq for engine_render::resources::BufferHandle
+impl core::cmp::PartialEq for engine_render::resources::BufferHandle
+pub fn engine_render::resources::BufferHandle::eq(&self, &engine_render::resources::BufferHandle) -> bool
+impl core::fmt::Debug for engine_render::resources::BufferHandle
+pub fn engine_render::resources::BufferHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::BufferHandle
+pub fn engine_render::resources::BufferHandle::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::BufferHandle
+impl core::marker::StructuralPartialEq for engine_render::resources::BufferHandle
+impl core::marker::Freeze for engine_render::resources::BufferHandle
+impl core::marker::Send for engine_render::resources::BufferHandle
+impl core::marker::Sync for engine_render::resources::BufferHandle
+impl core::marker::Unpin for engine_render::resources::BufferHandle
+impl core::marker::UnsafeUnpin for engine_render::resources::BufferHandle
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::BufferHandle
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::BufferHandle
+pub struct engine_render::resources::ResourceTable
+impl engine_render::resources::ResourceTable
+pub fn engine_render::resources::ResourceTable::binding_mode(&self) -> engine_render::resources::BindingMode
+pub fn engine_render::resources::ResourceTable::buffer_descriptor(&self, engine_render::resources::BufferHandle) -> core::result::Result<engine_render::resources::BufferDescriptor, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::create_buffer(&mut self, engine_render::resources::BufferDescriptor) -> core::result::Result<engine_render::resources::BufferHandle, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::create_uniform_group(&mut self, &[engine_render::resources::UniformBinding]) -> core::result::Result<engine_render::resources::UniformGroupHandle, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::release_buffer(&mut self, engine_render::resources::BufferHandle) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::release_uniform_group(&mut self, engine_render::resources::UniformGroupHandle) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::replace_buffer(&mut self, engine_render::resources::BufferHandle, engine_render::resources::BufferDescriptor) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::uniform_bindings(&self, engine_render::resources::UniformGroupHandle) -> core::result::Result<&[engine_render::resources::UniformBinding], engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::uniform_offset_alignment(&self) -> u64
+pub fn engine_render::resources::ResourceTable::write_buffer(&mut self, engine_render::resources::BufferHandle, u64, &[u8]) -> core::result::Result<(), engine_render::resources::ResourceError>
+impl engine_render::resources::ResourceTable
+pub fn engine_render::resources::ResourceTable::create_sampled_group(&mut self, engine_render::resources::SampledBinding) -> core::result::Result<engine_render::resources::SampledGroupHandle, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::create_sampler(&mut self, engine_render::resources::SamplerDescriptor) -> core::result::Result<engine_render::resources::SamplerHandle, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::create_texture(&mut self, engine_render::resources::TextureDescriptor) -> core::result::Result<engine_render::resources::TextureHandle, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::max_sampled_texture_side(&self) -> u32
+pub fn engine_render::resources::ResourceTable::release_sampled_group(&mut self, engine_render::resources::SampledGroupHandle) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::release_sampler(&mut self, engine_render::resources::SamplerHandle) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::release_texture(&mut self, engine_render::resources::TextureHandle) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::replace_sampler(&mut self, engine_render::resources::SamplerHandle, engine_render::resources::SamplerDescriptor) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::replace_texture(&mut self, engine_render::resources::TextureHandle, engine_render::resources::TextureDescriptor) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::sampled_binding(&self, engine_render::resources::SampledGroupHandle) -> core::result::Result<engine_render::resources::SampledBinding, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::sampler_descriptor(&self, engine_render::resources::SamplerHandle) -> core::result::Result<engine_render::resources::SamplerDescriptor, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::texture_descriptor(&self, engine_render::resources::TextureHandle) -> core::result::Result<engine_render::resources::TextureDescriptor, engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::write_texture(&mut self, engine_render::resources::TextureHandle, u32, u32, &[u8]) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::write_texture_region(&mut self, engine_render::resources::TextureHandle, u32, u32, [u32; 2], [u32; 2], &[u8]) -> core::result::Result<(), engine_render::resources::ResourceError>
+impl core::marker::Freeze for engine_render::resources::ResourceTable
+impl core::marker::Send for engine_render::resources::ResourceTable
+impl core::marker::Sync for engine_render::resources::ResourceTable
+impl core::marker::Unpin for engine_render::resources::ResourceTable
+impl core::marker::UnsafeUnpin for engine_render::resources::ResourceTable
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::ResourceTable
+impl !core::panic::unwind_safe::UnwindSafe for engine_render::resources::ResourceTable
+pub struct engine_render::resources::SampledBinding
+pub engine_render::resources::SampledBinding::sampler: engine_render::resources::SamplerHandle
+pub engine_render::resources::SampledBinding::texture: engine_render::resources::TextureHandle
+impl core::clone::Clone for engine_render::resources::SampledBinding
+pub fn engine_render::resources::SampledBinding::clone(&self) -> engine_render::resources::SampledBinding
+impl core::cmp::Eq for engine_render::resources::SampledBinding
+impl core::cmp::PartialEq for engine_render::resources::SampledBinding
+pub fn engine_render::resources::SampledBinding::eq(&self, &engine_render::resources::SampledBinding) -> bool
+impl core::fmt::Debug for engine_render::resources::SampledBinding
+pub fn engine_render::resources::SampledBinding::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::SampledBinding
+impl core::marker::StructuralPartialEq for engine_render::resources::SampledBinding
+impl core::marker::Freeze for engine_render::resources::SampledBinding
+impl core::marker::Send for engine_render::resources::SampledBinding
+impl core::marker::Sync for engine_render::resources::SampledBinding
+impl core::marker::Unpin for engine_render::resources::SampledBinding
+impl core::marker::UnsafeUnpin for engine_render::resources::SampledBinding
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SampledBinding
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SampledBinding
+pub struct engine_render::resources::SampledGroupHandle(_)
+impl core::clone::Clone for engine_render::resources::SampledGroupHandle
+pub fn engine_render::resources::SampledGroupHandle::clone(&self) -> engine_render::resources::SampledGroupHandle
+impl core::cmp::Eq for engine_render::resources::SampledGroupHandle
+impl core::cmp::PartialEq for engine_render::resources::SampledGroupHandle
+pub fn engine_render::resources::SampledGroupHandle::eq(&self, &engine_render::resources::SampledGroupHandle) -> bool
+impl core::fmt::Debug for engine_render::resources::SampledGroupHandle
+pub fn engine_render::resources::SampledGroupHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::SampledGroupHandle
+pub fn engine_render::resources::SampledGroupHandle::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::SampledGroupHandle
+impl core::marker::StructuralPartialEq for engine_render::resources::SampledGroupHandle
+impl core::marker::Freeze for engine_render::resources::SampledGroupHandle
+impl core::marker::Send for engine_render::resources::SampledGroupHandle
+impl core::marker::Sync for engine_render::resources::SampledGroupHandle
+impl core::marker::Unpin for engine_render::resources::SampledGroupHandle
+impl core::marker::UnsafeUnpin for engine_render::resources::SampledGroupHandle
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SampledGroupHandle
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SampledGroupHandle
+pub struct engine_render::resources::SamplerDescriptor
+pub engine_render::resources::SamplerDescriptor::address_mode: engine_render::resources::SamplerAddressMode
+pub engine_render::resources::SamplerDescriptor::filter: engine_render::resources::SamplerFilter
+pub engine_render::resources::SamplerDescriptor::kind: engine_render::resources::SamplerKind
+impl engine_render::resources::SamplerDescriptor
+pub const engine_render::resources::SamplerDescriptor::NEAREST_CLAMP: Self
+impl core::clone::Clone for engine_render::resources::SamplerDescriptor
+pub fn engine_render::resources::SamplerDescriptor::clone(&self) -> engine_render::resources::SamplerDescriptor
+impl core::cmp::Eq for engine_render::resources::SamplerDescriptor
+impl core::cmp::PartialEq for engine_render::resources::SamplerDescriptor
+pub fn engine_render::resources::SamplerDescriptor::eq(&self, &engine_render::resources::SamplerDescriptor) -> bool
+impl core::fmt::Debug for engine_render::resources::SamplerDescriptor
+pub fn engine_render::resources::SamplerDescriptor::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::SamplerDescriptor
+impl core::marker::StructuralPartialEq for engine_render::resources::SamplerDescriptor
+impl core::marker::Freeze for engine_render::resources::SamplerDescriptor
+impl core::marker::Send for engine_render::resources::SamplerDescriptor
+impl core::marker::Sync for engine_render::resources::SamplerDescriptor
+impl core::marker::Unpin for engine_render::resources::SamplerDescriptor
+impl core::marker::UnsafeUnpin for engine_render::resources::SamplerDescriptor
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SamplerDescriptor
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SamplerDescriptor
+pub struct engine_render::resources::SamplerHandle(_)
+impl core::clone::Clone for engine_render::resources::SamplerHandle
+pub fn engine_render::resources::SamplerHandle::clone(&self) -> engine_render::resources::SamplerHandle
+impl core::cmp::Eq for engine_render::resources::SamplerHandle
+impl core::cmp::PartialEq for engine_render::resources::SamplerHandle
+pub fn engine_render::resources::SamplerHandle::eq(&self, &engine_render::resources::SamplerHandle) -> bool
+impl core::fmt::Debug for engine_render::resources::SamplerHandle
+pub fn engine_render::resources::SamplerHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::SamplerHandle
+pub fn engine_render::resources::SamplerHandle::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::SamplerHandle
+impl core::marker::StructuralPartialEq for engine_render::resources::SamplerHandle
+impl core::marker::Freeze for engine_render::resources::SamplerHandle
+impl core::marker::Send for engine_render::resources::SamplerHandle
+impl core::marker::Sync for engine_render::resources::SamplerHandle
+impl core::marker::Unpin for engine_render::resources::SamplerHandle
+impl core::marker::UnsafeUnpin for engine_render::resources::SamplerHandle
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SamplerHandle
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SamplerHandle
+pub struct engine_render::resources::TextureDescriptor
+pub engine_render::resources::TextureDescriptor::array_layers: u32
+pub engine_render::resources::TextureDescriptor::format: engine_render::resources::TextureFormat
+pub engine_render::resources::TextureDescriptor::mip_levels: u32
+pub engine_render::resources::TextureDescriptor::size: [u32; 2]
+pub engine_render::resources::TextureDescriptor::view: engine_render::resources::TextureViewDescriptor
+impl engine_render::resources::TextureDescriptor
+pub fn engine_render::resources::TextureDescriptor::sampled_rgba8([u32; 2]) -> Self
+impl core::clone::Clone for engine_render::resources::TextureDescriptor
+pub fn engine_render::resources::TextureDescriptor::clone(&self) -> engine_render::resources::TextureDescriptor
+impl core::cmp::Eq for engine_render::resources::TextureDescriptor
+impl core::cmp::PartialEq for engine_render::resources::TextureDescriptor
+pub fn engine_render::resources::TextureDescriptor::eq(&self, &engine_render::resources::TextureDescriptor) -> bool
+impl core::fmt::Debug for engine_render::resources::TextureDescriptor
+pub fn engine_render::resources::TextureDescriptor::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::TextureDescriptor
+impl core::marker::StructuralPartialEq for engine_render::resources::TextureDescriptor
+impl core::marker::Freeze for engine_render::resources::TextureDescriptor
+impl core::marker::Send for engine_render::resources::TextureDescriptor
+impl core::marker::Sync for engine_render::resources::TextureDescriptor
+impl core::marker::Unpin for engine_render::resources::TextureDescriptor
+impl core::marker::UnsafeUnpin for engine_render::resources::TextureDescriptor
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::TextureDescriptor
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::TextureDescriptor
+pub struct engine_render::resources::TextureHandle(_)
+impl core::clone::Clone for engine_render::resources::TextureHandle
+pub fn engine_render::resources::TextureHandle::clone(&self) -> engine_render::resources::TextureHandle
+impl core::cmp::Eq for engine_render::resources::TextureHandle
+impl core::cmp::PartialEq for engine_render::resources::TextureHandle
+pub fn engine_render::resources::TextureHandle::eq(&self, &engine_render::resources::TextureHandle) -> bool
+impl core::fmt::Debug for engine_render::resources::TextureHandle
+pub fn engine_render::resources::TextureHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::TextureHandle
+pub fn engine_render::resources::TextureHandle::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::TextureHandle
+impl core::marker::StructuralPartialEq for engine_render::resources::TextureHandle
+impl core::marker::Freeze for engine_render::resources::TextureHandle
+impl core::marker::Send for engine_render::resources::TextureHandle
+impl core::marker::Sync for engine_render::resources::TextureHandle
+impl core::marker::Unpin for engine_render::resources::TextureHandle
+impl core::marker::UnsafeUnpin for engine_render::resources::TextureHandle
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::TextureHandle
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::TextureHandle
+pub struct engine_render::resources::TextureViewDescriptor
+pub engine_render::resources::TextureViewDescriptor::array_layer_count: u32
+pub engine_render::resources::TextureViewDescriptor::base_array_layer: u32
+pub engine_render::resources::TextureViewDescriptor::base_mip_level: u32
+pub engine_render::resources::TextureViewDescriptor::dimension: engine_render::resources::TextureViewDimension
+pub engine_render::resources::TextureViewDescriptor::mip_level_count: u32
+pub engine_render::resources::TextureViewDescriptor::sample_type: engine_render::resources::TextureSampleType
+impl core::clone::Clone for engine_render::resources::TextureViewDescriptor
+pub fn engine_render::resources::TextureViewDescriptor::clone(&self) -> engine_render::resources::TextureViewDescriptor
+impl core::cmp::Eq for engine_render::resources::TextureViewDescriptor
+impl core::cmp::PartialEq for engine_render::resources::TextureViewDescriptor
+pub fn engine_render::resources::TextureViewDescriptor::eq(&self, &engine_render::resources::TextureViewDescriptor) -> bool
+impl core::fmt::Debug for engine_render::resources::TextureViewDescriptor
+pub fn engine_render::resources::TextureViewDescriptor::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::TextureViewDescriptor
+impl core::marker::StructuralPartialEq for engine_render::resources::TextureViewDescriptor
+impl core::marker::Freeze for engine_render::resources::TextureViewDescriptor
+impl core::marker::Send for engine_render::resources::TextureViewDescriptor
+impl core::marker::Sync for engine_render::resources::TextureViewDescriptor
+impl core::marker::Unpin for engine_render::resources::TextureViewDescriptor
+impl core::marker::UnsafeUnpin for engine_render::resources::TextureViewDescriptor
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::TextureViewDescriptor
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::TextureViewDescriptor
+pub struct engine_render::resources::UniformBinding
+pub engine_render::resources::UniformBinding::buffer: engine_render::resources::BufferHandle
+pub engine_render::resources::UniformBinding::offset: u64
+pub engine_render::resources::UniformBinding::size: core::num::nonzero::NonZeroU64
+impl core::clone::Clone for engine_render::resources::UniformBinding
+pub fn engine_render::resources::UniformBinding::clone(&self) -> engine_render::resources::UniformBinding
+impl core::cmp::Eq for engine_render::resources::UniformBinding
+impl core::cmp::PartialEq for engine_render::resources::UniformBinding
+pub fn engine_render::resources::UniformBinding::eq(&self, &engine_render::resources::UniformBinding) -> bool
+impl core::fmt::Debug for engine_render::resources::UniformBinding
+pub fn engine_render::resources::UniformBinding::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::resources::UniformBinding
+impl core::marker::StructuralPartialEq for engine_render::resources::UniformBinding
+impl core::marker::Freeze for engine_render::resources::UniformBinding
+impl core::marker::Send for engine_render::resources::UniformBinding
+impl core::marker::Sync for engine_render::resources::UniformBinding
+impl core::marker::Unpin for engine_render::resources::UniformBinding
+impl core::marker::UnsafeUnpin for engine_render::resources::UniformBinding
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::UniformBinding
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::UniformBinding
+pub struct engine_render::resources::UniformGroupHandle(_)
+impl core::clone::Clone for engine_render::resources::UniformGroupHandle
+pub fn engine_render::resources::UniformGroupHandle::clone(&self) -> engine_render::resources::UniformGroupHandle
+impl core::cmp::Eq for engine_render::resources::UniformGroupHandle
+impl core::cmp::PartialEq for engine_render::resources::UniformGroupHandle
+pub fn engine_render::resources::UniformGroupHandle::eq(&self, &engine_render::resources::UniformGroupHandle) -> bool
+impl core::fmt::Debug for engine_render::resources::UniformGroupHandle
+pub fn engine_render::resources::UniformGroupHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::UniformGroupHandle
+pub fn engine_render::resources::UniformGroupHandle::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::UniformGroupHandle
+impl core::marker::StructuralPartialEq for engine_render::resources::UniformGroupHandle
+impl core::marker::Freeze for engine_render::resources::UniformGroupHandle
+impl core::marker::Send for engine_render::resources::UniformGroupHandle
+impl core::marker::Sync for engine_render::resources::UniformGroupHandle
+impl core::marker::Unpin for engine_render::resources::UniformGroupHandle
+impl core::marker::UnsafeUnpin for engine_render::resources::UniformGroupHandle
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::UniformGroupHandle
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::UniformGroupHandle
+pub mod engine_render::scene
+pub struct engine_render::scene::DirectionalLight
+impl engine_render::scene::DirectionalLight
+pub fn engine_render::scene::DirectionalLight::new(glam::f32::vec3::Vec3, f32) -> core::option::Option<Self>
+impl core::clone::Clone for engine_render::scene::DirectionalLight
+pub fn engine_render::scene::DirectionalLight::clone(&self) -> engine_render::scene::DirectionalLight
+impl core::cmp::PartialEq for engine_render::scene::DirectionalLight
+pub fn engine_render::scene::DirectionalLight::eq(&self, &engine_render::scene::DirectionalLight) -> bool
+impl core::default::Default for engine_render::scene::DirectionalLight
+pub fn engine_render::scene::DirectionalLight::default() -> Self
+impl core::fmt::Debug for engine_render::scene::DirectionalLight
+pub fn engine_render::scene::DirectionalLight::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::scene::DirectionalLight
+impl core::marker::StructuralPartialEq for engine_render::scene::DirectionalLight
+impl core::marker::Freeze for engine_render::scene::DirectionalLight
+impl core::marker::Send for engine_render::scene::DirectionalLight
+impl core::marker::Sync for engine_render::scene::DirectionalLight
+impl core::marker::Unpin for engine_render::scene::DirectionalLight
+impl core::marker::UnsafeUnpin for engine_render::scene::DirectionalLight
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::DirectionalLight
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::DirectionalLight
+pub struct engine_render::scene::HemisphereLight
+impl engine_render::scene::HemisphereLight
+pub fn engine_render::scene::HemisphereLight::new(glam::f32::vec3::Vec3, glam::f32::vec3::Vec3) -> core::option::Option<Self>
+impl core::clone::Clone for engine_render::scene::HemisphereLight
+pub fn engine_render::scene::HemisphereLight::clone(&self) -> engine_render::scene::HemisphereLight
+impl core::cmp::PartialEq for engine_render::scene::HemisphereLight
+pub fn engine_render::scene::HemisphereLight::eq(&self, &engine_render::scene::HemisphereLight) -> bool
+impl core::default::Default for engine_render::scene::HemisphereLight
+pub fn engine_render::scene::HemisphereLight::default() -> Self
+impl core::fmt::Debug for engine_render::scene::HemisphereLight
+pub fn engine_render::scene::HemisphereLight::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::scene::HemisphereLight
+impl core::marker::StructuralPartialEq for engine_render::scene::HemisphereLight
+impl core::marker::Freeze for engine_render::scene::HemisphereLight
+impl core::marker::Send for engine_render::scene::HemisphereLight
+impl core::marker::Sync for engine_render::scene::HemisphereLight
+impl core::marker::Unpin for engine_render::scene::HemisphereLight
+impl core::marker::UnsafeUnpin for engine_render::scene::HemisphereLight
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::HemisphereLight
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::HemisphereLight
+pub struct engine_render::scene::Mesh
+impl engine_render::scene::Mesh
+pub fn engine_render::scene::Mesh::cube() -> Self
+pub fn engine_render::scene::Mesh::cylinder() -> Self
+pub fn engine_render::scene::Mesh::plane() -> Self
+pub fn engine_render::scene::Mesh::plane_batch(impl core::iter::traits::collect::IntoIterator<Item = (glam::f32::vec3::Vec3, [f32; 2])>) -> core::option::Option<Self>
+pub fn engine_render::scene::Mesh::sphere() -> Self
+pub fn engine_render::scene::Mesh::with_checkerboard(self) -> Self
+pub fn engine_render::scene::Mesh::with_pbr_material(self, engine_render::scene::PbrMaterial) -> Self
+impl core::marker::Freeze for engine_render::scene::Mesh
+impl core::marker::Send for engine_render::scene::Mesh
+impl core::marker::Sync for engine_render::scene::Mesh
+impl core::marker::Unpin for engine_render::scene::Mesh
+impl core::marker::UnsafeUnpin for engine_render::scene::Mesh
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::Mesh
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::Mesh
+pub struct engine_render::scene::MeshKey
+impl core::clone::Clone for engine_render::scene::MeshKey
+pub fn engine_render::scene::MeshKey::clone(&self) -> engine_render::scene::MeshKey
+impl core::cmp::Eq for engine_render::scene::MeshKey
+impl core::cmp::PartialEq for engine_render::scene::MeshKey
+pub fn engine_render::scene::MeshKey::eq(&self, &engine_render::scene::MeshKey) -> bool
+impl core::fmt::Debug for engine_render::scene::MeshKey
+pub fn engine_render::scene::MeshKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::scene::MeshKey
+pub fn engine_render::scene::MeshKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::scene::MeshKey
+impl core::marker::StructuralPartialEq for engine_render::scene::MeshKey
+impl core::marker::Freeze for engine_render::scene::MeshKey
+impl core::marker::Send for engine_render::scene::MeshKey
+impl core::marker::Sync for engine_render::scene::MeshKey
+impl core::marker::Unpin for engine_render::scene::MeshKey
+impl core::marker::UnsafeUnpin for engine_render::scene::MeshKey
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::MeshKey
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::MeshKey
+pub struct engine_render::scene::MeshRegistry
+impl engine_render::scene::MeshRegistry
+pub fn engine_render::scene::MeshRegistry::insert(&mut self, engine_render::scene::Mesh) -> engine_render::scene::MeshKey
+pub fn engine_render::scene::MeshRegistry::register_prop(&mut self, &engine_asset::gltf_prop::Prop) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>
+pub fn engine_render::scene::MeshRegistry::register_textured_prop(&mut self, &engine_asset::gltf_prop::Prop, engine_asset::ktx2::Texture) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>
+impl core::default::Default for engine_render::scene::MeshRegistry
+pub fn engine_render::scene::MeshRegistry::default() -> Self
+impl core::marker::Freeze for engine_render::scene::MeshRegistry
+impl core::marker::Send for engine_render::scene::MeshRegistry
+impl core::marker::Sync for engine_render::scene::MeshRegistry
+impl core::marker::Unpin for engine_render::scene::MeshRegistry
+impl core::marker::UnsafeUnpin for engine_render::scene::MeshRegistry
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::MeshRegistry
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::MeshRegistry
+pub struct engine_render::scene::PbrMaterial
+pub engine_render::scene::PbrMaterial::metallic: f32
+pub engine_render::scene::PbrMaterial::roughness: f32
+impl engine_render::scene::PbrMaterial
+pub fn engine_render::scene::PbrMaterial::new(f32, f32) -> Self
+impl core::clone::Clone for engine_render::scene::PbrMaterial
+pub fn engine_render::scene::PbrMaterial::clone(&self) -> engine_render::scene::PbrMaterial
+impl core::cmp::PartialEq for engine_render::scene::PbrMaterial
+pub fn engine_render::scene::PbrMaterial::eq(&self, &engine_render::scene::PbrMaterial) -> bool
+impl core::fmt::Debug for engine_render::scene::PbrMaterial
+pub fn engine_render::scene::PbrMaterial::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::scene::PbrMaterial
+impl core::marker::StructuralPartialEq for engine_render::scene::PbrMaterial
+impl core::marker::Freeze for engine_render::scene::PbrMaterial
+impl core::marker::Send for engine_render::scene::PbrMaterial
+impl core::marker::Sync for engine_render::scene::PbrMaterial
+impl core::marker::Unpin for engine_render::scene::PbrMaterial
+impl core::marker::UnsafeUnpin for engine_render::scene::PbrMaterial
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::PbrMaterial
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::PbrMaterial
+pub struct engine_render::scene::Scene
+pub engine_render::scene::Scene::camera: core::option::Option<engine_render::scene::SceneCamera>
+pub engine_render::scene::Scene::objects: alloc::vec::Vec<engine_render::scene::SceneObject>
+impl core::cmp::PartialEq for engine_render::scene::Scene
+pub fn engine_render::scene::Scene::eq(&self, &engine_render::scene::Scene) -> bool
+impl core::default::Default for engine_render::scene::Scene
+pub fn engine_render::scene::Scene::default() -> engine_render::scene::Scene
+impl core::fmt::Debug for engine_render::scene::Scene
+pub fn engine_render::scene::Scene::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_render::scene::Scene
+impl core::marker::Freeze for engine_render::scene::Scene
+impl core::marker::Send for engine_render::scene::Scene
+impl core::marker::Sync for engine_render::scene::Scene
+impl core::marker::Unpin for engine_render::scene::Scene
+impl core::marker::UnsafeUnpin for engine_render::scene::Scene
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::Scene
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::Scene
+pub struct engine_render::scene::SceneCamera
+pub engine_render::scene::SceneCamera::far: f32
+pub engine_render::scene::SceneCamera::near: f32
+pub engine_render::scene::SceneCamera::vertical_fov: f32
+pub engine_render::scene::SceneCamera::view: glam::f32::sse2::mat4::Mat4
+impl engine_render::scene::SceneCamera
+pub fn engine_render::scene::SceneCamera::clip_from_world(self, [u32; 2]) -> core::option::Option<glam::f32::sse2::mat4::Mat4>
+impl core::clone::Clone for engine_render::scene::SceneCamera
+pub fn engine_render::scene::SceneCamera::clone(&self) -> engine_render::scene::SceneCamera
+impl core::cmp::PartialEq for engine_render::scene::SceneCamera
+pub fn engine_render::scene::SceneCamera::eq(&self, &engine_render::scene::SceneCamera) -> bool
+impl core::fmt::Debug for engine_render::scene::SceneCamera
+pub fn engine_render::scene::SceneCamera::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::scene::SceneCamera
+impl core::marker::StructuralPartialEq for engine_render::scene::SceneCamera
+impl core::marker::Freeze for engine_render::scene::SceneCamera
+impl core::marker::Send for engine_render::scene::SceneCamera
+impl core::marker::Sync for engine_render::scene::SceneCamera
+impl core::marker::Unpin for engine_render::scene::SceneCamera
+impl core::marker::UnsafeUnpin for engine_render::scene::SceneCamera
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::SceneCamera
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::SceneCamera
+pub struct engine_render::scene::SceneObject
+pub engine_render::scene::SceneObject::color: [f32; 4]
+pub engine_render::scene::SceneObject::mesh: engine_render::scene::MeshKey
+pub engine_render::scene::SceneObject::transform: glam::f32::sse2::mat4::Mat4
+impl core::clone::Clone for engine_render::scene::SceneObject
+pub fn engine_render::scene::SceneObject::clone(&self) -> engine_render::scene::SceneObject
+impl core::cmp::PartialEq for engine_render::scene::SceneObject
+pub fn engine_render::scene::SceneObject::eq(&self, &engine_render::scene::SceneObject) -> bool
+impl core::fmt::Debug for engine_render::scene::SceneObject
+pub fn engine_render::scene::SceneObject::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::scene::SceneObject
+impl core::marker::StructuralPartialEq for engine_render::scene::SceneObject
+impl core::marker::Freeze for engine_render::scene::SceneObject
+impl core::marker::Send for engine_render::scene::SceneObject
+impl core::marker::Sync for engine_render::scene::SceneObject
+impl core::marker::Unpin for engine_render::scene::SceneObject
+impl core::marker::UnsafeUnpin for engine_render::scene::SceneObject
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::SceneObject
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::SceneObject
+pub enum engine_render::DrawOutcome
+pub engine_render::DrawOutcome::Idle
+pub engine_render::DrawOutcome::Presented
+pub engine_render::DrawOutcome::Retry
+impl core::clone::Clone for engine_render::DrawOutcome
+pub fn engine_render::DrawOutcome::clone(&self) -> engine_render::DrawOutcome
+impl core::cmp::Eq for engine_render::DrawOutcome
+impl core::cmp::PartialEq for engine_render::DrawOutcome
+pub fn engine_render::DrawOutcome::eq(&self, &engine_render::DrawOutcome) -> bool
+impl core::fmt::Debug for engine_render::DrawOutcome
+pub fn engine_render::DrawOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::DrawOutcome
+impl core::marker::StructuralPartialEq for engine_render::DrawOutcome
+impl core::marker::Freeze for engine_render::DrawOutcome
+impl core::marker::Send for engine_render::DrawOutcome
+impl core::marker::Sync for engine_render::DrawOutcome
+impl core::marker::Unpin for engine_render::DrawOutcome
+impl core::marker::UnsafeUnpin for engine_render::DrawOutcome
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::DrawOutcome
+impl core::panic::unwind_safe::UnwindSafe for engine_render::DrawOutcome
+pub struct engine_render::BenchmarkGraphics
+pub engine_render::BenchmarkGraphics::adapter: alloc::string::String
+pub engine_render::BenchmarkGraphics::driver: alloc::string::String
+pub engine_render::BenchmarkGraphics::format: alloc::string::String
+pub engine_render::BenchmarkGraphics::pipelines: alloc::vec::Vec<alloc::string::String>
+impl core::fmt::Debug for engine_render::BenchmarkGraphics
+pub fn engine_render::BenchmarkGraphics::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_render::BenchmarkGraphics
+impl core::marker::Send for engine_render::BenchmarkGraphics
+impl core::marker::Sync for engine_render::BenchmarkGraphics
+impl core::marker::Unpin for engine_render::BenchmarkGraphics
+impl core::marker::UnsafeUnpin for engine_render::BenchmarkGraphics
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::BenchmarkGraphics
+impl core::panic::unwind_safe::UnwindSafe for engine_render::BenchmarkGraphics
+pub struct engine_render::Drawable
+impl engine_render::Drawable
+pub fn engine_render::Drawable::begin_frame_capture(&mut self)
+pub fn engine_render::Drawable::begin_gpu_frame_capture(&mut self, usize)
+pub fn engine_render::Drawable::benchmark_graphics(&self) -> core::option::Option<engine_render::BenchmarkGraphics>
+pub fn engine_render::Drawable::canvas_viewport(&self) -> core::result::Result<engine_render::canvas::Viewport, engine_render::RenderError>
+pub fn engine_render::Drawable::capture_graphics(&self) -> core::option::Option<engine_render::profile::Graphics>
+pub fn engine_render::Drawable::collect_gpu_timings(&mut self, bool) -> alloc::vec::Vec<(usize, engine_render::profile::GpuSample)>
+pub fn engine_render::Drawable::drain(&self) -> core::result::Result<core::time::Duration, engine_render::RenderError>
+pub fn engine_render::Drawable::draw(&mut self, [f64; 4]) -> core::result::Result<engine_render::DrawOutcome, engine_render::RenderError>
+pub fn engine_render::Drawable::draw_scene(&mut self, [f64; 4], &engine_render::scene::MeshRegistry, &engine_render::scene::Scene) -> core::result::Result<engine_render::DrawOutcome, engine_render::RenderError>
+pub fn engine_render::Drawable::draw_scene_in_region(&mut self, [f64; 4], &engine_render::scene::MeshRegistry, &engine_render::scene::Scene, engine_render::canvas::Rect, &engine_render::canvas::Canvas) -> core::result::Result<engine_render::DrawOutcome, engine_render::RenderError>
+pub fn engine_render::Drawable::draw_scene_with_canvas(&mut self, [f64; 4], &engine_render::scene::MeshRegistry, &engine_render::scene::Scene, &engine_render::canvas::Canvas) -> core::result::Result<engine_render::DrawOutcome, engine_render::RenderError>
+pub fn engine_render::Drawable::draw_with_canvas(&mut self, [f64; 4], &engine_render::canvas::Canvas) -> core::result::Result<engine_render::DrawOutcome, engine_render::RenderError>
+pub fn engine_render::Drawable::finish_frame_capture(&mut self) -> core::option::Option<engine_render::profile::RenderSample>
+pub fn engine_render::Drawable::last_benchmark_present(&self) -> core::option::Option<std::time::Instant>
+pub fn engine_render::Drawable::new(engine_platform::window::SurfaceSource, [u32; 2]) -> core::result::Result<Self, engine_render::RenderError>
+pub fn engine_render::Drawable::new_for_benchmark(engine_platform::window::SurfaceSource, [u32; 2]) -> core::result::Result<Self, engine_render::RenderError>
+pub fn engine_render::Drawable::new_with_gpu_timing(engine_platform::window::SurfaceSource, [u32; 2]) -> core::result::Result<Self, engine_render::RenderError>
+pub fn engine_render::Drawable::prepare_scene_pipelines(&mut self) -> core::result::Result<(), engine_render::RenderError>
+pub fn engine_render::Drawable::recreate(&mut self) -> core::result::Result<(), engine_render::RenderError>
+pub fn engine_render::Drawable::reload_scene_shaders(&mut self, &engine_render::SceneShaderSources) -> core::result::Result<bool, engine_render::RenderError>
+pub fn engine_render::Drawable::resize(&mut self, [u32; 2])
+pub fn engine_render::Drawable::resources(&mut self) -> &mut engine_render::resources::ResourceTable
+pub fn engine_render::Drawable::scene_pipeline_creations(&self) -> usize
+pub fn engine_render::Drawable::set_directional_light(&mut self, engine_render::scene::DirectionalLight)
+pub fn engine_render::Drawable::set_hemisphere_light(&mut self, engine_render::scene::HemisphereLight)
+pub fn engine_render::Drawable::set_skybox_enabled(&mut self, bool)
+impl !core::marker::Freeze for engine_render::Drawable
+impl core::marker::Send for engine_render::Drawable
+impl !core::marker::Sync for engine_render::Drawable
+impl core::marker::Unpin for engine_render::Drawable
+impl core::marker::UnsafeUnpin for engine_render::Drawable
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_render::Drawable
+impl !core::panic::unwind_safe::UnwindSafe for engine_render::Drawable
+pub struct engine_render::RenderError(_)
+impl core::convert::From<engine_render::resources::ResourceError> for engine_render::RenderError
+pub fn engine_render::RenderError::from(engine_render::resources::ResourceError) -> Self
+impl core::error::Error for engine_render::RenderError
+impl core::fmt::Debug for engine_render::RenderError
+pub fn engine_render::RenderError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_render::RenderError
+pub fn engine_render::RenderError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_render::RenderError
+impl core::marker::Send for engine_render::RenderError
+impl core::marker::Sync for engine_render::RenderError
+impl core::marker::Unpin for engine_render::RenderError
+impl core::marker::UnsafeUnpin for engine_render::RenderError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::RenderError
+impl core::panic::unwind_safe::UnwindSafe for engine_render::RenderError
+pub struct engine_render::SceneShaderSources
+impl engine_render::SceneShaderSources
+pub fn engine_render::SceneShaderSources::load(&std::path::Path, &mut engine_asset::sources::SourceFiles) -> std::io::error::Result<Self>
+impl core::clone::Clone for engine_render::SceneShaderSources
+pub fn engine_render::SceneShaderSources::clone(&self) -> engine_render::SceneShaderSources
+impl core::cmp::Eq for engine_render::SceneShaderSources
+impl core::cmp::PartialEq for engine_render::SceneShaderSources
+pub fn engine_render::SceneShaderSources::eq(&self, &engine_render::SceneShaderSources) -> bool
+impl core::default::Default for engine_render::SceneShaderSources
+pub fn engine_render::SceneShaderSources::default() -> Self
+impl core::marker::StructuralPartialEq for engine_render::SceneShaderSources
+impl core::marker::Freeze for engine_render::SceneShaderSources
+impl core::marker::Send for engine_render::SceneShaderSources
+impl core::marker::Sync for engine_render::SceneShaderSources
+impl core::marker::Unpin for engine_render::SceneShaderSources
+impl core::marker::UnsafeUnpin for engine_render::SceneShaderSources
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::SceneShaderSources
+impl core::panic::unwind_safe::UnwindSafe for engine_render::SceneShaderSources
+pub const engine_render::VERSION: &str

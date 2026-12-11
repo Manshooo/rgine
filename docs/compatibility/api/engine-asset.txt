@@ -1,0 +1,182 @@
+pub mod engine_asset
+pub use engine_asset::AssetGuid
+pub mod engine_asset::gltf_prop
+pub struct engine_asset::gltf_prop::Instance
+pub engine_asset::gltf_prop::Instance::mesh: usize
+pub engine_asset::gltf_prop::Instance::transform: [f32; 16]
+impl serde_core::ser::Serialize for engine_asset::gltf_prop::Instance
+pub fn engine_asset::gltf_prop::Instance::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_asset::gltf_prop::Instance
+pub fn engine_asset::gltf_prop::Instance::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_asset::gltf_prop::Instance
+impl core::marker::Send for engine_asset::gltf_prop::Instance
+impl core::marker::Sync for engine_asset::gltf_prop::Instance
+impl core::marker::Unpin for engine_asset::gltf_prop::Instance
+impl core::marker::UnsafeUnpin for engine_asset::gltf_prop::Instance
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::gltf_prop::Instance
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::gltf_prop::Instance
+pub struct engine_asset::gltf_prop::Primitive
+pub engine_asset::gltf_prop::Primitive::base_color: [f32; 4]
+pub engine_asset::gltf_prop::Primitive::indices: alloc::vec::Vec<u32>
+pub engine_asset::gltf_prop::Primitive::metallic: f32
+pub engine_asset::gltf_prop::Primitive::normals: alloc::vec::Vec<[f32; 3]>
+pub engine_asset::gltf_prop::Primitive::positions: alloc::vec::Vec<[f32; 3]>
+pub engine_asset::gltf_prop::Primitive::roughness: f32
+pub engine_asset::gltf_prop::Primitive::uv: alloc::vec::Vec<[f32; 2]>
+impl serde_core::ser::Serialize for engine_asset::gltf_prop::Primitive
+pub fn engine_asset::gltf_prop::Primitive::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_asset::gltf_prop::Primitive
+pub fn engine_asset::gltf_prop::Primitive::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_asset::gltf_prop::Primitive
+impl core::marker::Send for engine_asset::gltf_prop::Primitive
+impl core::marker::Sync for engine_asset::gltf_prop::Primitive
+impl core::marker::Unpin for engine_asset::gltf_prop::Primitive
+impl core::marker::UnsafeUnpin for engine_asset::gltf_prop::Primitive
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::gltf_prop::Primitive
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::gltf_prop::Primitive
+pub struct engine_asset::gltf_prop::Prop
+pub engine_asset::gltf_prop::Prop::instances: alloc::vec::Vec<engine_asset::gltf_prop::Instance>
+pub engine_asset::gltf_prop::Prop::meshes: alloc::vec::Vec<alloc::vec::Vec<engine_asset::gltf_prop::Primitive>>
+impl engine_asset::gltf_prop::Prop
+pub fn engine_asset::gltf_prop::Prop::load(&std::path::Path) -> std::io::error::Result<Self>
+impl serde_core::ser::Serialize for engine_asset::gltf_prop::Prop
+pub fn engine_asset::gltf_prop::Prop::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_asset::gltf_prop::Prop
+pub fn engine_asset::gltf_prop::Prop::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_asset::gltf_prop::Prop
+impl core::marker::Send for engine_asset::gltf_prop::Prop
+impl core::marker::Sync for engine_asset::gltf_prop::Prop
+impl core::marker::Unpin for engine_asset::gltf_prop::Prop
+impl core::marker::UnsafeUnpin for engine_asset::gltf_prop::Prop
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::gltf_prop::Prop
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::gltf_prop::Prop
+pub fn engine_asset::gltf_prop::import(&std::path::Path, &engine_asset::ImportCache, &engine_asset::ImportSettings) -> std::io::error::Result<std::path::PathBuf>
+pub fn engine_asset::gltf_prop::import_tracked(&std::path::Path, &engine_asset::ImportCache, &engine_asset::ImportSettings, &mut engine_asset::SourceFiles) -> std::io::error::Result<std::path::PathBuf>
+pub mod engine_asset::ktx2
+pub enum engine_asset::ktx2::ColorSpace
+pub engine_asset::ktx2::ColorSpace::Linear
+pub engine_asset::ktx2::ColorSpace::Srgb
+impl core::clone::Clone for engine_asset::ktx2::ColorSpace
+pub fn engine_asset::ktx2::ColorSpace::clone(&self) -> engine_asset::ktx2::ColorSpace
+impl core::cmp::Eq for engine_asset::ktx2::ColorSpace
+impl core::cmp::PartialEq for engine_asset::ktx2::ColorSpace
+pub fn engine_asset::ktx2::ColorSpace::eq(&self, &engine_asset::ktx2::ColorSpace) -> bool
+impl core::fmt::Debug for engine_asset::ktx2::ColorSpace
+pub fn engine_asset::ktx2::ColorSpace::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_asset::ktx2::ColorSpace
+impl core::marker::StructuralPartialEq for engine_asset::ktx2::ColorSpace
+impl core::marker::Freeze for engine_asset::ktx2::ColorSpace
+impl core::marker::Send for engine_asset::ktx2::ColorSpace
+impl core::marker::Sync for engine_asset::ktx2::ColorSpace
+impl core::marker::Unpin for engine_asset::ktx2::ColorSpace
+impl core::marker::UnsafeUnpin for engine_asset::ktx2::ColorSpace
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::ktx2::ColorSpace
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::ktx2::ColorSpace
+pub struct engine_asset::ktx2::Texture
+impl engine_asset::ktx2::Texture
+pub fn engine_asset::ktx2::Texture::color_space(&self) -> engine_asset::ktx2::ColorSpace
+pub fn engine_asset::ktx2::Texture::levels(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = &[u8]>
+pub fn engine_asset::ktx2::Texture::load(&std::path::Path) -> std::io::error::Result<Self>
+pub fn engine_asset::ktx2::Texture::load_tracked(&std::path::Path, &mut engine_asset::SourceFiles) -> std::io::error::Result<Self>
+pub fn engine_asset::ktx2::Texture::size(&self) -> [u32; 2]
+pub fn engine_asset::ktx2::Texture::source(&self) -> &std::path::Path
+impl core::fmt::Debug for engine_asset::ktx2::Texture
+pub fn engine_asset::ktx2::Texture::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_asset::ktx2::Texture
+impl core::marker::Send for engine_asset::ktx2::Texture
+impl core::marker::Sync for engine_asset::ktx2::Texture
+impl core::marker::Unpin for engine_asset::ktx2::Texture
+impl core::marker::UnsafeUnpin for engine_asset::ktx2::Texture
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::ktx2::Texture
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::ktx2::Texture
+pub mod engine_asset::pak
+pub struct engine_asset::pak::Pak
+impl engine_asset::pak::Pak
+pub fn engine_asset::pak::Pak::get(&self, uuid::Uuid) -> std::io::error::Result<&[u8]>
+pub fn engine_asset::pak::Pak::mount(&std::path::Path, impl core::convert::Into<alloc::borrow::Cow<'static, [u8]>>) -> std::io::error::Result<Self>
+pub fn engine_asset::pak::Pak::open(&std::path::Path) -> std::io::error::Result<Self>
+pub fn engine_asset::pak::Pak::save(&self, &std::path::Path) -> std::io::error::Result<()>
+impl core::marker::Freeze for engine_asset::pak::Pak
+impl core::marker::Send for engine_asset::pak::Pak
+impl core::marker::Sync for engine_asset::pak::Pak
+impl core::marker::Unpin for engine_asset::pak::Pak
+impl core::marker::UnsafeUnpin for engine_asset::pak::Pak
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::pak::Pak
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::pak::Pak
+pub fn engine_asset::pak::write_pak(&std::path::Path, &alloc::collections::btree::map::BTreeMap<uuid::Uuid, alloc::vec::Vec<u8>>) -> std::io::error::Result<()>
+pub struct engine_asset::AssetIndex
+impl engine_asset::AssetIndex
+pub fn engine_asset::AssetIndex::get(&self, uuid::Uuid) -> core::option::Option<&engine_asset::SourceAsset>
+pub fn engine_asset::AssetIndex::iter(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = (uuid::Uuid, &engine_asset::SourceAsset)>
+pub fn engine_asset::AssetIndex::scan(impl core::convert::AsRef<std::path::Path>) -> std::io::error::Result<Self>
+impl core::fmt::Debug for engine_asset::AssetIndex
+pub fn engine_asset::AssetIndex::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_asset::AssetIndex
+impl core::marker::Send for engine_asset::AssetIndex
+impl core::marker::Sync for engine_asset::AssetIndex
+impl core::marker::Unpin for engine_asset::AssetIndex
+impl core::marker::UnsafeUnpin for engine_asset::AssetIndex
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::AssetIndex
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::AssetIndex
+pub struct engine_asset::ImportCache
+impl engine_asset::ImportCache
+pub fn engine_asset::ImportCache::get_or_import<I: engine_asset::Importer>(&self, &[u8], &engine_asset::ImportSettings) -> std::io::error::Result<std::path::PathBuf>
+pub fn engine_asset::ImportCache::new(impl core::convert::Into<std::path::PathBuf>) -> Self
+impl core::marker::Freeze for engine_asset::ImportCache
+impl core::marker::Send for engine_asset::ImportCache
+impl core::marker::Sync for engine_asset::ImportCache
+impl core::marker::Unpin for engine_asset::ImportCache
+impl core::marker::UnsafeUnpin for engine_asset::ImportCache
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::ImportCache
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::ImportCache
+pub struct engine_asset::PackageRules
+impl engine_asset::PackageRules
+pub fn engine_asset::PackageRules::excludes(&self, &std::path::Path) -> bool
+pub fn engine_asset::PackageRules::extra_files(&self, &std::path::Path) -> std::io::error::Result<alloc::collections::btree::set::BTreeSet<std::path::PathBuf>>
+pub fn engine_asset::PackageRules::load(&std::path::Path) -> std::io::error::Result<Self>
+pub fn engine_asset::PackageRules::loose_destination(&self, &std::path::Path) -> core::option::Option<&std::path::Path>
+pub fn engine_asset::PackageRules::loose_files(&self) -> impl core::iter::traits::iterator::Iterator<Item = (&std::path::Path, &std::path::Path)>
+impl core::default::Default for engine_asset::PackageRules
+pub fn engine_asset::PackageRules::default() -> engine_asset::PackageRules
+impl<'de> serde_core::de::Deserialize<'de> for engine_asset::PackageRules where engine_asset::PackageRules: core::default::Default
+pub fn engine_asset::PackageRules::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_asset::PackageRules
+impl core::marker::Send for engine_asset::PackageRules
+impl core::marker::Sync for engine_asset::PackageRules
+impl core::marker::Unpin for engine_asset::PackageRules
+impl core::marker::UnsafeUnpin for engine_asset::PackageRules
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::PackageRules
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::PackageRules
+pub struct engine_asset::SourceAsset
+pub engine_asset::SourceAsset::importer_settings: engine_asset::ImportSettings
+pub engine_asset::SourceAsset::path: std::path::PathBuf
+impl core::fmt::Debug for engine_asset::SourceAsset
+pub fn engine_asset::SourceAsset::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_asset::SourceAsset
+impl core::marker::Send for engine_asset::SourceAsset
+impl core::marker::Sync for engine_asset::SourceAsset
+impl core::marker::Unpin for engine_asset::SourceAsset
+impl core::marker::UnsafeUnpin for engine_asset::SourceAsset
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::SourceAsset
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::SourceAsset
+pub struct engine_asset::SourceFiles
+impl engine_asset::SourceFiles
+pub fn engine_asset::SourceFiles::changed(&self) -> bool
+pub fn engine_asset::SourceFiles::read(&mut self, &std::path::Path) -> std::io::error::Result<alloc::vec::Vec<u8>>
+impl core::default::Default for engine_asset::SourceFiles
+pub fn engine_asset::SourceFiles::default() -> engine_asset::SourceFiles
+impl core::marker::Freeze for engine_asset::SourceFiles
+impl core::marker::Send for engine_asset::SourceFiles
+impl core::marker::Sync for engine_asset::SourceFiles
+impl core::marker::Unpin for engine_asset::SourceFiles
+impl core::marker::UnsafeUnpin for engine_asset::SourceFiles
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::SourceFiles
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::SourceFiles
+pub const engine_asset::VERSION: &str
+pub trait engine_asset::Importer
+pub const engine_asset::Importer::VERSION: &'static str
+pub fn engine_asset::Importer::import(&[u8], &engine_asset::ImportSettings, &mut dyn std::io::Write) -> std::io::error::Result<()>
+pub fn engine_asset::import_source_guid(&std::path::Path) -> std::io::error::Result<uuid::Uuid>
+pub fn engine_asset::relative_file(&std::path::Path) -> std::io::error::Result<&std::path::Path>
+pub fn engine_asset::source_guid(&std::path::Path) -> std::io::error::Result<uuid::Uuid>
+pub type engine_asset::ImportSettings = alloc::collections::btree::map::BTreeMap<alloc::string::String, ron::value::Value>

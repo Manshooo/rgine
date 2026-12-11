@@ -163,6 +163,21 @@ impl Project {
         name: &'static str,
         snapshot: impl FnOnce() -> Result<String, String>,
     ) -> Result<Play, String> {
+        self.run_tool(name, None, snapshot)
+    }
+
+    pub fn package(&self, output: &Path) -> Result<Play, String> {
+        self.run_tool("package", Some(output), || {
+            Err("Package a project using its saved files".into())
+        })
+    }
+
+    fn run_tool(
+        &self,
+        name: &'static str,
+        output: Option<&Path>,
+        snapshot: impl FnOnce() -> Result<String, String>,
+    ) -> Result<Play, String> {
         let launch = self
             .tools
             .get(name)
@@ -172,7 +187,12 @@ impl Project {
         if launch.args.iter().any(|a| a == "{snapshot}") {
             fs::write(&path, snapshot()?).map_err(|e| e.to_string())?;
         }
-        let exe = if launch.executable.components().count() == 1 {
+        let exe = if launch.executable == Path::new("{sdk-cli}") {
+            engine_cli::sdk::resolve_project(&self.root)
+                .map_err(|error| error.to_string())?
+                .ok_or("The SDK tool requires an SDK-bound project")?
+                .tool("engine-cli")
+        } else if launch.executable.components().count() == 1 {
             launch.executable.clone()
         } else {
             self.root.join(&launch.executable)
@@ -180,11 +200,11 @@ impl Project {
         let mut cmd = Command::new(exe);
         cmd.current_dir(&self.root);
         for arg in &launch.args {
-            if arg == "{snapshot}" {
-                cmd.arg(&path);
-            } else {
-                cmd.arg(arg);
-            }
+            match arg.as_str() {
+                "{snapshot}" => cmd.arg(&path),
+                "{output}" => cmd.arg(output.ok_or("Choose a package destination directory")?),
+                _ => cmd.arg(arg),
+            };
         }
         Play::launch(cmd, dir, name)
     }

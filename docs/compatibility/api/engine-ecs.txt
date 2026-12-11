@@ -1,0 +1,344 @@
+pub mod engine_ecs
+pub use engine_ecs::Component
+pub enum engine_ecs::ChildOf
+impl engine_ecs::Relation for engine_ecs::ChildOf
+pub const engine_ecs::ChildOf::EXCLUSIVE: bool
+impl core::marker::Freeze for engine_ecs::ChildOf
+impl core::marker::Send for engine_ecs::ChildOf
+impl core::marker::Sync for engine_ecs::ChildOf
+impl core::marker::Unpin for engine_ecs::ChildOf
+impl core::marker::UnsafeUnpin for engine_ecs::ChildOf
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::ChildOf
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::ChildOf
+pub enum engine_ecs::RelationError
+pub engine_ecs::RelationError::Cycle
+pub engine_ecs::RelationError::StaleEntity(engine_ecs::Entity)
+impl core::clone::Clone for engine_ecs::RelationError
+pub fn engine_ecs::RelationError::clone(&self) -> engine_ecs::RelationError
+impl core::cmp::Eq for engine_ecs::RelationError
+impl core::cmp::PartialEq for engine_ecs::RelationError
+pub fn engine_ecs::RelationError::eq(&self, &engine_ecs::RelationError) -> bool
+impl core::error::Error for engine_ecs::RelationError
+impl core::fmt::Debug for engine_ecs::RelationError
+pub fn engine_ecs::RelationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ecs::RelationError
+pub fn engine_ecs::RelationError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ecs::RelationError
+impl core::marker::StructuralPartialEq for engine_ecs::RelationError
+impl core::marker::Freeze for engine_ecs::RelationError
+impl core::marker::Send for engine_ecs::RelationError
+impl core::marker::Sync for engine_ecs::RelationError
+impl core::marker::Unpin for engine_ecs::RelationError
+impl core::marker::UnsafeUnpin for engine_ecs::RelationError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::RelationError
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::RelationError
+pub enum engine_ecs::StorageKind
+pub engine_ecs::StorageKind::Sparse
+pub engine_ecs::StorageKind::Table
+impl core::clone::Clone for engine_ecs::StorageKind
+pub fn engine_ecs::StorageKind::clone(&self) -> engine_ecs::StorageKind
+impl core::cmp::Eq for engine_ecs::StorageKind
+impl core::cmp::PartialEq for engine_ecs::StorageKind
+pub fn engine_ecs::StorageKind::eq(&self, &engine_ecs::StorageKind) -> bool
+impl core::fmt::Debug for engine_ecs::StorageKind
+pub fn engine_ecs::StorageKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ecs::StorageKind
+impl core::marker::StructuralPartialEq for engine_ecs::StorageKind
+impl core::marker::Freeze for engine_ecs::StorageKind
+impl core::marker::Send for engine_ecs::StorageKind
+impl core::marker::Sync for engine_ecs::StorageKind
+impl core::marker::Unpin for engine_ecs::StorageKind
+impl core::marker::UnsafeUnpin for engine_ecs::StorageKind
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::StorageKind
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::StorageKind
+pub struct engine_ecs::Added<T>(_)
+impl<T> core::marker::Freeze for engine_ecs::Added<T>
+impl<T> core::marker::Send for engine_ecs::Added<T>
+impl<T> core::marker::Sync for engine_ecs::Added<T>
+impl<T> core::marker::Unpin for engine_ecs::Added<T>
+impl<T> core::marker::UnsafeUnpin for engine_ecs::Added<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Added<T>
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_ecs::Added<T>
+pub struct engine_ecs::Changed<T>(_)
+impl<T> core::marker::Freeze for engine_ecs::Changed<T>
+impl<T> core::marker::Send for engine_ecs::Changed<T>
+impl<T> core::marker::Sync for engine_ecs::Changed<T>
+impl<T> core::marker::Unpin for engine_ecs::Changed<T>
+impl<T> core::marker::UnsafeUnpin for engine_ecs::Changed<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Changed<T>
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_ecs::Changed<T>
+pub struct engine_ecs::Commands
+impl engine_ecs::Commands
+pub fn engine_ecs::Commands::add_relation<R: engine_ecs::Relation>(&mut self, engine_ecs::Entity, engine_ecs::Entity)
+pub fn engine_ecs::Commands::apply(&mut self, &mut engine_ecs::World)
+pub fn engine_ecs::Commands::despawn(&mut self, engine_ecs::Entity)
+pub fn engine_ecs::Commands::insert<T: engine_ecs::Component>(&mut self, engine_ecs::Entity, T)
+pub fn engine_ecs::Commands::remove<T: engine_ecs::Component>(&mut self, engine_ecs::Entity)
+pub fn engine_ecs::Commands::remove_relation<R: engine_ecs::Relation>(&mut self, engine_ecs::Entity, engine_ecs::Entity)
+pub fn engine_ecs::Commands::spawn_empty(&mut self) -> engine_ecs::SpawnCommands<'_>
+impl core::default::Default for engine_ecs::Commands
+pub fn engine_ecs::Commands::default() -> engine_ecs::Commands
+impl core::fmt::Debug for engine_ecs::Commands
+pub fn engine_ecs::Commands::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ecs::Commands
+impl core::marker::Send for engine_ecs::Commands
+impl core::marker::Sync for engine_ecs::Commands
+impl core::marker::Unpin for engine_ecs::Commands
+impl core::marker::UnsafeUnpin for engine_ecs::Commands
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Commands
+impl !core::panic::unwind_safe::UnwindSafe for engine_ecs::Commands
+pub struct engine_ecs::ComponentLifecycle
+pub engine_ecs::ComponentLifecycle::on_add: core::option::Option<engine_ecs::ComponentHook>
+pub engine_ecs::ComponentLifecycle::on_remove: core::option::Option<engine_ecs::ComponentHook>
+pub engine_ecs::ComponentLifecycle::required: &'static [engine_ecs::RequiredComponent]
+impl core::clone::Clone for engine_ecs::ComponentLifecycle
+pub fn engine_ecs::ComponentLifecycle::clone(&self) -> engine_ecs::ComponentLifecycle
+impl core::fmt::Debug for engine_ecs::ComponentLifecycle
+pub fn engine_ecs::ComponentLifecycle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ecs::ComponentLifecycle
+impl core::marker::Freeze for engine_ecs::ComponentLifecycle
+impl core::marker::Send for engine_ecs::ComponentLifecycle
+impl core::marker::Sync for engine_ecs::ComponentLifecycle
+impl core::marker::Unpin for engine_ecs::ComponentLifecycle
+impl core::marker::UnsafeUnpin for engine_ecs::ComponentLifecycle
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::ComponentLifecycle
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::ComponentLifecycle
+pub struct engine_ecs::ComponentMetadata
+pub engine_ecs::ComponentMetadata::storage: engine_ecs::StorageKind
+impl core::clone::Clone for engine_ecs::ComponentMetadata
+pub fn engine_ecs::ComponentMetadata::clone(&self) -> engine_ecs::ComponentMetadata
+impl core::cmp::Eq for engine_ecs::ComponentMetadata
+impl core::cmp::PartialEq for engine_ecs::ComponentMetadata
+pub fn engine_ecs::ComponentMetadata::eq(&self, &engine_ecs::ComponentMetadata) -> bool
+impl core::fmt::Debug for engine_ecs::ComponentMetadata
+pub fn engine_ecs::ComponentMetadata::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ecs::ComponentMetadata
+impl core::marker::StructuralPartialEq for engine_ecs::ComponentMetadata
+impl core::marker::Freeze for engine_ecs::ComponentMetadata
+impl core::marker::Send for engine_ecs::ComponentMetadata
+impl core::marker::Sync for engine_ecs::ComponentMetadata
+impl core::marker::Unpin for engine_ecs::ComponentMetadata
+impl core::marker::UnsafeUnpin for engine_ecs::ComponentMetadata
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::ComponentMetadata
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::ComponentMetadata
+pub struct engine_ecs::ComponentRef<'w, T>
+impl<T: core::fmt::Debug> core::fmt::Debug for engine_ecs::ComponentRef<'_, T>
+pub fn engine_ecs::ComponentRef<'_, T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T> core::ops::deref::Deref for engine_ecs::ComponentRef<'_, T>
+pub type engine_ecs::ComponentRef<'_, T>::Target = T
+pub fn engine_ecs::ComponentRef<'_, T>::deref(&self) -> &T
+impl<'w, T> core::marker::Freeze for engine_ecs::ComponentRef<'w, T>
+impl<'w, T> !core::marker::Send for engine_ecs::ComponentRef<'w, T>
+impl<'w, T> core::marker::Sync for engine_ecs::ComponentRef<'w, T> where T: core::marker::Sync
+impl<'w, T> core::marker::Unpin for engine_ecs::ComponentRef<'w, T>
+impl<'w, T> core::marker::UnsafeUnpin for engine_ecs::ComponentRef<'w, T>
+impl<'w, T> core::panic::unwind_safe::RefUnwindSafe for engine_ecs::ComponentRef<'w, T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<'w, T> core::panic::unwind_safe::UnwindSafe for engine_ecs::ComponentRef<'w, T> where T: core::panic::unwind_safe::RefUnwindSafe
+pub struct engine_ecs::Entity
+impl engine_ecs::Entity
+pub const fn engine_ecs::Entity::generation(self) -> u32
+pub const fn engine_ecs::Entity::index(self) -> u32
+impl core::clone::Clone for engine_ecs::Entity
+pub fn engine_ecs::Entity::clone(&self) -> engine_ecs::Entity
+impl core::cmp::Eq for engine_ecs::Entity
+impl core::cmp::Ord for engine_ecs::Entity
+pub fn engine_ecs::Entity::cmp(&self, &engine_ecs::Entity) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_ecs::Entity
+pub fn engine_ecs::Entity::eq(&self, &engine_ecs::Entity) -> bool
+impl core::cmp::PartialOrd for engine_ecs::Entity
+pub fn engine_ecs::Entity::partial_cmp(&self, &engine_ecs::Entity) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_ecs::Entity
+pub fn engine_ecs::Entity::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ecs::Entity
+pub fn engine_ecs::Entity::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_ecs::Entity
+pub fn engine_ecs::Entity::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_ecs::Entity
+impl core::marker::StructuralPartialEq for engine_ecs::Entity
+impl core::marker::Freeze for engine_ecs::Entity
+impl core::marker::Send for engine_ecs::Entity
+impl core::marker::Sync for engine_ecs::Entity
+impl core::marker::Unpin for engine_ecs::Entity
+impl core::marker::UnsafeUnpin for engine_ecs::Entity
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Entity
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::Entity
+pub struct engine_ecs::Query<'w, D: engine_ecs::QueryData, F: engine_ecs::QueryFilter>
+impl<'w, D: engine_ecs::QueryData, F: engine_ecs::QueryFilter> engine_ecs::Query<'w, D, F>
+pub fn engine_ecs::Query<'w, D, F>::for_each(&mut self, impl for<'row> core::ops::function::FnMut(engine_ecs::Entity, <D as engine_ecs::query::fetch::Data>::Item))
+impl<T: engine_ecs::Component, F: engine_ecs::QueryFilter> engine_ecs::Query<'_, &T, F>
+pub fn engine_ecs::Query<'_, &T, F>::get(&self, engine_ecs::Entity) -> core::option::Option<&T>
+impl<T: engine_ecs::Component, F: engine_ecs::QueryFilter> engine_ecs::Query<'_, &mut T, F>
+pub fn engine_ecs::Query<'_, &mut T, F>::get(&self, engine_ecs::Entity) -> core::option::Option<&T>
+pub fn engine_ecs::Query<'_, &mut T, F>::get_disjoint_mut<const N: usize>(&mut self, [engine_ecs::Entity; N]) -> core::option::Option<[&mut T; N]>
+pub fn engine_ecs::Query<'_, &mut T, F>::get_mut(&mut self, engine_ecs::Entity) -> core::option::Option<&mut T>
+impl<'w, D, F> core::marker::Freeze for engine_ecs::Query<'w, D, F> where <D as engine_ecs::query::fetch::Data>::Access: core::marker::Freeze, <F as engine_ecs::query::filter::Filter>::State: core::marker::Freeze
+impl<'w, D, F> core::marker::Send for engine_ecs::Query<'w, D, F> where <D as engine_ecs::query::fetch::Data>::Access: core::marker::Send, <F as engine_ecs::query::filter::Filter>::State: core::marker::Send
+impl<'w, D, F> core::marker::Sync for engine_ecs::Query<'w, D, F> where <D as engine_ecs::query::fetch::Data>::Access: core::marker::Sync, <F as engine_ecs::query::filter::Filter>::State: core::marker::Sync
+impl<'w, D, F> core::marker::Unpin for engine_ecs::Query<'w, D, F> where <D as engine_ecs::query::fetch::Data>::Access: core::marker::Unpin, <F as engine_ecs::query::filter::Filter>::State: core::marker::Unpin
+impl<'w, D, F> core::marker::UnsafeUnpin for engine_ecs::Query<'w, D, F> where <D as engine_ecs::query::fetch::Data>::Access: core::marker::UnsafeUnpin, <F as engine_ecs::query::filter::Filter>::State: core::marker::UnsafeUnpin
+impl<'w, D, F> !core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Query<'w, D, F>
+impl<'w, D, F> !core::panic::unwind_safe::UnwindSafe for engine_ecs::Query<'w, D, F>
+pub struct engine_ecs::RequiredComponent
+impl engine_ecs::RequiredComponent
+pub const fn engine_ecs::RequiredComponent::new<T: engine_ecs::Component + core::default::Default>() -> Self
+pub fn engine_ecs::RequiredComponent::type_id(self) -> core::any::TypeId
+impl core::clone::Clone for engine_ecs::RequiredComponent
+pub fn engine_ecs::RequiredComponent::clone(&self) -> engine_ecs::RequiredComponent
+impl core::fmt::Debug for engine_ecs::RequiredComponent
+pub fn engine_ecs::RequiredComponent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ecs::RequiredComponent
+impl core::marker::Freeze for engine_ecs::RequiredComponent
+impl core::marker::Send for engine_ecs::RequiredComponent
+impl core::marker::Sync for engine_ecs::RequiredComponent
+impl core::marker::Unpin for engine_ecs::RequiredComponent
+impl core::marker::UnsafeUnpin for engine_ecs::RequiredComponent
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::RequiredComponent
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::RequiredComponent
+pub struct engine_ecs::Resources(_)
+impl engine_ecs::Resources
+pub fn engine_ecs::Resources::get<T: core::marker::Send + core::marker::Sync + 'static>(&self) -> core::option::Option<&T>
+pub fn engine_ecs::Resources::get_mut<T: core::marker::Send + core::marker::Sync + 'static>(&mut self) -> core::option::Option<&mut T>
+pub fn engine_ecs::Resources::insert<T: core::marker::Send + core::marker::Sync + 'static>(&mut self, T) -> core::option::Option<T>
+impl core::default::Default for engine_ecs::Resources
+pub fn engine_ecs::Resources::default() -> engine_ecs::Resources
+impl core::fmt::Debug for engine_ecs::Resources
+pub fn engine_ecs::Resources::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ecs::Resources
+impl core::marker::Send for engine_ecs::Resources
+impl core::marker::Sync for engine_ecs::Resources
+impl core::marker::Unpin for engine_ecs::Resources
+impl core::marker::UnsafeUnpin for engine_ecs::Resources
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Resources
+impl !core::panic::unwind_safe::UnwindSafe for engine_ecs::Resources
+pub struct engine_ecs::Schedule<C>
+impl<C> engine_ecs::Schedule<C>
+pub fn engine_ecs::Schedule<C>::add_stage(&mut self) -> engine_ecs::StageId
+pub fn engine_ecs::Schedule<C>::add_system(&mut self, engine_ecs::StageId, impl core::ops::function::FnMut(&engine_ecs::World, &mut engine_ecs::Commands, &mut C, engine_ecs::Tick) + 'static)
+pub fn engine_ecs::Schedule<C>::run(&mut self, &mut engine_ecs::World, &mut C)
+impl<C> core::default::Default for engine_ecs::Schedule<C>
+pub fn engine_ecs::Schedule<C>::default() -> Self
+impl<C> core::marker::Freeze for engine_ecs::Schedule<C>
+impl<C> !core::marker::Send for engine_ecs::Schedule<C>
+impl<C> !core::marker::Sync for engine_ecs::Schedule<C>
+impl<C> core::marker::Unpin for engine_ecs::Schedule<C>
+impl<C> core::marker::UnsafeUnpin for engine_ecs::Schedule<C>
+impl<C> !core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Schedule<C>
+impl<C> !core::panic::unwind_safe::UnwindSafe for engine_ecs::Schedule<C>
+pub struct engine_ecs::SpawnCommands<'a>
+impl engine_ecs::SpawnCommands<'_>
+pub fn engine_ecs::SpawnCommands<'_>::add_relation<R: engine_ecs::Relation>(&mut self, engine_ecs::Entity) -> &mut Self
+pub fn engine_ecs::SpawnCommands<'_>::insert<T: engine_ecs::Component>(&mut self, T) -> &mut Self
+impl<'a> core::marker::Freeze for engine_ecs::SpawnCommands<'a>
+impl<'a> core::marker::Send for engine_ecs::SpawnCommands<'a>
+impl<'a> core::marker::Sync for engine_ecs::SpawnCommands<'a>
+impl<'a> core::marker::Unpin for engine_ecs::SpawnCommands<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_ecs::SpawnCommands<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for engine_ecs::SpawnCommands<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for engine_ecs::SpawnCommands<'a>
+pub struct engine_ecs::StageId(_)
+impl core::clone::Clone for engine_ecs::StageId
+pub fn engine_ecs::StageId::clone(&self) -> engine_ecs::StageId
+impl core::cmp::Eq for engine_ecs::StageId
+impl core::cmp::PartialEq for engine_ecs::StageId
+pub fn engine_ecs::StageId::eq(&self, &engine_ecs::StageId) -> bool
+impl core::fmt::Debug for engine_ecs::StageId
+pub fn engine_ecs::StageId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_ecs::StageId
+pub fn engine_ecs::StageId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_ecs::StageId
+impl core::marker::StructuralPartialEq for engine_ecs::StageId
+impl core::marker::Freeze for engine_ecs::StageId
+impl core::marker::Send for engine_ecs::StageId
+impl core::marker::Sync for engine_ecs::StageId
+impl core::marker::Unpin for engine_ecs::StageId
+impl core::marker::UnsafeUnpin for engine_ecs::StageId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::StageId
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::StageId
+pub struct engine_ecs::Tick(_)
+impl engine_ecs::Tick
+pub const engine_ecs::Tick::INITIAL: Self
+pub const engine_ecs::Tick::ZERO: Self
+impl core::clone::Clone for engine_ecs::Tick
+pub fn engine_ecs::Tick::clone(&self) -> engine_ecs::Tick
+impl core::cmp::Eq for engine_ecs::Tick
+impl core::cmp::PartialEq for engine_ecs::Tick
+pub fn engine_ecs::Tick::eq(&self, &engine_ecs::Tick) -> bool
+impl core::default::Default for engine_ecs::Tick
+pub fn engine_ecs::Tick::default() -> Self
+impl core::fmt::Debug for engine_ecs::Tick
+pub fn engine_ecs::Tick::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ecs::Tick
+impl core::marker::StructuralPartialEq for engine_ecs::Tick
+impl core::marker::Freeze for engine_ecs::Tick
+impl core::marker::Send for engine_ecs::Tick
+impl core::marker::Sync for engine_ecs::Tick
+impl core::marker::Unpin for engine_ecs::Tick
+impl core::marker::UnsafeUnpin for engine_ecs::Tick
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Tick
+impl core::panic::unwind_safe::UnwindSafe for engine_ecs::Tick
+pub struct engine_ecs::With<T>(_)
+impl<T> core::marker::Freeze for engine_ecs::With<T>
+impl<T> core::marker::Send for engine_ecs::With<T>
+impl<T> core::marker::Sync for engine_ecs::With<T>
+impl<T> core::marker::Unpin for engine_ecs::With<T>
+impl<T> core::marker::UnsafeUnpin for engine_ecs::With<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_ecs::With<T>
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_ecs::With<T>
+pub struct engine_ecs::Without<T>(_)
+impl<T> core::marker::Freeze for engine_ecs::Without<T>
+impl<T> core::marker::Send for engine_ecs::Without<T>
+impl<T> core::marker::Sync for engine_ecs::Without<T>
+impl<T> core::marker::Unpin for engine_ecs::Without<T>
+impl<T> core::marker::UnsafeUnpin for engine_ecs::Without<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_ecs::Without<T>
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_ecs::Without<T>
+pub struct engine_ecs::World
+impl engine_ecs::World
+pub fn engine_ecs::World::add_relation<R: engine_ecs::Relation>(&mut self, engine_ecs::Entity, engine_ecs::Entity) -> core::result::Result<bool, engine_ecs::RelationError>
+pub fn engine_ecs::World::advance_tick(&mut self) -> engine_ecs::Tick
+pub fn engine_ecs::World::contains(&self, engine_ecs::Entity) -> bool
+pub fn engine_ecs::World::despawn(&mut self, engine_ecs::Entity) -> bool
+pub fn engine_ecs::World::entity_count(&self) -> u32
+pub fn engine_ecs::World::get<T: engine_ecs::Component>(&self, engine_ecs::Entity) -> core::option::Option<engine_ecs::ComponentRef<'_, T>>
+pub fn engine_ecs::World::get_mut<T: engine_ecs::Component>(&mut self, engine_ecs::Entity) -> core::option::Option<&mut T>
+pub fn engine_ecs::World::insert<T: engine_ecs::Component>(&mut self, engine_ecs::Entity, T) -> core::result::Result<core::option::Option<T>, T>
+pub fn engine_ecs::World::new() -> Self
+pub fn engine_ecs::World::query<D: engine_ecs::QueryData>(&self) -> engine_ecs::Query<'_, D>
+pub fn engine_ecs::World::query_filtered<D: engine_ecs::QueryData, F: engine_ecs::QueryFilter>(&self) -> engine_ecs::Query<'_, D, F>
+pub fn engine_ecs::World::query_filtered_since<D: engine_ecs::QueryData, F: engine_ecs::QueryFilter>(&self, engine_ecs::Tick) -> engine_ecs::Query<'_, D, F>
+pub fn engine_ecs::World::register_component<T: engine_ecs::Component>(&mut self) -> &engine_core::reflection::TypeRegistration
+pub fn engine_ecs::World::register_type<T: engine_core::reflection::Reflect>(&mut self) -> &engine_core::reflection::TypeRegistration
+pub fn engine_ecs::World::relation_sources<R: engine_ecs::Relation>(&self, engine_ecs::Entity) -> impl core::iter::traits::iterator::Iterator<Item = engine_ecs::Entity> + '_
+pub fn engine_ecs::World::relation_targets<R: engine_ecs::Relation>(&self, engine_ecs::Entity) -> impl core::iter::traits::iterator::Iterator<Item = engine_ecs::Entity> + '_
+pub fn engine_ecs::World::remove<T: engine_ecs::Component>(&mut self, engine_ecs::Entity) -> core::option::Option<T>
+pub fn engine_ecs::World::remove_relation<R: engine_ecs::Relation>(&mut self, engine_ecs::Entity, engine_ecs::Entity) -> bool
+pub fn engine_ecs::World::resources(&self) -> &engine_ecs::Resources
+pub fn engine_ecs::World::resources_mut(&mut self) -> &mut engine_ecs::Resources
+pub fn engine_ecs::World::spawn_empty(&mut self) -> engine_ecs::Entity
+pub fn engine_ecs::World::tick(&self) -> engine_ecs::Tick
+pub fn engine_ecs::World::type_registry(&self) -> &engine_core::reflection::TypeRegistry
+impl core::default::Default for engine_ecs::World
+pub fn engine_ecs::World::default() -> engine_ecs::World
+impl core::fmt::Debug for engine_ecs::World
+pub fn engine_ecs::World::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ecs::World
+impl core::marker::Send for engine_ecs::World
+impl core::marker::Sync for engine_ecs::World
+impl core::marker::Unpin for engine_ecs::World
+impl core::marker::UnsafeUnpin for engine_ecs::World
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ecs::World
+impl !core::panic::unwind_safe::UnwindSafe for engine_ecs::World
+pub trait engine_ecs::Component: core::marker::Send + core::marker::Sync + 'static
+pub const engine_ecs::Component::ON_ADD: core::option::Option<engine_ecs::ComponentHook>
+pub const engine_ecs::Component::ON_REMOVE: core::option::Option<engine_ecs::ComponentHook>
+pub const engine_ecs::Component::REQUIRED: &'static [engine_ecs::RequiredComponent]
+pub const engine_ecs::Component::STORAGE: engine_ecs::StorageKind
+pub trait engine_ecs::QueryData: engine_ecs::query::fetch::Data
+impl<D: engine_ecs::query::fetch::Data> engine_ecs::QueryData for D
+pub trait engine_ecs::QueryFilter: engine_ecs::query::filter::Filter
+impl<F: engine_ecs::query::filter::Filter> engine_ecs::QueryFilter for F
+pub trait engine_ecs::Relation: 'static
+pub const engine_ecs::Relation::EXCLUSIVE: bool
+impl engine_ecs::Relation for engine_ecs::ChildOf
+pub const engine_ecs::ChildOf::EXCLUSIVE: bool
+pub type engine_ecs::ComponentHook = fn(&engine_ecs::World, engine_ecs::Entity, &mut engine_ecs::Commands)

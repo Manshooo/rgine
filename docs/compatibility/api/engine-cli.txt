@@ -1,0 +1,32 @@
+pub mod engine_cli
+pub mod engine_cli::projects
+pub fn engine_cli::projects::read_projects(&std::path::Path) -> core::result::Result<alloc::vec::Vec<std::path::PathBuf>, alloc::string::String>
+pub fn engine_cli::projects::remember(&std::path::Path, &std::path::Path) -> core::result::Result<(), alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::projects::state_dir() -> core::result::Result<std::path::PathBuf, alloc::string::String>
+pub mod engine_cli::sdk
+pub struct engine_cli::sdk::Sdk
+pub engine_cli::sdk::Sdk::version: semver::Version
+impl engine_cli::sdk::Sdk
+pub fn engine_cli::sdk::Sdk::at(&std::path::Path) -> core::result::Result<core::option::Option<Self>, alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::Sdk::beside_executable() -> core::result::Result<core::option::Option<Self>, alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::Sdk::create_project(&self, &str, &std::path::Path) -> core::result::Result<std::path::PathBuf, alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::Sdk::remember(&self, &std::path::Path) -> core::result::Result<(), alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::Sdk::require_version(&self, &semver::Version) -> core::result::Result<(), alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::Sdk::resolve(&std::path::Path, &semver::Version, core::option::Option<Self>) -> core::result::Result<Self, alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::Sdk::tool(&self, &str) -> std::path::PathBuf
+pub fn engine_cli::sdk::Sdk::verify_tools(&self) -> core::result::Result<(), alloc::boxed::Box<dyn core::error::Error>>
+impl core::marker::Freeze for engine_cli::sdk::Sdk
+impl core::marker::Send for engine_cli::sdk::Sdk
+impl core::marker::Sync for engine_cli::sdk::Sdk
+impl core::marker::Unpin for engine_cli::sdk::Sdk
+impl core::marker::UnsafeUnpin for engine_cli::sdk::Sdk
+impl core::panic::unwind_safe::RefUnwindSafe for engine_cli::sdk::Sdk
+impl core::panic::unwind_safe::UnwindSafe for engine_cli::sdk::Sdk
+pub fn engine_cli::sdk::cargo_for_project(&std::path::Path) -> core::result::Result<(std::process::Command, core::option::Option<tempfile::file::NamedTempFile>), alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::prepare(&std::path::Path, &str) -> core::result::Result<(), alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::project_version(&std::path::Path) -> core::result::Result<core::option::Option<semver::Version>, alloc::boxed::Box<dyn core::error::Error>>
+pub fn engine_cli::sdk::resolve_project(&std::path::Path) -> core::result::Result<core::option::Option<engine_cli::sdk::Sdk>, alloc::boxed::Box<dyn core::error::Error>>
+pub const engine_cli::PROJECT_TEMPLATES: &[(&str, &str)]
+pub fn engine_cli::create_project(&std::path::Path, &str, &std::path::Path) -> core::result::Result<std::path::PathBuf, alloc::string::String>
+pub fn engine_cli::prompt_directory() -> std::io::error::Result<std::path::PathBuf>
+pub fn engine_cli::prompt_path(&str) -> std::io::error::Result<std::path::PathBuf>

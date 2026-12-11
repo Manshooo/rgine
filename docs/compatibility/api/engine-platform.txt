@@ -1,0 +1,638 @@
+pub mod engine_platform
+#[non_exhaustive] pub enum engine_platform::Command
+pub engine_platform::Command::CloseWindow(engine_platform::WindowId)
+pub engine_platform::Command::CreateWindow
+pub engine_platform::Command::CreateWindow::desc: engine_platform::WindowDesc
+pub engine_platform::Command::CreateWindow::window: engine_platform::WindowId
+pub engine_platform::Command::Exit
+pub engine_platform::Command::RequestRedraw(engine_platform::WindowId)
+pub engine_platform::Command::SetTextInput(engine_platform::WindowId, bool)
+impl core::clone::Clone for engine_platform::Command
+pub fn engine_platform::Command::clone(&self) -> engine_platform::Command
+impl core::cmp::Eq for engine_platform::Command
+impl core::cmp::PartialEq for engine_platform::Command
+pub fn engine_platform::Command::eq(&self, &engine_platform::Command) -> bool
+impl core::fmt::Debug for engine_platform::Command
+pub fn engine_platform::Command::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_platform::Command
+impl core::marker::Freeze for engine_platform::Command
+impl core::marker::Send for engine_platform::Command
+impl core::marker::Sync for engine_platform::Command
+impl core::marker::Unpin for engine_platform::Command
+impl core::marker::UnsafeUnpin for engine_platform::Command
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::Command
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::Command
+#[non_exhaustive] pub enum engine_platform::Event
+pub engine_platform::Event::Input(engine_platform::InputEvent)
+pub engine_platform::Event::Resumed
+pub engine_platform::Event::Suspended
+pub engine_platform::Event::TextInput
+pub engine_platform::Event::TextInput::text: alloc::string::String
+pub engine_platform::Event::TextInput::window: engine_platform::WindowId
+pub engine_platform::Event::Window
+pub engine_platform::Event::Window::event: engine_platform::WindowEvent
+pub engine_platform::Event::Window::window: engine_platform::WindowId
+impl core::clone::Clone for engine_platform::Event
+pub fn engine_platform::Event::clone(&self) -> engine_platform::Event
+impl core::cmp::PartialEq for engine_platform::Event
+pub fn engine_platform::Event::eq(&self, &engine_platform::Event) -> bool
+impl core::fmt::Debug for engine_platform::Event
+pub fn engine_platform::Event::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_platform::Event
+impl serde_core::ser::Serialize for engine_platform::Event
+pub fn engine_platform::Event::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::Event
+pub fn engine_platform::Event::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::Event
+impl core::marker::Send for engine_platform::Event
+impl core::marker::Sync for engine_platform::Event
+impl core::marker::Unpin for engine_platform::Event
+impl core::marker::UnsafeUnpin for engine_platform::Event
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::Event
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::Event
+#[non_exhaustive] pub enum engine_platform::Input
+pub engine_platform::Input::Cancelled
+pub engine_platform::Input::Key
+pub engine_platform::Input::Key::key: engine_platform::PhysicalKey
+pub engine_platform::Input::Key::pressed: bool
+pub engine_platform::Input::Key::repeat: bool
+pub engine_platform::Input::MouseButton
+pub engine_platform::Input::MouseButton::button: engine_platform::MouseButton
+pub engine_platform::Input::MouseButton::pressed: bool
+pub engine_platform::Input::PointerMoved
+pub engine_platform::Input::PointerMoved::x: f64
+pub engine_platform::Input::PointerMoved::y: f64
+pub engine_platform::Input::Scroll
+pub engine_platform::Input::Scroll::delta: engine_platform::ScrollDelta
+pub engine_platform::Input::Scroll::phase: engine_platform::TouchPhase
+pub engine_platform::Input::Touch
+pub engine_platform::Input::Touch::id: u64
+pub engine_platform::Input::Touch::phase: engine_platform::TouchPhase
+pub engine_platform::Input::Touch::x: f64
+pub engine_platform::Input::Touch::y: f64
+impl core::clone::Clone for engine_platform::Input
+pub fn engine_platform::Input::clone(&self) -> engine_platform::Input
+impl core::cmp::PartialEq for engine_platform::Input
+pub fn engine_platform::Input::eq(&self, &engine_platform::Input) -> bool
+impl core::fmt::Debug for engine_platform::Input
+pub fn engine_platform::Input::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_platform::Input
+impl core::marker::StructuralPartialEq for engine_platform::Input
+impl serde_core::ser::Serialize for engine_platform::Input
+pub fn engine_platform::Input::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::Input
+pub fn engine_platform::Input::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::Input
+impl core::marker::Send for engine_platform::Input
+impl core::marker::Sync for engine_platform::Input
+impl core::marker::Unpin for engine_platform::Input
+impl core::marker::UnsafeUnpin for engine_platform::Input
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::Input
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::Input
+pub enum engine_platform::InputTimestamp
+pub engine_platform::InputTimestamp::Platform(core::time::Duration)
+pub engine_platform::InputTimestamp::Received(core::time::Duration)
+impl core::clone::Clone for engine_platform::InputTimestamp
+pub fn engine_platform::InputTimestamp::clone(&self) -> engine_platform::InputTimestamp
+impl core::cmp::Eq for engine_platform::InputTimestamp
+impl core::cmp::PartialEq for engine_platform::InputTimestamp
+pub fn engine_platform::InputTimestamp::eq(&self, &engine_platform::InputTimestamp) -> bool
+impl core::fmt::Debug for engine_platform::InputTimestamp
+pub fn engine_platform::InputTimestamp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_platform::InputTimestamp
+impl core::marker::StructuralPartialEq for engine_platform::InputTimestamp
+impl serde_core::ser::Serialize for engine_platform::InputTimestamp
+pub fn engine_platform::InputTimestamp::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::InputTimestamp
+pub fn engine_platform::InputTimestamp::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::InputTimestamp
+impl core::marker::Send for engine_platform::InputTimestamp
+impl core::marker::Sync for engine_platform::InputTimestamp
+impl core::marker::Unpin for engine_platform::InputTimestamp
+impl core::marker::UnsafeUnpin for engine_platform::InputTimestamp
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::InputTimestamp
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::InputTimestamp
+#[non_exhaustive] pub enum engine_platform::KeyCode
+pub engine_platform::KeyCode::Abort
+pub engine_platform::KeyCode::Again
+pub engine_platform::KeyCode::AltLeft
+pub engine_platform::KeyCode::AltRight
+pub engine_platform::KeyCode::ArrowDown
+pub engine_platform::KeyCode::ArrowLeft
+pub engine_platform::KeyCode::ArrowRight
+pub engine_platform::KeyCode::ArrowUp
+pub engine_platform::KeyCode::AudioVolumeDown
+pub engine_platform::KeyCode::AudioVolumeMute
+pub engine_platform::KeyCode::AudioVolumeUp
+pub engine_platform::KeyCode::Backquote
+pub engine_platform::KeyCode::Backslash
+pub engine_platform::KeyCode::Backspace
+pub engine_platform::KeyCode::BracketLeft
+pub engine_platform::KeyCode::BracketRight
+pub engine_platform::KeyCode::BrowserBack
+pub engine_platform::KeyCode::BrowserFavorites
+pub engine_platform::KeyCode::BrowserForward
+pub engine_platform::KeyCode::BrowserHome
+pub engine_platform::KeyCode::BrowserRefresh
+pub engine_platform::KeyCode::BrowserSearch
+pub engine_platform::KeyCode::BrowserStop
+pub engine_platform::KeyCode::CapsLock
+pub engine_platform::KeyCode::Comma
+pub engine_platform::KeyCode::ContextMenu
+pub engine_platform::KeyCode::ControlLeft
+pub engine_platform::KeyCode::ControlRight
+pub engine_platform::KeyCode::Convert
+pub engine_platform::KeyCode::Copy
+pub engine_platform::KeyCode::Cut
+pub engine_platform::KeyCode::Delete
+pub engine_platform::KeyCode::Digit0
+pub engine_platform::KeyCode::Digit1
+pub engine_platform::KeyCode::Digit2
+pub engine_platform::KeyCode::Digit3
+pub engine_platform::KeyCode::Digit4
+pub engine_platform::KeyCode::Digit5
+pub engine_platform::KeyCode::Digit6
+pub engine_platform::KeyCode::Digit7
+pub engine_platform::KeyCode::Digit8
+pub engine_platform::KeyCode::Digit9
+pub engine_platform::KeyCode::Eject
+pub engine_platform::KeyCode::End
+pub engine_platform::KeyCode::Enter
+pub engine_platform::KeyCode::Equal
+pub engine_platform::KeyCode::Escape
+pub engine_platform::KeyCode::F1
+pub engine_platform::KeyCode::F10
+pub engine_platform::KeyCode::F11
+pub engine_platform::KeyCode::F12
+pub engine_platform::KeyCode::F13
+pub engine_platform::KeyCode::F14
+pub engine_platform::KeyCode::F15
+pub engine_platform::KeyCode::F16
+pub engine_platform::KeyCode::F17
+pub engine_platform::KeyCode::F18
+pub engine_platform::KeyCode::F19
+pub engine_platform::KeyCode::F2
+pub engine_platform::KeyCode::F20
+pub engine_platform::KeyCode::F21
+pub engine_platform::KeyCode::F22
+pub engine_platform::KeyCode::F23
+pub engine_platform::KeyCode::F24
+pub engine_platform::KeyCode::F25
+pub engine_platform::KeyCode::F26
+pub engine_platform::KeyCode::F27
+pub engine_platform::KeyCode::F28
+pub engine_platform::KeyCode::F29
+pub engine_platform::KeyCode::F3
+pub engine_platform::KeyCode::F30
+pub engine_platform::KeyCode::F31
+pub engine_platform::KeyCode::F32
+pub engine_platform::KeyCode::F33
+pub engine_platform::KeyCode::F34
+pub engine_platform::KeyCode::F35
+pub engine_platform::KeyCode::F4
+pub engine_platform::KeyCode::F5
+pub engine_platform::KeyCode::F6
+pub engine_platform::KeyCode::F7
+pub engine_platform::KeyCode::F8
+pub engine_platform::KeyCode::F9
+pub engine_platform::KeyCode::Find
+pub engine_platform::KeyCode::Fn
+pub engine_platform::KeyCode::FnLock
+pub engine_platform::KeyCode::Help
+pub engine_platform::KeyCode::Hiragana
+pub engine_platform::KeyCode::Home
+pub engine_platform::KeyCode::Hyper
+pub engine_platform::KeyCode::Insert
+pub engine_platform::KeyCode::IntlBackslash
+pub engine_platform::KeyCode::IntlRo
+pub engine_platform::KeyCode::IntlYen
+pub engine_platform::KeyCode::KanaMode
+pub engine_platform::KeyCode::Katakana
+pub engine_platform::KeyCode::KeyA
+pub engine_platform::KeyCode::KeyB
+pub engine_platform::KeyCode::KeyC
+pub engine_platform::KeyCode::KeyD
+pub engine_platform::KeyCode::KeyE
+pub engine_platform::KeyCode::KeyF
+pub engine_platform::KeyCode::KeyG
+pub engine_platform::KeyCode::KeyH
+pub engine_platform::KeyCode::KeyI
+pub engine_platform::KeyCode::KeyJ
+pub engine_platform::KeyCode::KeyK
+pub engine_platform::KeyCode::KeyL
+pub engine_platform::KeyCode::KeyM
+pub engine_platform::KeyCode::KeyN
+pub engine_platform::KeyCode::KeyO
+pub engine_platform::KeyCode::KeyP
+pub engine_platform::KeyCode::KeyQ
+pub engine_platform::KeyCode::KeyR
+pub engine_platform::KeyCode::KeyS
+pub engine_platform::KeyCode::KeyT
+pub engine_platform::KeyCode::KeyU
+pub engine_platform::KeyCode::KeyV
+pub engine_platform::KeyCode::KeyW
+pub engine_platform::KeyCode::KeyX
+pub engine_platform::KeyCode::KeyY
+pub engine_platform::KeyCode::KeyZ
+pub engine_platform::KeyCode::Lang1
+pub engine_platform::KeyCode::Lang2
+pub engine_platform::KeyCode::Lang3
+pub engine_platform::KeyCode::Lang4
+pub engine_platform::KeyCode::Lang5
+pub engine_platform::KeyCode::LaunchApp1
+pub engine_platform::KeyCode::LaunchApp2
+pub engine_platform::KeyCode::LaunchMail
+pub engine_platform::KeyCode::MediaPlayPause
+pub engine_platform::KeyCode::MediaSelect
+pub engine_platform::KeyCode::MediaStop
+pub engine_platform::KeyCode::MediaTrackNext
+pub engine_platform::KeyCode::MediaTrackPrevious
+pub engine_platform::KeyCode::Meta
+pub engine_platform::KeyCode::Minus
+pub engine_platform::KeyCode::NonConvert
+pub engine_platform::KeyCode::NumLock
+pub engine_platform::KeyCode::Numpad0
+pub engine_platform::KeyCode::Numpad1
+pub engine_platform::KeyCode::Numpad2
+pub engine_platform::KeyCode::Numpad3
+pub engine_platform::KeyCode::Numpad4
+pub engine_platform::KeyCode::Numpad5
+pub engine_platform::KeyCode::Numpad6
+pub engine_platform::KeyCode::Numpad7
+pub engine_platform::KeyCode::Numpad8
+pub engine_platform::KeyCode::Numpad9
+pub engine_platform::KeyCode::NumpadAdd
+pub engine_platform::KeyCode::NumpadBackspace
+pub engine_platform::KeyCode::NumpadClear
+pub engine_platform::KeyCode::NumpadClearEntry
+pub engine_platform::KeyCode::NumpadComma
+pub engine_platform::KeyCode::NumpadDecimal
+pub engine_platform::KeyCode::NumpadDivide
+pub engine_platform::KeyCode::NumpadEnter
+pub engine_platform::KeyCode::NumpadEqual
+pub engine_platform::KeyCode::NumpadHash
+pub engine_platform::KeyCode::NumpadMemoryAdd
+pub engine_platform::KeyCode::NumpadMemoryClear
+pub engine_platform::KeyCode::NumpadMemoryRecall
+pub engine_platform::KeyCode::NumpadMemoryStore
+pub engine_platform::KeyCode::NumpadMemorySubtract
+pub engine_platform::KeyCode::NumpadMultiply
+pub engine_platform::KeyCode::NumpadParenLeft
+pub engine_platform::KeyCode::NumpadParenRight
+pub engine_platform::KeyCode::NumpadStar
+pub engine_platform::KeyCode::NumpadSubtract
+pub engine_platform::KeyCode::Open
+pub engine_platform::KeyCode::PageDown
+pub engine_platform::KeyCode::PageUp
+pub engine_platform::KeyCode::Paste
+pub engine_platform::KeyCode::Pause
+pub engine_platform::KeyCode::Period
+pub engine_platform::KeyCode::Power
+pub engine_platform::KeyCode::PrintScreen
+pub engine_platform::KeyCode::Props
+pub engine_platform::KeyCode::Quote
+pub engine_platform::KeyCode::Resume
+pub engine_platform::KeyCode::ScrollLock
+pub engine_platform::KeyCode::Select
+pub engine_platform::KeyCode::Semicolon
+pub engine_platform::KeyCode::ShiftLeft
+pub engine_platform::KeyCode::ShiftRight
+pub engine_platform::KeyCode::Slash
+pub engine_platform::KeyCode::Sleep
+pub engine_platform::KeyCode::Space
+pub engine_platform::KeyCode::SuperLeft
+pub engine_platform::KeyCode::SuperRight
+pub engine_platform::KeyCode::Suspend
+pub engine_platform::KeyCode::Tab
+pub engine_platform::KeyCode::Turbo
+pub engine_platform::KeyCode::Undo
+pub engine_platform::KeyCode::WakeUp
+impl core::clone::Clone for engine_platform::KeyCode
+pub fn engine_platform::KeyCode::clone(&self) -> engine_platform::KeyCode
+impl core::cmp::Eq for engine_platform::KeyCode
+impl core::cmp::PartialEq for engine_platform::KeyCode
+pub fn engine_platform::KeyCode::eq(&self, &engine_platform::KeyCode) -> bool
+impl core::fmt::Debug for engine_platform::KeyCode
+pub fn engine_platform::KeyCode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_platform::KeyCode
+pub fn engine_platform::KeyCode::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_platform::KeyCode
+impl core::marker::StructuralPartialEq for engine_platform::KeyCode
+impl serde_core::ser::Serialize for engine_platform::KeyCode
+pub fn engine_platform::KeyCode::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::KeyCode
+pub fn engine_platform::KeyCode::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::KeyCode
+impl core::marker::Send for engine_platform::KeyCode
+impl core::marker::Sync for engine_platform::KeyCode
+impl core::marker::Unpin for engine_platform::KeyCode
+impl core::marker::UnsafeUnpin for engine_platform::KeyCode
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::KeyCode
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::KeyCode
+pub enum engine_platform::MouseButton
+pub engine_platform::MouseButton::Back
+pub engine_platform::MouseButton::Forward
+pub engine_platform::MouseButton::Left
+pub engine_platform::MouseButton::Middle
+pub engine_platform::MouseButton::Other(u16)
+pub engine_platform::MouseButton::Right
+impl core::clone::Clone for engine_platform::MouseButton
+pub fn engine_platform::MouseButton::clone(&self) -> engine_platform::MouseButton
+impl core::cmp::Eq for engine_platform::MouseButton
+impl core::cmp::PartialEq for engine_platform::MouseButton
+pub fn engine_platform::MouseButton::eq(&self, &engine_platform::MouseButton) -> bool
+impl core::fmt::Debug for engine_platform::MouseButton
+pub fn engine_platform::MouseButton::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_platform::MouseButton
+pub fn engine_platform::MouseButton::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_platform::MouseButton
+impl core::marker::StructuralPartialEq for engine_platform::MouseButton
+impl serde_core::ser::Serialize for engine_platform::MouseButton
+pub fn engine_platform::MouseButton::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::MouseButton
+pub fn engine_platform::MouseButton::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::MouseButton
+impl core::marker::Send for engine_platform::MouseButton
+impl core::marker::Sync for engine_platform::MouseButton
+impl core::marker::Unpin for engine_platform::MouseButton
+impl core::marker::UnsafeUnpin for engine_platform::MouseButton
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::MouseButton
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::MouseButton
+#[non_exhaustive] pub enum engine_platform::NativeKeyCode
+pub engine_platform::NativeKeyCode::Android(u32)
+pub engine_platform::NativeKeyCode::MacOS(u16)
+pub engine_platform::NativeKeyCode::Unidentified
+pub engine_platform::NativeKeyCode::Windows(u16)
+pub engine_platform::NativeKeyCode::Xkb(u32)
+impl core::clone::Clone for engine_platform::NativeKeyCode
+pub fn engine_platform::NativeKeyCode::clone(&self) -> engine_platform::NativeKeyCode
+impl core::cmp::Eq for engine_platform::NativeKeyCode
+impl core::cmp::PartialEq for engine_platform::NativeKeyCode
+pub fn engine_platform::NativeKeyCode::eq(&self, &engine_platform::NativeKeyCode) -> bool
+impl core::fmt::Debug for engine_platform::NativeKeyCode
+pub fn engine_platform::NativeKeyCode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_platform::NativeKeyCode
+pub fn engine_platform::NativeKeyCode::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_platform::NativeKeyCode
+impl core::marker::StructuralPartialEq for engine_platform::NativeKeyCode
+impl serde_core::ser::Serialize for engine_platform::NativeKeyCode
+pub fn engine_platform::NativeKeyCode::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::NativeKeyCode
+pub fn engine_platform::NativeKeyCode::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::NativeKeyCode
+impl core::marker::Send for engine_platform::NativeKeyCode
+impl core::marker::Sync for engine_platform::NativeKeyCode
+impl core::marker::Unpin for engine_platform::NativeKeyCode
+impl core::marker::UnsafeUnpin for engine_platform::NativeKeyCode
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::NativeKeyCode
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::NativeKeyCode
+pub enum engine_platform::PhysicalKey
+pub engine_platform::PhysicalKey::Code(engine_platform::KeyCode)
+pub engine_platform::PhysicalKey::Unidentified(engine_platform::NativeKeyCode)
+impl core::clone::Clone for engine_platform::PhysicalKey
+pub fn engine_platform::PhysicalKey::clone(&self) -> engine_platform::PhysicalKey
+impl core::cmp::Eq for engine_platform::PhysicalKey
+impl core::cmp::PartialEq for engine_platform::PhysicalKey
+pub fn engine_platform::PhysicalKey::eq(&self, &engine_platform::PhysicalKey) -> bool
+impl core::fmt::Debug for engine_platform::PhysicalKey
+pub fn engine_platform::PhysicalKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_platform::PhysicalKey
+pub fn engine_platform::PhysicalKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_platform::PhysicalKey
+impl core::marker::StructuralPartialEq for engine_platform::PhysicalKey
+impl serde_core::ser::Serialize for engine_platform::PhysicalKey
+pub fn engine_platform::PhysicalKey::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::PhysicalKey
+pub fn engine_platform::PhysicalKey::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::PhysicalKey
+impl core::marker::Send for engine_platform::PhysicalKey
+impl core::marker::Sync for engine_platform::PhysicalKey
+impl core::marker::Unpin for engine_platform::PhysicalKey
+impl core::marker::UnsafeUnpin for engine_platform::PhysicalKey
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::PhysicalKey
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::PhysicalKey
+#[non_exhaustive] pub enum engine_platform::PlatformError
+pub engine_platform::PlatformError::EventLoop(alloc::string::String)
+pub engine_platform::PlatformError::WindowCreation(alloc::string::String)
+impl core::clone::Clone for engine_platform::PlatformError
+pub fn engine_platform::PlatformError::clone(&self) -> engine_platform::PlatformError
+impl core::cmp::Eq for engine_platform::PlatformError
+impl core::cmp::PartialEq for engine_platform::PlatformError
+pub fn engine_platform::PlatformError::eq(&self, &engine_platform::PlatformError) -> bool
+impl core::error::Error for engine_platform::PlatformError
+impl core::fmt::Debug for engine_platform::PlatformError
+pub fn engine_platform::PlatformError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_platform::PlatformError
+pub fn engine_platform::PlatformError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_platform::PlatformError
+impl core::marker::Freeze for engine_platform::PlatformError
+impl core::marker::Send for engine_platform::PlatformError
+impl core::marker::Sync for engine_platform::PlatformError
+impl core::marker::Unpin for engine_platform::PlatformError
+impl core::marker::UnsafeUnpin for engine_platform::PlatformError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::PlatformError
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::PlatformError
+pub enum engine_platform::ScrollDelta
+pub engine_platform::ScrollDelta::Lines(f32, f32)
+pub engine_platform::ScrollDelta::Pixels(f64, f64)
+impl core::clone::Clone for engine_platform::ScrollDelta
+pub fn engine_platform::ScrollDelta::clone(&self) -> engine_platform::ScrollDelta
+impl core::cmp::PartialEq for engine_platform::ScrollDelta
+pub fn engine_platform::ScrollDelta::eq(&self, &engine_platform::ScrollDelta) -> bool
+impl core::fmt::Debug for engine_platform::ScrollDelta
+pub fn engine_platform::ScrollDelta::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_platform::ScrollDelta
+impl core::marker::StructuralPartialEq for engine_platform::ScrollDelta
+impl serde_core::ser::Serialize for engine_platform::ScrollDelta
+pub fn engine_platform::ScrollDelta::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::ScrollDelta
+pub fn engine_platform::ScrollDelta::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::ScrollDelta
+impl core::marker::Send for engine_platform::ScrollDelta
+impl core::marker::Sync for engine_platform::ScrollDelta
+impl core::marker::Unpin for engine_platform::ScrollDelta
+impl core::marker::UnsafeUnpin for engine_platform::ScrollDelta
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::ScrollDelta
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::ScrollDelta
+#[non_exhaustive] pub enum engine_platform::SurfaceEvent
+pub engine_platform::SurfaceEvent::Available(engine_platform::WindowId, engine_platform::SurfaceSource, [u32; 2])
+pub engine_platform::SurfaceEvent::Invalidating(engine_platform::WindowId)
+impl core::marker::Freeze for engine_platform::SurfaceEvent
+impl core::marker::Send for engine_platform::SurfaceEvent
+impl core::marker::Sync for engine_platform::SurfaceEvent
+impl core::marker::Unpin for engine_platform::SurfaceEvent
+impl core::marker::UnsafeUnpin for engine_platform::SurfaceEvent
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_platform::SurfaceEvent
+impl !core::panic::unwind_safe::UnwindSafe for engine_platform::SurfaceEvent
+pub enum engine_platform::TouchPhase
+pub engine_platform::TouchPhase::Cancelled
+pub engine_platform::TouchPhase::Ended
+pub engine_platform::TouchPhase::Moved
+pub engine_platform::TouchPhase::Started
+impl core::clone::Clone for engine_platform::TouchPhase
+pub fn engine_platform::TouchPhase::clone(&self) -> engine_platform::TouchPhase
+impl core::cmp::Eq for engine_platform::TouchPhase
+impl core::cmp::PartialEq for engine_platform::TouchPhase
+pub fn engine_platform::TouchPhase::eq(&self, &engine_platform::TouchPhase) -> bool
+impl core::fmt::Debug for engine_platform::TouchPhase
+pub fn engine_platform::TouchPhase::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_platform::TouchPhase
+impl core::marker::StructuralPartialEq for engine_platform::TouchPhase
+impl serde_core::ser::Serialize for engine_platform::TouchPhase
+pub fn engine_platform::TouchPhase::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::TouchPhase
+pub fn engine_platform::TouchPhase::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::TouchPhase
+impl core::marker::Send for engine_platform::TouchPhase
+impl core::marker::Sync for engine_platform::TouchPhase
+impl core::marker::Unpin for engine_platform::TouchPhase
+impl core::marker::UnsafeUnpin for engine_platform::TouchPhase
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::TouchPhase
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::TouchPhase
+#[non_exhaustive] pub enum engine_platform::WindowEvent
+pub engine_platform::WindowEvent::CloseRequested
+pub engine_platform::WindowEvent::Destroyed
+pub engine_platform::WindowEvent::Occluded(bool)
+pub engine_platform::WindowEvent::RedrawRequested
+pub engine_platform::WindowEvent::Resized
+pub engine_platform::WindowEvent::Resized::height: u32
+pub engine_platform::WindowEvent::Resized::width: u32
+pub engine_platform::WindowEvent::ScaleFactorChanged
+impl core::clone::Clone for engine_platform::WindowEvent
+pub fn engine_platform::WindowEvent::clone(&self) -> engine_platform::WindowEvent
+impl core::cmp::Eq for engine_platform::WindowEvent
+impl core::cmp::PartialEq for engine_platform::WindowEvent
+pub fn engine_platform::WindowEvent::eq(&self, &engine_platform::WindowEvent) -> bool
+impl core::fmt::Debug for engine_platform::WindowEvent
+pub fn engine_platform::WindowEvent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_platform::WindowEvent
+impl core::marker::StructuralPartialEq for engine_platform::WindowEvent
+impl serde_core::ser::Serialize for engine_platform::WindowEvent
+pub fn engine_platform::WindowEvent::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::WindowEvent
+pub fn engine_platform::WindowEvent::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::WindowEvent
+impl core::marker::Send for engine_platform::WindowEvent
+impl core::marker::Sync for engine_platform::WindowEvent
+impl core::marker::Unpin for engine_platform::WindowEvent
+impl core::marker::UnsafeUnpin for engine_platform::WindowEvent
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::WindowEvent
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::WindowEvent
+pub struct engine_platform::Commands
+impl engine_platform::Commands
+pub fn engine_platform::Commands::close_windows(&mut self, &[engine_platform::WindowId])
+pub fn engine_platform::Commands::create_windows(&mut self, &[engine_platform::WindowDesc], &mut alloc::vec::Vec<engine_platform::WindowId>)
+pub fn engine_platform::Commands::drain(&mut self) -> alloc::vec::Vec<engine_platform::Command>
+pub fn engine_platform::Commands::exit(&mut self)
+pub fn engine_platform::Commands::queued_redraws(&self) -> usize
+pub fn engine_platform::Commands::request_redraw(&mut self, &[engine_platform::WindowId])
+pub fn engine_platform::Commands::set_text_input(&mut self, engine_platform::WindowId, bool)
+impl core::default::Default for engine_platform::Commands
+pub fn engine_platform::Commands::default() -> engine_platform::Commands
+impl core::fmt::Debug for engine_platform::Commands
+pub fn engine_platform::Commands::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_platform::Commands
+impl core::marker::Send for engine_platform::Commands
+impl core::marker::Sync for engine_platform::Commands
+impl core::marker::Unpin for engine_platform::Commands
+impl core::marker::UnsafeUnpin for engine_platform::Commands
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::Commands
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::Commands
+pub struct engine_platform::InputEvent
+pub engine_platform::InputEvent::input: engine_platform::Input
+pub engine_platform::InputEvent::timestamp: engine_platform::InputTimestamp
+pub engine_platform::InputEvent::window: engine_platform::WindowId
+impl core::clone::Clone for engine_platform::InputEvent
+pub fn engine_platform::InputEvent::clone(&self) -> engine_platform::InputEvent
+impl core::cmp::PartialEq for engine_platform::InputEvent
+pub fn engine_platform::InputEvent::eq(&self, &engine_platform::InputEvent) -> bool
+impl core::fmt::Debug for engine_platform::InputEvent
+pub fn engine_platform::InputEvent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_platform::InputEvent
+impl core::marker::StructuralPartialEq for engine_platform::InputEvent
+impl serde_core::ser::Serialize for engine_platform::InputEvent
+pub fn engine_platform::InputEvent::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::InputEvent
+pub fn engine_platform::InputEvent::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::InputEvent
+impl core::marker::Send for engine_platform::InputEvent
+impl core::marker::Sync for engine_platform::InputEvent
+impl core::marker::Unpin for engine_platform::InputEvent
+impl core::marker::UnsafeUnpin for engine_platform::InputEvent
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::InputEvent
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::InputEvent
+pub struct engine_platform::SurfaceSource(_)
+impl engine_platform::SurfaceSource
+pub fn engine_platform::SurfaceSource::pre_present_notify(&self)
+pub fn engine_platform::SurfaceSource::scale_factor(&self) -> f64
+impl core::clone::Clone for engine_platform::SurfaceSource
+pub fn engine_platform::SurfaceSource::clone(&self) -> engine_platform::SurfaceSource
+impl core::fmt::Debug for engine_platform::SurfaceSource
+pub fn engine_platform::SurfaceSource::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl raw_window_handle::borrowed::HasDisplayHandle for engine_platform::SurfaceSource
+pub fn engine_platform::SurfaceSource::display_handle(&self) -> core::result::Result<raw_window_handle::borrowed::DisplayHandle<'_>, raw_window_handle::HandleError>
+impl raw_window_handle::borrowed::HasWindowHandle for engine_platform::SurfaceSource
+pub fn engine_platform::SurfaceSource::window_handle(&self) -> core::result::Result<raw_window_handle::borrowed::WindowHandle<'_>, raw_window_handle::HandleError>
+impl core::marker::Freeze for engine_platform::SurfaceSource
+impl core::marker::Send for engine_platform::SurfaceSource
+impl core::marker::Sync for engine_platform::SurfaceSource
+impl core::marker::Unpin for engine_platform::SurfaceSource
+impl core::marker::UnsafeUnpin for engine_platform::SurfaceSource
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_platform::SurfaceSource
+impl !core::panic::unwind_safe::UnwindSafe for engine_platform::SurfaceSource
+pub struct engine_platform::WindowDesc
+pub engine_platform::WindowDesc::height: u32
+pub engine_platform::WindowDesc::title: alloc::string::String
+pub engine_platform::WindowDesc::width: u32
+impl engine_platform::WindowDesc
+pub fn engine_platform::WindowDesc::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn engine_platform::WindowDesc::with_size(self, u32, u32) -> Self
+impl core::clone::Clone for engine_platform::WindowDesc
+pub fn engine_platform::WindowDesc::clone(&self) -> engine_platform::WindowDesc
+impl core::cmp::Eq for engine_platform::WindowDesc
+impl core::cmp::PartialEq for engine_platform::WindowDesc
+pub fn engine_platform::WindowDesc::eq(&self, &engine_platform::WindowDesc) -> bool
+impl core::default::Default for engine_platform::WindowDesc
+pub fn engine_platform::WindowDesc::default() -> Self
+impl core::fmt::Debug for engine_platform::WindowDesc
+pub fn engine_platform::WindowDesc::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_platform::WindowDesc
+impl core::marker::Freeze for engine_platform::WindowDesc
+impl core::marker::Send for engine_platform::WindowDesc
+impl core::marker::Sync for engine_platform::WindowDesc
+impl core::marker::Unpin for engine_platform::WindowDesc
+impl core::marker::UnsafeUnpin for engine_platform::WindowDesc
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::WindowDesc
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::WindowDesc
+pub struct engine_platform::WindowId(_)
+impl core::clone::Clone for engine_platform::WindowId
+pub fn engine_platform::WindowId::clone(&self) -> engine_platform::WindowId
+impl core::cmp::Eq for engine_platform::WindowId
+impl core::cmp::Ord for engine_platform::WindowId
+pub fn engine_platform::WindowId::cmp(&self, &engine_platform::WindowId) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_platform::WindowId
+pub fn engine_platform::WindowId::eq(&self, &engine_platform::WindowId) -> bool
+impl core::cmp::PartialOrd for engine_platform::WindowId
+pub fn engine_platform::WindowId::partial_cmp(&self, &engine_platform::WindowId) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_platform::WindowId
+pub fn engine_platform::WindowId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_platform::WindowId
+pub fn engine_platform::WindowId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_platform::WindowId
+impl core::marker::StructuralPartialEq for engine_platform::WindowId
+impl serde_core::ser::Serialize for engine_platform::WindowId
+pub fn engine_platform::WindowId::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_platform::WindowId
+pub fn engine_platform::WindowId::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_platform::WindowId
+impl core::marker::Send for engine_platform::WindowId
+impl core::marker::Sync for engine_platform::WindowId
+impl core::marker::Unpin for engine_platform::WindowId
+impl core::marker::UnsafeUnpin for engine_platform::WindowId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::WindowId
+impl core::panic::unwind_safe::UnwindSafe for engine_platform::WindowId
+pub trait engine_platform::PlatformApp
+pub fn engine_platform::PlatformApp::surface_event(&mut self, engine_platform::SurfaceEvent)
+pub fn engine_platform::PlatformApp::update(&mut self, &[engine_platform::Event], &mut engine_platform::Commands)
+pub fn engine_platform::run<A: engine_platform::PlatformApp>(A) -> core::result::Result<(), engine_platform::PlatformError>
+pub fn engine_platform::user_directories(&str) -> std::io::error::Result<(std::path::PathBuf, std::path::PathBuf)>

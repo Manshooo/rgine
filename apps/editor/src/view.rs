@@ -236,7 +236,13 @@ impl Actions {
                 ("Open", Action::Open),
                 ("Save", Action::Save),
                 (
-                    if state.play.is_some() { "Stop" } else { "Play" },
+                    if state.play.is_some() {
+                        "Stop"
+                    } else if state.play_after_build {
+                        "Building…"
+                    } else {
+                        "Play"
+                    },
                     Action::Play,
                 ),
             ],
@@ -254,7 +260,9 @@ impl Actions {
         );
         for item in &mut list.0 {
             let disabled = match item.action {
-                Some(Action::Play) => state.document.project.play.is_none(),
+                Some(Action::Play) => {
+                    state.document.project.play.is_none() || state.play_after_build
+                }
                 Some(Action::Undo) => state.document.truth().journal().is_empty(),
                 Some(Action::Redo) => !state.document.truth().can_redo(),
                 _ => false,
@@ -472,8 +480,10 @@ impl Actions {
                 ("Hot reload game UI", "reload"),
                 ("Profile game", "profile"),
                 ("Build game", "build"),
+                ("Package game", "package"),
             ]
             .iter()
+            .filter(|&&(_, key)| key != "package" || doc.project.tools.contains_key(key))
             .map(|&(name, key)| (name.into(), Some(Action::Tool(key))))
             .collect();
         }

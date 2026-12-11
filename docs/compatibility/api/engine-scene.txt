@@ -1,0 +1,696 @@
+pub mod engine_scene
+pub mod engine_scene::project
+pub enum engine_scene::project::Body
+pub engine_scene::project::Body::Dynamic
+pub engine_scene::project::Body::Fixed
+pub engine_scene::project::Body::Kinematic
+impl core::fmt::Debug for engine_scene::project::Body
+pub fn engine_scene::project::Body::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::Body
+pub fn engine_scene::project::Body::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::Body
+pub fn engine_scene::project::Body::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::Body
+impl core::marker::Send for engine_scene::project::Body
+impl core::marker::Sync for engine_scene::project::Body
+impl core::marker::Unpin for engine_scene::project::Body
+impl core::marker::UnsafeUnpin for engine_scene::project::Body
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::Body
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::Body
+pub enum engine_scene::project::ProjectValue
+pub engine_scene::project::ProjectValue::Bool(bool)
+pub engine_scene::project::ProjectValue::Number(f64)
+pub engine_scene::project::ProjectValue::Text(alloc::string::String)
+impl core::clone::Clone for engine_scene::project::ProjectValue
+pub fn engine_scene::project::ProjectValue::clone(&self) -> engine_scene::project::ProjectValue
+impl core::cmp::PartialEq for engine_scene::project::ProjectValue
+pub fn engine_scene::project::ProjectValue::eq(&self, &engine_scene::project::ProjectValue) -> bool
+impl core::fmt::Debug for engine_scene::project::ProjectValue
+pub fn engine_scene::project::ProjectValue::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_scene::project::ProjectValue
+impl serde_core::ser::Serialize for engine_scene::project::ProjectValue
+pub fn engine_scene::project::ProjectValue::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::ProjectValue
+pub fn engine_scene::project::ProjectValue::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::ProjectValue
+impl core::marker::Send for engine_scene::project::ProjectValue
+impl core::marker::Sync for engine_scene::project::ProjectValue
+impl core::marker::Unpin for engine_scene::project::ProjectValue
+impl core::marker::UnsafeUnpin for engine_scene::project::ProjectValue
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::ProjectValue
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::ProjectValue
+pub struct engine_scene::project::BoxCollider
+pub engine_scene::project::BoxCollider::half_extents: [f32; 3]
+pub engine_scene::project::BoxCollider::sensor: bool
+impl core::fmt::Debug for engine_scene::project::BoxCollider
+pub fn engine_scene::project::BoxCollider::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::BoxCollider
+pub fn engine_scene::project::BoxCollider::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::BoxCollider
+pub fn engine_scene::project::BoxCollider::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::BoxCollider
+impl core::marker::Send for engine_scene::project::BoxCollider
+impl core::marker::Sync for engine_scene::project::BoxCollider
+impl core::marker::Unpin for engine_scene::project::BoxCollider
+impl core::marker::UnsafeUnpin for engine_scene::project::BoxCollider
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::BoxCollider
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::BoxCollider
+pub struct engine_scene::project::CameraSettings
+pub engine_scene::project::CameraSettings::far: f32
+pub engine_scene::project::CameraSettings::fov_degrees: f32
+pub engine_scene::project::CameraSettings::near: f32
+impl core::fmt::Debug for engine_scene::project::CameraSettings
+pub fn engine_scene::project::CameraSettings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::CameraSettings
+pub fn engine_scene::project::CameraSettings::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::CameraSettings
+pub fn engine_scene::project::CameraSettings::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::CameraSettings
+impl core::marker::Send for engine_scene::project::CameraSettings
+impl core::marker::Sync for engine_scene::project::CameraSettings
+impl core::marker::Unpin for engine_scene::project::CameraSettings
+impl core::marker::UnsafeUnpin for engine_scene::project::CameraSettings
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::CameraSettings
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::CameraSettings
+pub struct engine_scene::project::LightSettings
+pub engine_scene::project::LightSettings::direction: [f32; 3]
+pub engine_scene::project::LightSettings::intensity: f32
+impl core::fmt::Debug for engine_scene::project::LightSettings
+pub fn engine_scene::project::LightSettings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::LightSettings
+pub fn engine_scene::project::LightSettings::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::LightSettings
+pub fn engine_scene::project::LightSettings::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::LightSettings
+impl core::marker::Send for engine_scene::project::LightSettings
+impl core::marker::Sync for engine_scene::project::LightSettings
+impl core::marker::Unpin for engine_scene::project::LightSettings
+impl core::marker::UnsafeUnpin for engine_scene::project::LightSettings
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::LightSettings
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::LightSettings
+pub struct engine_scene::project::MaterialSettings
+pub engine_scene::project::MaterialSettings::color: [f32; 3]
+pub engine_scene::project::MaterialSettings::metallic: f32
+pub engine_scene::project::MaterialSettings::roughness: f32
+impl core::fmt::Debug for engine_scene::project::MaterialSettings
+pub fn engine_scene::project::MaterialSettings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::MaterialSettings
+pub fn engine_scene::project::MaterialSettings::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::MaterialSettings
+pub fn engine_scene::project::MaterialSettings::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::MaterialSettings
+impl core::marker::Send for engine_scene::project::MaterialSettings
+impl core::marker::Sync for engine_scene::project::MaterialSettings
+impl core::marker::Unpin for engine_scene::project::MaterialSettings
+impl core::marker::UnsafeUnpin for engine_scene::project::MaterialSettings
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::MaterialSettings
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::MaterialSettings
+pub struct engine_scene::project::NodeSystems
+pub engine_scene::project::NodeSystems::audio: core::option::Option<std::path::PathBuf>
+pub engine_scene::project::NodeSystems::body: core::option::Option<engine_scene::project::Body>
+pub engine_scene::project::NodeSystems::camera: core::option::Option<engine_scene::project::CameraSettings>
+pub engine_scene::project::NodeSystems::collider: core::option::Option<engine_scene::project::BoxCollider>
+pub engine_scene::project::NodeSystems::input: core::option::Option<alloc::string::String>
+pub engine_scene::project::NodeSystems::layout: core::option::Option<alloc::string::String>
+pub engine_scene::project::NodeSystems::light: core::option::Option<engine_scene::project::LightSettings>
+pub engine_scene::project::NodeSystems::material: core::option::Option<engine_scene::project::MaterialSettings>
+pub engine_scene::project::NodeSystems::style: core::option::Option<alloc::string::String>
+impl core::default::Default for engine_scene::project::NodeSystems
+pub fn engine_scene::project::NodeSystems::default() -> engine_scene::project::NodeSystems
+impl core::fmt::Debug for engine_scene::project::NodeSystems
+pub fn engine_scene::project::NodeSystems::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::NodeSystems
+pub fn engine_scene::project::NodeSystems::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::NodeSystems
+pub fn engine_scene::project::NodeSystems::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::NodeSystems
+impl core::marker::Send for engine_scene::project::NodeSystems
+impl core::marker::Sync for engine_scene::project::NodeSystems
+impl core::marker::Unpin for engine_scene::project::NodeSystems
+impl core::marker::UnsafeUnpin for engine_scene::project::NodeSystems
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::NodeSystems
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::NodeSystems
+pub struct engine_scene::project::ProjectNode
+pub engine_scene::project::ProjectNode::components: engine_scene::project::ProjectComponents
+pub engine_scene::project::ProjectNode::id: alloc::string::String
+pub engine_scene::project::ProjectNode::mesh: core::option::Option<alloc::string::String>
+pub engine_scene::project::ProjectNode::name: core::option::Option<alloc::string::String>
+pub engine_scene::project::ProjectNode::position: core::option::Option<[f32; 3]>
+pub engine_scene::project::ProjectNode::rotation: core::option::Option<[f32; 3]>
+pub engine_scene::project::ProjectNode::scale: core::option::Option<[f32; 3]>
+pub engine_scene::project::ProjectNode::systems: engine_scene::project::NodeSystems
+impl core::fmt::Debug for engine_scene::project::ProjectNode
+pub fn engine_scene::project::ProjectNode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::ProjectNode
+pub fn engine_scene::project::ProjectNode::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::ProjectNode
+pub fn engine_scene::project::ProjectNode::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::ProjectNode
+impl core::marker::Send for engine_scene::project::ProjectNode
+impl core::marker::Sync for engine_scene::project::ProjectNode
+impl core::marker::Unpin for engine_scene::project::ProjectNode
+impl core::marker::UnsafeUnpin for engine_scene::project::ProjectNode
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::ProjectNode
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::ProjectNode
+pub type engine_scene::project::ProjectComponents = alloc::collections::btree::map::BTreeMap<alloc::string::String, engine_scene::project::ProjectFields>
+pub type engine_scene::project::ProjectFields = alloc::collections::btree::map::BTreeMap<alloc::string::String, engine_scene::project::ProjectValue>
+pub enum engine_scene::Change
+pub engine_scene::Change::Created
+pub engine_scene::Change::Created::parent: core::option::Option<engine_scene::ObjectId>
+pub engine_scene::Change::Created::type_key: engine_core::reflection::TypeKey
+pub engine_scene::Change::Deleted
+pub engine_scene::Change::Deleted::old: alloc::vec::Vec<(engine_scene::ObjectId, engine_scene::TruthObject)>
+pub engine_scene::Change::PrefabCreated
+pub engine_scene::Change::PrefabCreated::instance: engine_scene::PrefabInstance
+pub engine_scene::Change::PrefabCreated::parent: core::option::Option<engine_scene::ObjectId>
+pub engine_scene::Change::Property
+pub engine_scene::Change::Property::name: &'static str
+pub engine_scene::Change::Property::new: core::option::Option<engine_scene::PropertyValue>
+pub engine_scene::Change::Property::old: core::option::Option<engine_scene::PropertyValue>
+pub engine_scene::Change::Reparented
+pub engine_scene::Change::Reparented::new: core::option::Option<engine_scene::ObjectId>
+pub engine_scene::Change::Reparented::old: core::option::Option<engine_scene::ObjectId>
+impl core::cmp::Eq for engine_scene::Change
+impl core::cmp::PartialEq for engine_scene::Change
+pub fn engine_scene::Change::eq(&self, &engine_scene::Change) -> bool
+impl core::fmt::Debug for engine_scene::Change
+pub fn engine_scene::Change::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_scene::Change
+impl core::marker::Freeze for engine_scene::Change
+impl core::marker::Send for engine_scene::Change
+impl core::marker::Sync for engine_scene::Change
+impl core::marker::Unpin for engine_scene::Change
+impl core::marker::UnsafeUnpin for engine_scene::Change
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::Change
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::Change
+pub enum engine_scene::CompileError<E>
+pub engine_scene::CompileError::Object
+pub engine_scene::CompileError::Object::object: engine_scene::ObjectId
+pub engine_scene::CompileError::Object::source: E
+pub engine_scene::CompileError::TooManyNodes
+pub engine_scene::CompileError::UnresolvedPrefab(engine_scene::ObjectId)
+impl<E: core::fmt::Debug> core::fmt::Debug for engine_scene::CompileError<E>
+pub fn engine_scene::CompileError<E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<E> core::error::Error for engine_scene::CompileError<E> where E: core::error::Error + 'static, Self: core::fmt::Debug + core::fmt::Display
+pub fn engine_scene::CompileError<E>::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl<E> core::fmt::Display for engine_scene::CompileError<E> where E: core::fmt::Display
+pub fn engine_scene::CompileError<E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L, S> core::convert::From<engine_scene::CompileError<L>> for engine_scene::SceneUpdateError<L, S>
+pub fn engine_scene::SceneUpdateError<L, S>::from(engine_scene::CompileError<L>) -> Self
+impl<E> core::marker::Freeze for engine_scene::CompileError<E> where E: core::marker::Freeze
+impl<E> core::marker::Send for engine_scene::CompileError<E> where E: core::marker::Send
+impl<E> core::marker::Sync for engine_scene::CompileError<E> where E: core::marker::Sync
+impl<E> core::marker::Unpin for engine_scene::CompileError<E> where E: core::marker::Unpin
+impl<E> core::marker::UnsafeUnpin for engine_scene::CompileError<E> where E: core::marker::UnsafeUnpin
+impl<E> core::panic::unwind_safe::RefUnwindSafe for engine_scene::CompileError<E> where E: core::panic::unwind_safe::RefUnwindSafe
+impl<E> core::panic::unwind_safe::UnwindSafe for engine_scene::CompileError<E> where E: core::panic::unwind_safe::UnwindSafe
+pub enum engine_scene::PrefabError
+pub engine_scene::PrefabError::IdCollision
+pub engine_scene::PrefabError::IdCollision::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::IdCollision::object: engine_scene::ObjectId
+pub engine_scene::PrefabError::InvalidPlacement
+pub engine_scene::PrefabError::InvalidPlacement::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::InvalidPlacement::source: alloc::boxed::Box<engine_scene::TruthError>
+pub engine_scene::PrefabError::InvalidProperty
+pub engine_scene::PrefabError::InvalidProperty::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::InvalidProperty::name: alloc::string::String
+pub engine_scene::PrefabError::InvalidProperty::node: engine_scene::ObjectId
+pub engine_scene::PrefabError::InvalidProperty::source: alloc::boxed::Box<engine_scene::TruthError>
+pub engine_scene::PrefabError::InvalidRoot
+pub engine_scene::PrefabError::InvalidRoot::asset: uuid::Uuid
+pub engine_scene::PrefabError::InvalidRoot::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::InvalidRoot::root: engine_scene::ObjectId
+pub engine_scene::PrefabError::MissingAsset
+pub engine_scene::PrefabError::MissingAsset::asset: uuid::Uuid
+pub engine_scene::PrefabError::MissingAsset::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::MissingOverrideNode
+pub engine_scene::PrefabError::MissingOverrideNode::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::MissingOverrideNode::node: engine_scene::ObjectId
+pub engine_scene::PrefabError::MissingTarget
+pub engine_scene::PrefabError::MissingTarget::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::MissingTarget::name: &'static str
+pub engine_scene::PrefabError::MissingTarget::node: engine_scene::ObjectId
+pub engine_scene::PrefabError::MissingTarget::target: engine_scene::ObjectId
+pub engine_scene::PrefabError::Nested
+pub engine_scene::PrefabError::Nested::instance: engine_scene::ObjectId
+pub engine_scene::PrefabError::Nested::node: engine_scene::ObjectId
+pub engine_scene::PrefabError::NotAnInstance(engine_scene::ObjectId)
+pub engine_scene::PrefabError::RegistryMismatch(engine_scene::ObjectId)
+impl core::error::Error for engine_scene::PrefabError
+pub fn engine_scene::PrefabError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for engine_scene::PrefabError
+pub fn engine_scene::PrefabError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_scene::PrefabError
+pub fn engine_scene::PrefabError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_scene::PrefabError
+impl core::marker::Send for engine_scene::PrefabError
+impl core::marker::Sync for engine_scene::PrefabError
+impl core::marker::Unpin for engine_scene::PrefabError
+impl core::marker::UnsafeUnpin for engine_scene::PrefabError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::PrefabError
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::PrefabError
+pub enum engine_scene::SceneError
+pub engine_scene::SceneError::CyclicHierarchy(engine_scene::ObjectId)
+pub engine_scene::SceneError::Decode(ron::error::SpannedError)
+pub engine_scene::SceneError::DuplicateTypeName(&'static str)
+pub engine_scene::SceneError::Encode(ron::error::Error)
+pub engine_scene::SceneError::InvalidObject(engine_scene::TruthError)
+pub engine_scene::SceneError::MissingParent
+pub engine_scene::SceneError::MissingParent::object: engine_scene::ObjectId
+pub engine_scene::SceneError::MissingParent::parent: engine_scene::ObjectId
+pub engine_scene::SceneError::MissingTypeName(&'static str)
+pub engine_scene::SceneError::UnknownType
+pub engine_scene::SceneError::UnknownType::name: alloc::string::String
+pub engine_scene::SceneError::UnknownType::object: engine_scene::ObjectId
+pub engine_scene::SceneError::UnsupportedTypeVersion
+pub engine_scene::SceneError::UnsupportedTypeVersion::expected: u32
+pub engine_scene::SceneError::UnsupportedTypeVersion::found: u32
+pub engine_scene::SceneError::UnsupportedTypeVersion::name: &'static str
+pub engine_scene::SceneError::UnsupportedTypeVersion::object: engine_scene::ObjectId
+pub engine_scene::SceneError::UnsupportedVersion(u32)
+impl core::convert::From<engine_scene::TruthError> for engine_scene::SceneError
+pub fn engine_scene::SceneError::from(engine_scene::TruthError) -> Self
+impl core::convert::From<ron::error::Error> for engine_scene::SceneError
+pub fn engine_scene::SceneError::from(ron::error::Error) -> Self
+impl core::convert::From<ron::error::SpannedError> for engine_scene::SceneError
+pub fn engine_scene::SceneError::from(ron::error::SpannedError) -> Self
+impl core::error::Error for engine_scene::SceneError
+pub fn engine_scene::SceneError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for engine_scene::SceneError
+pub fn engine_scene::SceneError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_scene::SceneError
+pub fn engine_scene::SceneError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_scene::SceneError
+impl core::marker::Send for engine_scene::SceneError
+impl core::marker::Sync for engine_scene::SceneError
+impl core::marker::Unpin for engine_scene::SceneError
+impl core::marker::UnsafeUnpin for engine_scene::SceneError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneError
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::SceneError
+pub enum engine_scene::SceneLoadError<E>
+pub engine_scene::SceneLoadError::InvalidHierarchy
+pub engine_scene::SceneLoadError::InvalidHierarchy::node: engine_scene::SceneNodeId
+pub engine_scene::SceneLoadError::InvalidHierarchy::source: engine_ecs::relation::RelationError
+pub engine_scene::SceneLoadError::MissingParent
+pub engine_scene::SceneLoadError::MissingParent::node: engine_scene::SceneNodeId
+pub engine_scene::SceneLoadError::MissingParent::parent: engine_scene::SceneNodeId
+pub engine_scene::SceneLoadError::Node
+pub engine_scene::SceneLoadError::Node::node: engine_scene::SceneNodeId
+pub engine_scene::SceneLoadError::Node::source: E
+pub engine_scene::SceneLoadError::TooManyNodes
+pub engine_scene::SceneLoadError::UnsupportedVersion(u32)
+impl<E: core::fmt::Debug> core::fmt::Debug for engine_scene::SceneLoadError<E>
+pub fn engine_scene::SceneLoadError<E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<E> core::error::Error for engine_scene::SceneLoadError<E> where E: core::error::Error + 'static, Self: core::fmt::Debug + core::fmt::Display
+pub fn engine_scene::SceneLoadError<E>::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl<E> core::fmt::Display for engine_scene::SceneLoadError<E> where E: core::fmt::Display
+pub fn engine_scene::SceneLoadError<E>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<E> core::marker::Freeze for engine_scene::SceneLoadError<E> where E: core::marker::Freeze
+impl<E> core::marker::Send for engine_scene::SceneLoadError<E> where E: core::marker::Send
+impl<E> core::marker::Sync for engine_scene::SceneLoadError<E> where E: core::marker::Sync
+impl<E> core::marker::Unpin for engine_scene::SceneLoadError<E> where E: core::marker::Unpin
+impl<E> core::marker::UnsafeUnpin for engine_scene::SceneLoadError<E> where E: core::marker::UnsafeUnpin
+impl<E> core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneLoadError<E> where E: core::panic::unwind_safe::RefUnwindSafe
+impl<E> core::panic::unwind_safe::UnwindSafe for engine_scene::SceneLoadError<E> where E: core::panic::unwind_safe::UnwindSafe
+pub enum engine_scene::SceneMergeError
+pub engine_scene::SceneMergeError::Conflict
+pub engine_scene::SceneMergeError::Conflict::field: alloc::string::String
+pub engine_scene::SceneMergeError::Conflict::object: engine_scene::ObjectId
+pub engine_scene::SceneMergeError::Encode(ron::error::Error)
+pub engine_scene::SceneMergeError::Hierarchy(alloc::boxed::Box<engine_scene::SceneError>)
+pub engine_scene::SceneMergeError::Input
+pub engine_scene::SceneMergeError::Input::side: &'static str
+pub engine_scene::SceneMergeError::Input::source: alloc::boxed::Box<engine_scene::SceneError>
+impl core::convert::From<ron::error::Error> for engine_scene::SceneMergeError
+pub fn engine_scene::SceneMergeError::from(ron::error::Error) -> Self
+impl core::error::Error for engine_scene::SceneMergeError
+pub fn engine_scene::SceneMergeError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for engine_scene::SceneMergeError
+pub fn engine_scene::SceneMergeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_scene::SceneMergeError
+pub fn engine_scene::SceneMergeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_scene::SceneMergeError
+impl core::marker::Send for engine_scene::SceneMergeError
+impl core::marker::Sync for engine_scene::SceneMergeError
+impl core::marker::Unpin for engine_scene::SceneMergeError
+impl core::marker::UnsafeUnpin for engine_scene::SceneMergeError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneMergeError
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::SceneMergeError
+pub enum engine_scene::SceneUpdateError<L, S>
+pub engine_scene::SceneUpdateError::Compile(engine_scene::CompileError<L>)
+pub engine_scene::SceneUpdateError::Prepare
+pub engine_scene::SceneUpdateError::Prepare::object: engine_scene::ObjectId
+pub engine_scene::SceneUpdateError::Prepare::source: S
+pub engine_scene::SceneUpdateError::RegistryMismatch
+pub engine_scene::SceneUpdateError::WorldChanged(engine_scene::ObjectId)
+impl<L, S> core::convert::From<engine_scene::CompileError<L>> for engine_scene::SceneUpdateError<L, S>
+pub fn engine_scene::SceneUpdateError<L, S>::from(engine_scene::CompileError<L>) -> Self
+impl<L, S> core::error::Error for engine_scene::SceneUpdateError<L, S> where engine_scene::CompileError<L>: core::error::Error, S: core::error::Error + 'static, Self: core::fmt::Debug + core::fmt::Display
+pub fn engine_scene::SceneUpdateError<L, S>::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl<L, S> core::fmt::Display for engine_scene::SceneUpdateError<L, S> where engine_scene::CompileError<L>: core::fmt::Display, S: core::fmt::Display
+pub fn engine_scene::SceneUpdateError<L, S>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L: core::fmt::Debug, S: core::fmt::Debug> core::fmt::Debug for engine_scene::SceneUpdateError<L, S>
+pub fn engine_scene::SceneUpdateError<L, S>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L, S> core::marker::Freeze for engine_scene::SceneUpdateError<L, S> where S: core::marker::Freeze, L: core::marker::Freeze
+impl<L, S> core::marker::Send for engine_scene::SceneUpdateError<L, S> where S: core::marker::Send, L: core::marker::Send
+impl<L, S> core::marker::Sync for engine_scene::SceneUpdateError<L, S> where S: core::marker::Sync, L: core::marker::Sync
+impl<L, S> core::marker::Unpin for engine_scene::SceneUpdateError<L, S> where S: core::marker::Unpin, L: core::marker::Unpin
+impl<L, S> core::marker::UnsafeUnpin for engine_scene::SceneUpdateError<L, S> where S: core::marker::UnsafeUnpin, L: core::marker::UnsafeUnpin
+impl<L, S> core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneUpdateError<L, S> where S: core::panic::unwind_safe::RefUnwindSafe, L: core::panic::unwind_safe::RefUnwindSafe
+impl<L, S> core::panic::unwind_safe::UnwindSafe for engine_scene::SceneUpdateError<L, S> where S: core::panic::unwind_safe::UnwindSafe, L: core::panic::unwind_safe::UnwindSafe
+pub enum engine_scene::TruthError
+pub engine_scene::TruthError::Decode(ron::error::SpannedError)
+pub engine_scene::TruthError::DuplicateObject(engine_scene::ObjectId)
+pub engine_scene::TruthError::Encode(ron::error::Error)
+pub engine_scene::TruthError::InvalidRewind
+pub engine_scene::TruthError::InvalidRewind::current: usize
+pub engine_scene::TruthError::InvalidRewind::requested: usize
+pub engine_scene::TruthError::MissingObject(engine_scene::ObjectId)
+pub engine_scene::TruthError::ParentCycle
+pub engine_scene::TruthError::ParentCycle::object: engine_scene::ObjectId
+pub engine_scene::TruthError::ParentCycle::parent: engine_scene::ObjectId
+pub engine_scene::TruthError::PropertyType
+pub engine_scene::TruthError::PropertyType::actual: &'static str
+pub engine_scene::TruthError::PropertyType::expected: &'static str
+pub engine_scene::TruthError::UnknownProperty
+pub engine_scene::TruthError::UnknownProperty::name: alloc::string::String
+pub engine_scene::TruthError::UnknownProperty::object: engine_scene::ObjectId
+pub engine_scene::TruthError::UnregisteredType(&'static str)
+pub engine_scene::TruthError::UnsupportedType(&'static str)
+impl core::convert::From<engine_scene::TruthError> for engine_scene::SceneError
+pub fn engine_scene::SceneError::from(engine_scene::TruthError) -> Self
+impl core::convert::From<ron::error::Error> for engine_scene::TruthError
+pub fn engine_scene::TruthError::from(ron::error::Error) -> Self
+impl core::convert::From<ron::error::SpannedError> for engine_scene::TruthError
+pub fn engine_scene::TruthError::from(ron::error::SpannedError) -> Self
+impl core::error::Error for engine_scene::TruthError
+pub fn engine_scene::TruthError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for engine_scene::TruthError
+pub fn engine_scene::TruthError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_scene::TruthError
+pub fn engine_scene::TruthError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_scene::TruthError
+impl core::marker::Send for engine_scene::TruthError
+impl core::marker::Sync for engine_scene::TruthError
+impl core::marker::Unpin for engine_scene::TruthError
+impl core::marker::UnsafeUnpin for engine_scene::TruthError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::TruthError
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::TruthError
+pub struct engine_scene::AuthoringTrace
+impl engine_scene::AuthoringTrace
+pub fn engine_scene::AuthoringTrace::entity(&self, engine_scene::ObjectId) -> core::option::Option<engine_ecs::entity::Entity>
+pub fn engine_scene::AuthoringTrace::object(&self, engine_ecs::entity::Entity) -> core::option::Option<engine_scene::ObjectId>
+impl core::marker::Freeze for engine_scene::AuthoringTrace
+impl core::marker::Send for engine_scene::AuthoringTrace
+impl core::marker::Sync for engine_scene::AuthoringTrace
+impl core::marker::Unpin for engine_scene::AuthoringTrace
+impl core::marker::UnsafeUnpin for engine_scene::AuthoringTrace
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::AuthoringTrace
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::AuthoringTrace
+pub struct engine_scene::CompiledScene<T>
+impl<T> engine_scene::CompiledScene<T>
+pub fn engine_scene::CompiledScene<T>::instantiate<E>(&self, impl core::ops::function::FnMut(&mut engine_ecs::world::World, engine_ecs::entity::Entity, &T, &engine_scene::SceneEntities<'_>) -> core::result::Result<(), E>) -> core::result::Result<engine_ecs::world::World, engine_scene::SceneLoadError<E>>
+impl<'de, T> serde_core::de::Deserialize<'de> for engine_scene::CompiledScene<T> where T: serde_core::de::Deserialize<'de>
+pub fn engine_scene::CompiledScene<T>::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl<T: core::fmt::Debug> core::fmt::Debug for engine_scene::CompiledScene<T>
+pub fn engine_scene::CompiledScene<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<T> serde_core::ser::Serialize for engine_scene::CompiledScene<T> where T: serde_core::ser::Serialize
+pub fn engine_scene::CompiledScene<T>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<T> core::marker::Freeze for engine_scene::CompiledScene<T>
+impl<T> core::marker::Send for engine_scene::CompiledScene<T> where T: core::marker::Send
+impl<T> core::marker::Sync for engine_scene::CompiledScene<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for engine_scene::CompiledScene<T> where T: core::marker::Unpin
+impl<T> core::marker::UnsafeUnpin for engine_scene::CompiledScene<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_scene::CompiledScene<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_scene::CompiledScene<T> where T: core::panic::unwind_safe::UnwindSafe
+pub struct engine_scene::IncrementalScene<'registry>
+impl<'registry> engine_scene::IncrementalScene<'registry>
+pub fn engine_scene::IncrementalScene<'registry>::entity(&self, engine_scene::ObjectId) -> core::option::Option<engine_ecs::entity::Entity>
+pub fn engine_scene::IncrementalScene<'registry>::new(&'registry engine_core::reflection::TypeRegistry) -> Self
+pub fn engine_scene::IncrementalScene<'registry>::object(&self, engine_ecs::entity::Entity) -> core::option::Option<engine_scene::ObjectId>
+pub fn engine_scene::IncrementalScene<'registry>::update<T, L, S>(&mut self, &engine_scene::Truth<'registry>, impl core::ops::function::FnMut(engine_scene::ObjectId, &engine_scene::TruthObject, &engine_scene::SceneReferences<'_>) -> core::result::Result<T, L>, impl core::ops::function::FnMut(&mut engine_scene::SceneEntityCommands<'_>, &T, &engine_scene::SceneEntities<'_>) -> core::result::Result<(), S>) -> core::result::Result<(), engine_scene::SceneUpdateError<L, S>>
+pub fn engine_scene::IncrementalScene<'registry>::world(&self) -> &engine_ecs::world::World
+pub fn engine_scene::IncrementalScene<'registry>::world_mut(&mut self) -> &mut engine_ecs::world::World
+impl<'registry> core::marker::Freeze for engine_scene::IncrementalScene<'registry>
+impl<'registry> core::marker::Send for engine_scene::IncrementalScene<'registry>
+impl<'registry> core::marker::Sync for engine_scene::IncrementalScene<'registry>
+impl<'registry> core::marker::Unpin for engine_scene::IncrementalScene<'registry>
+impl<'registry> core::marker::UnsafeUnpin for engine_scene::IncrementalScene<'registry>
+impl<'registry> !core::panic::unwind_safe::RefUnwindSafe for engine_scene::IncrementalScene<'registry>
+impl<'registry> !core::panic::unwind_safe::UnwindSafe for engine_scene::IncrementalScene<'registry>
+pub struct engine_scene::JournalEntry
+pub engine_scene::JournalEntry::change: engine_scene::Change
+pub engine_scene::JournalEntry::object: engine_scene::ObjectId
+impl core::cmp::Eq for engine_scene::JournalEntry
+impl core::cmp::PartialEq for engine_scene::JournalEntry
+pub fn engine_scene::JournalEntry::eq(&self, &engine_scene::JournalEntry) -> bool
+impl core::fmt::Debug for engine_scene::JournalEntry
+pub fn engine_scene::JournalEntry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_scene::JournalEntry
+impl core::marker::Freeze for engine_scene::JournalEntry
+impl core::marker::Send for engine_scene::JournalEntry
+impl core::marker::Sync for engine_scene::JournalEntry
+impl core::marker::Unpin for engine_scene::JournalEntry
+impl core::marker::UnsafeUnpin for engine_scene::JournalEntry
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::JournalEntry
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::JournalEntry
+pub struct engine_scene::ObjectId(_)
+impl engine_scene::ObjectId
+pub const fn engine_scene::ObjectId::as_u128(self) -> u128
+pub const fn engine_scene::ObjectId::from_u128(u128) -> Self
+pub fn engine_scene::ObjectId::new_v4() -> Self
+impl core::clone::Clone for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::clone(&self) -> engine_scene::ObjectId
+impl core::cmp::Eq for engine_scene::ObjectId
+impl core::cmp::Ord for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::cmp(&self, &engine_scene::ObjectId) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::eq(&self, &engine_scene::ObjectId) -> bool
+impl core::cmp::PartialOrd for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::partial_cmp(&self, &engine_scene::ObjectId) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_scene::ObjectId
+impl core::marker::StructuralPartialEq for engine_scene::ObjectId
+impl serde_core::ser::Serialize for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::ObjectId
+pub fn engine_scene::ObjectId::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::ObjectId
+impl core::marker::Send for engine_scene::ObjectId
+impl core::marker::Sync for engine_scene::ObjectId
+impl core::marker::Unpin for engine_scene::ObjectId
+impl core::marker::UnsafeUnpin for engine_scene::ObjectId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::ObjectId
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::ObjectId
+pub struct engine_scene::PrefabInstance
+impl engine_scene::PrefabInstance
+pub fn engine_scene::PrefabInstance::asset(&self) -> uuid::Uuid
+pub fn engine_scene::PrefabInstance::clear_override(&mut self, engine_scene::ObjectId, &str)
+pub fn engine_scene::PrefabInstance::new(uuid::Uuid, engine_scene::ObjectId) -> Self
+pub fn engine_scene::PrefabInstance::node_id(&self, engine_scene::ObjectId, engine_scene::ObjectId) -> engine_scene::ObjectId
+pub fn engine_scene::PrefabInstance::root(&self) -> engine_scene::ObjectId
+pub fn engine_scene::PrefabInstance::set_override<T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned + 'static>(&mut self, &engine_scene::Truth<'_>, engine_scene::ObjectId, &str, &T) -> core::result::Result<(), engine_scene::TruthError>
+impl core::clone::Clone for engine_scene::PrefabInstance
+pub fn engine_scene::PrefabInstance::clone(&self) -> engine_scene::PrefabInstance
+impl core::cmp::Eq for engine_scene::PrefabInstance
+impl core::cmp::PartialEq for engine_scene::PrefabInstance
+pub fn engine_scene::PrefabInstance::eq(&self, &engine_scene::PrefabInstance) -> bool
+impl core::fmt::Debug for engine_scene::PrefabInstance
+pub fn engine_scene::PrefabInstance::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_scene::PrefabInstance
+impl serde_core::ser::Serialize for engine_scene::PrefabInstance
+pub fn engine_scene::PrefabInstance::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::PrefabInstance
+pub fn engine_scene::PrefabInstance::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::PrefabInstance
+impl core::marker::Send for engine_scene::PrefabInstance
+impl core::marker::Sync for engine_scene::PrefabInstance
+impl core::marker::Unpin for engine_scene::PrefabInstance
+impl core::marker::UnsafeUnpin for engine_scene::PrefabInstance
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::PrefabInstance
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::PrefabInstance
+pub struct engine_scene::PropertyValue
+impl engine_scene::PropertyValue
+pub fn engine_scene::PropertyValue::read<T: serde_core::de::DeserializeOwned + 'static>(&self) -> core::result::Result<T, engine_scene::TruthError>
+impl core::clone::Clone for engine_scene::PropertyValue
+pub fn engine_scene::PropertyValue::clone(&self) -> engine_scene::PropertyValue
+impl core::cmp::Eq for engine_scene::PropertyValue
+impl core::cmp::PartialEq for engine_scene::PropertyValue
+pub fn engine_scene::PropertyValue::eq(&self, &engine_scene::PropertyValue) -> bool
+impl core::fmt::Debug for engine_scene::PropertyValue
+pub fn engine_scene::PropertyValue::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_scene::PropertyValue
+impl core::marker::Freeze for engine_scene::PropertyValue
+impl core::marker::Send for engine_scene::PropertyValue
+impl core::marker::Sync for engine_scene::PropertyValue
+impl core::marker::Unpin for engine_scene::PropertyValue
+impl core::marker::UnsafeUnpin for engine_scene::PropertyValue
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::PropertyValue
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::PropertyValue
+pub struct engine_scene::SceneCompilation<T>
+impl<T> engine_scene::SceneCompilation<T>
+pub fn engine_scene::SceneCompilation<T>::instantiate_traced<E>(&self, impl core::ops::function::FnMut(&mut engine_ecs::world::World, engine_ecs::entity::Entity, &T, &engine_scene::SceneEntities<'_>) -> core::result::Result<(), E>) -> core::result::Result<(engine_ecs::world::World, engine_scene::AuthoringTrace), engine_scene::SceneLoadError<E>>
+pub fn engine_scene::SceneCompilation<T>::into_compiled(self) -> engine_scene::CompiledScene<T>
+impl<T> core::marker::Freeze for engine_scene::SceneCompilation<T>
+impl<T> core::marker::Send for engine_scene::SceneCompilation<T> where T: core::marker::Send
+impl<T> core::marker::Sync for engine_scene::SceneCompilation<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for engine_scene::SceneCompilation<T> where T: core::marker::Unpin
+impl<T> core::marker::UnsafeUnpin for engine_scene::SceneCompilation<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneCompilation<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_scene::SceneCompilation<T> where T: core::panic::unwind_safe::UnwindSafe
+pub struct engine_scene::SceneCompiler<'registry>
+impl<'registry> engine_scene::SceneCompiler<'registry>
+pub fn engine_scene::SceneCompiler<'registry>::entity(&self, &engine_ecs::world::World, engine_scene::ObjectId) -> core::option::Option<engine_ecs::entity::Entity>
+pub fn engine_scene::SceneCompiler<'registry>::new(&'registry engine_core::reflection::TypeRegistry) -> Self
+pub fn engine_scene::SceneCompiler<'registry>::object(&self, &engine_ecs::world::World, engine_ecs::entity::Entity) -> core::option::Option<engine_scene::ObjectId>
+pub fn engine_scene::SceneCompiler<'registry>::update<T, L, S>(&mut self, &mut engine_ecs::world::World, &engine_scene::Truth<'registry>, impl core::ops::function::FnMut(engine_scene::ObjectId, &engine_scene::TruthObject, &engine_scene::SceneReferences<'_>) -> core::result::Result<T, L>, impl core::ops::function::FnMut(&mut engine_scene::SceneEntityCommands<'_>, &T, &engine_scene::SceneEntities<'_>) -> core::result::Result<(), S>) -> core::result::Result<(), engine_scene::SceneUpdateError<L, S>>
+impl<'registry> core::marker::Freeze for engine_scene::SceneCompiler<'registry>
+impl<'registry> core::marker::Send for engine_scene::SceneCompiler<'registry>
+impl<'registry> core::marker::Sync for engine_scene::SceneCompiler<'registry>
+impl<'registry> core::marker::Unpin for engine_scene::SceneCompiler<'registry>
+impl<'registry> core::marker::UnsafeUnpin for engine_scene::SceneCompiler<'registry>
+impl<'registry> !core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneCompiler<'registry>
+impl<'registry> !core::panic::unwind_safe::UnwindSafe for engine_scene::SceneCompiler<'registry>
+pub struct engine_scene::SceneEntities<'a>(_)
+impl<'a> engine_scene::SceneEntities<'a>
+pub fn engine_scene::SceneEntities<'a>::get(&self, engine_scene::SceneNodeId) -> core::option::Option<engine_ecs::entity::Entity>
+impl<'a> core::marker::Freeze for engine_scene::SceneEntities<'a>
+impl<'a> core::marker::Send for engine_scene::SceneEntities<'a>
+impl<'a> core::marker::Sync for engine_scene::SceneEntities<'a>
+impl<'a> core::marker::Unpin for engine_scene::SceneEntities<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_scene::SceneEntities<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneEntities<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for engine_scene::SceneEntities<'a>
+pub struct engine_scene::SceneEntityCommands<'a>
+impl engine_scene::SceneEntityCommands<'_>
+pub fn engine_scene::SceneEntityCommands<'_>::insert<T: engine_ecs::component::Component>(&mut self, T)
+pub fn engine_scene::SceneEntityCommands<'_>::remove<T: engine_ecs::component::Component>(&mut self)
+impl<'a> core::marker::Freeze for engine_scene::SceneEntityCommands<'a>
+impl<'a> core::marker::Send for engine_scene::SceneEntityCommands<'a>
+impl<'a> core::marker::Sync for engine_scene::SceneEntityCommands<'a>
+impl<'a> core::marker::Unpin for engine_scene::SceneEntityCommands<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_scene::SceneEntityCommands<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneEntityCommands<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for engine_scene::SceneEntityCommands<'a>
+pub struct engine_scene::SceneNodeId(_)
+impl core::clone::Clone for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::clone(&self) -> engine_scene::SceneNodeId
+impl core::cmp::Eq for engine_scene::SceneNodeId
+impl core::cmp::Ord for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::cmp(&self, &engine_scene::SceneNodeId) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::eq(&self, &engine_scene::SceneNodeId) -> bool
+impl core::cmp::PartialOrd for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::partial_cmp(&self, &engine_scene::SceneNodeId) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_scene::SceneNodeId
+impl core::marker::StructuralPartialEq for engine_scene::SceneNodeId
+impl serde_core::ser::Serialize for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::SceneNodeId
+pub fn engine_scene::SceneNodeId::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::SceneNodeId
+impl core::marker::Send for engine_scene::SceneNodeId
+impl core::marker::Sync for engine_scene::SceneNodeId
+impl core::marker::Unpin for engine_scene::SceneNodeId
+impl core::marker::UnsafeUnpin for engine_scene::SceneNodeId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneNodeId
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::SceneNodeId
+pub struct engine_scene::SceneReferences<'a>
+impl<'a> engine_scene::SceneReferences<'a>
+pub fn engine_scene::SceneReferences<'a>::get(&self, engine_scene::ObjectId) -> core::option::Option<engine_scene::SceneNodeId>
+impl<'a> core::marker::Freeze for engine_scene::SceneReferences<'a>
+impl<'a> core::marker::Send for engine_scene::SceneReferences<'a>
+impl<'a> core::marker::Sync for engine_scene::SceneReferences<'a>
+impl<'a> core::marker::Unpin for engine_scene::SceneReferences<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_scene::SceneReferences<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneReferences<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for engine_scene::SceneReferences<'a>
+pub struct engine_scene::SceneTypeName(pub &'static str)
+impl core::clone::Clone for engine_scene::SceneTypeName
+pub fn engine_scene::SceneTypeName::clone(&self) -> engine_scene::SceneTypeName
+impl core::cmp::Eq for engine_scene::SceneTypeName
+impl core::cmp::PartialEq for engine_scene::SceneTypeName
+pub fn engine_scene::SceneTypeName::eq(&self, &engine_scene::SceneTypeName) -> bool
+impl core::fmt::Debug for engine_scene::SceneTypeName
+pub fn engine_scene::SceneTypeName::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_scene::SceneTypeName
+impl core::marker::StructuralPartialEq for engine_scene::SceneTypeName
+impl core::marker::Freeze for engine_scene::SceneTypeName
+impl core::marker::Send for engine_scene::SceneTypeName
+impl core::marker::Sync for engine_scene::SceneTypeName
+impl core::marker::Unpin for engine_scene::SceneTypeName
+impl core::marker::UnsafeUnpin for engine_scene::SceneTypeName
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::SceneTypeName
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::SceneTypeName
+pub struct engine_scene::Truth<'registry>
+impl engine_scene::Truth<'_>
+pub fn engine_scene::Truth<'_>::compile<T, E>(&self, impl core::ops::function::FnMut(engine_scene::ObjectId, &engine_scene::TruthObject, &engine_scene::SceneReferences<'_>) -> core::result::Result<T, E>) -> core::result::Result<engine_scene::SceneCompilation<T>, engine_scene::CompileError<E>>
+impl<'registry> engine_scene::Truth<'registry>
+pub fn engine_scene::Truth<'registry>::can_redo(&self) -> bool
+pub fn engine_scene::Truth<'registry>::clear_property(&mut self, engine_scene::ObjectId, &str) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::create<T: engine_core::reflection::Reflect>(&mut self, engine_scene::ObjectId, core::option::Option<engine_scene::ObjectId>) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::delete(&mut self, engine_scene::ObjectId) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::journal(&self) -> &[engine_scene::JournalEntry]
+pub fn engine_scene::Truth<'registry>::new(&'registry engine_core::reflection::TypeRegistry) -> Self
+pub fn engine_scene::Truth<'registry>::object(&self, engine_scene::ObjectId) -> core::option::Option<&engine_scene::TruthObject>
+pub fn engine_scene::Truth<'registry>::objects(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = (engine_scene::ObjectId, &engine_scene::TruthObject)>
+pub fn engine_scene::Truth<'registry>::redo(&mut self) -> bool
+pub fn engine_scene::Truth<'registry>::registry(&self) -> &'registry engine_core::reflection::TypeRegistry
+pub fn engine_scene::Truth<'registry>::reparent(&mut self, engine_scene::ObjectId, core::option::Option<engine_scene::ObjectId>) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::rewind(&mut self, usize) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::set_property<T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned + 'static>(&mut self, engine_scene::ObjectId, &str, &T) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::undo(&mut self) -> bool
+impl<'registry> engine_scene::Truth<'registry>
+pub fn engine_scene::Truth<'registry>::create_prefab(&mut self, engine_scene::ObjectId, core::option::Option<engine_scene::ObjectId>, engine_scene::PrefabInstance) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::prefab(&self, engine_scene::ObjectId) -> core::result::Result<engine_scene::PrefabInstance, engine_scene::PrefabError>
+pub fn engine_scene::Truth<'registry>::resolve_prefabs<'source>(&self, impl core::ops::function::FnMut(uuid::Uuid) -> core::option::Option<&'source engine_scene::Truth<'registry>>) -> core::result::Result<Self, engine_scene::PrefabError> where 'registry: 'source
+pub fn engine_scene::Truth<'registry>::update_prefab(&mut self, engine_scene::ObjectId, &engine_scene::PrefabInstance) -> core::result::Result<(), engine_scene::PrefabError>
+impl<'registry> engine_scene::Truth<'registry>
+pub fn engine_scene::Truth<'registry>::from_ron(&'registry engine_core::reflection::TypeRegistry, &str) -> core::result::Result<Self, engine_scene::SceneError>
+pub fn engine_scene::Truth<'registry>::to_ron(&self) -> core::result::Result<alloc::string::String, engine_scene::SceneError>
+impl<'registry> core::fmt::Debug for engine_scene::Truth<'registry>
+pub fn engine_scene::Truth<'registry>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'registry> core::marker::Freeze for engine_scene::Truth<'registry>
+impl<'registry> core::marker::Send for engine_scene::Truth<'registry>
+impl<'registry> core::marker::Sync for engine_scene::Truth<'registry>
+impl<'registry> core::marker::Unpin for engine_scene::Truth<'registry>
+impl<'registry> core::marker::UnsafeUnpin for engine_scene::Truth<'registry>
+impl<'registry> !core::panic::unwind_safe::RefUnwindSafe for engine_scene::Truth<'registry>
+impl<'registry> !core::panic::unwind_safe::UnwindSafe for engine_scene::Truth<'registry>
+pub struct engine_scene::TruthObject
+impl engine_scene::TruthObject
+pub fn engine_scene::TruthObject::children(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = engine_scene::ObjectId> + '_
+pub fn engine_scene::TruthObject::parent(&self) -> core::option::Option<engine_scene::ObjectId>
+pub fn engine_scene::TruthObject::properties(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = (&'static str, &engine_scene::PropertyValue)>
+pub fn engine_scene::TruthObject::property(&self, &str) -> core::option::Option<&engine_scene::PropertyValue>
+pub fn engine_scene::TruthObject::type_key(&self) -> engine_core::reflection::TypeKey
+impl core::clone::Clone for engine_scene::TruthObject
+pub fn engine_scene::TruthObject::clone(&self) -> engine_scene::TruthObject
+impl core::cmp::Eq for engine_scene::TruthObject
+impl core::cmp::PartialEq for engine_scene::TruthObject
+pub fn engine_scene::TruthObject::eq(&self, &engine_scene::TruthObject) -> bool
+impl core::fmt::Debug for engine_scene::TruthObject
+pub fn engine_scene::TruthObject::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_scene::TruthObject
+impl core::marker::Freeze for engine_scene::TruthObject
+impl core::marker::Send for engine_scene::TruthObject
+impl core::marker::Sync for engine_scene::TruthObject
+impl core::marker::Unpin for engine_scene::TruthObject
+impl core::marker::UnsafeUnpin for engine_scene::TruthObject
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::TruthObject
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::TruthObject
+pub const engine_scene::VERSION: &str
+pub fn engine_scene::merge_scene_ron(&str, &str, &str) -> core::result::Result<alloc::string::String, engine_scene::SceneMergeError>
+pub fn engine_scene::migrate_scene_ron(&str) -> core::result::Result<core::option::Option<alloc::string::String>, engine_scene::SceneError>
+pub fn engine_scene::register_prefabs(&mut engine_core::reflection::TypeRegistry)

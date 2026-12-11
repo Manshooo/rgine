@@ -1,4 +1,39 @@
-# Local project launcher
+# rgine project launcher
+
+## Use an installed SDK
+
+Extract the Windows x64 SDK and open `bin/engine-launcher.exe`. Choose
+**New project**, then **Empty Project** or **3D Platformer**. Enter a new project
+directory outside the SDK. Rust is needed for building and packaging the game.
+The launcher and editor can open projects before the toolchain is installed.
+
+For the platformer, install stable Rust with rustup, and install the MSVC
+x64 build tools and Windows SDK through Visual Studio Build Tools. Restart
+the launcher after installing the toolchain. In the editor, **Play** builds
+and runs the game. Use **Systems → Development tools → Package game** and enter a new
+output directory to build a Windows x64 distribution.
+
+Keep `project.ron`, `Cargo.toml`, and `Cargo.lock` in version control.
+The launcher records the installation directory for each exact SDK version
+under `sdks.ron` in its per-user state directory. After moving the SDK or
+copying the game to another computer, open the project from the matching SDK
+or enter the SDK directory when prompted. For scripts, the equivalent is
+`engine-launcher select-sdk <project-directory> <sdk-directory>`.
+
+The installed CLI also accepts `new <template> [<directory>]` and
+`build <project-directory>`. It uses the recorded SDK to run Cargo with the
+bundled sources and the project's lockfile. `package` uses the same binding.
+
+### Prepare an unpacked SDK for testing
+
+The [Windows x64 candidate procedure](../../docs/phase-7-windows-candidate.md)
+builds a versioned SDK ZIP and the platformer package from one commit. To
+prepare an unpacked fixture, stage the workspace files and notices from a
+single revision, copy the built launcher, editor and CLI to `bin/`, and run
+`bin/engine-cli prepare-sdk <staging-directory> <full-git-revision>` to
+resolve the template lockfiles and write `sdk.ron`.
+
+## Use a source checkout
 
 Build the launcher alongside the editor in the engine checkout. From the repository root:
 

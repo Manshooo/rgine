@@ -1,0 +1,185 @@
+pub mod engine_core
+pub use engine_core::Reflect
+pub use engine_core::glam
+pub mod engine_core::logging
+pub use engine_core::logging::debug
+pub use engine_core::logging::error
+pub use engine_core::logging::info
+pub use engine_core::logging::trace
+pub use engine_core::logging::warn
+pub mod engine_core::reflection
+pub enum engine_core::reflection::TypeShape
+pub engine_core::reflection::TypeShape::Enum(alloc::boxed::Box<[engine_core::reflection::Variant]>)
+pub engine_core::reflection::TypeShape::Struct(alloc::boxed::Box<[engine_core::reflection::Field]>)
+impl core::fmt::Debug for engine_core::reflection::TypeShape
+pub fn engine_core::reflection::TypeShape::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::TypeShape
+impl core::marker::Send for engine_core::reflection::TypeShape
+impl core::marker::Sync for engine_core::reflection::TypeShape
+impl core::marker::Unpin for engine_core::reflection::TypeShape
+impl core::marker::UnsafeUnpin for engine_core::reflection::TypeShape
+impl core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::TypeShape
+impl core::panic::unwind_safe::UnwindSafe for engine_core::reflection::TypeShape
+pub struct engine_core::reflection::EditorMetadata
+pub engine_core::reflection::EditorMetadata::display_name: core::option::Option<&'static str>
+pub engine_core::reflection::EditorMetadata::range: core::option::Option<(f64, f64)>
+pub engine_core::reflection::EditorMetadata::tooltip: core::option::Option<&'static str>
+impl core::default::Default for engine_core::reflection::EditorMetadata
+pub fn engine_core::reflection::EditorMetadata::default() -> engine_core::reflection::EditorMetadata
+impl core::fmt::Debug for engine_core::reflection::EditorMetadata
+pub fn engine_core::reflection::EditorMetadata::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::EditorMetadata
+impl core::marker::Send for engine_core::reflection::EditorMetadata
+impl core::marker::Sync for engine_core::reflection::EditorMetadata
+impl core::marker::Unpin for engine_core::reflection::EditorMetadata
+impl core::marker::UnsafeUnpin for engine_core::reflection::EditorMetadata
+impl core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::EditorMetadata
+impl core::panic::unwind_safe::UnwindSafe for engine_core::reflection::EditorMetadata
+pub struct engine_core::reflection::Field
+pub engine_core::reflection::Field::editor: engine_core::reflection::EditorMetadata
+pub engine_core::reflection::Field::name: &'static str
+pub engine_core::reflection::Field::type_id: core::any::TypeId
+pub engine_core::reflection::Field::type_name: &'static str
+impl engine_core::reflection::Field
+pub fn engine_core::reflection::Field::of<T: 'static>(&'static str) -> Self
+impl core::fmt::Debug for engine_core::reflection::Field
+pub fn engine_core::reflection::Field::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::Field
+impl core::marker::Send for engine_core::reflection::Field
+impl core::marker::Sync for engine_core::reflection::Field
+impl core::marker::Unpin for engine_core::reflection::Field
+impl core::marker::UnsafeUnpin for engine_core::reflection::Field
+impl core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::Field
+impl core::panic::unwind_safe::UnwindSafe for engine_core::reflection::Field
+pub struct engine_core::reflection::TypeKey(_)
+impl core::clone::Clone for engine_core::reflection::TypeKey
+pub fn engine_core::reflection::TypeKey::clone(&self) -> engine_core::reflection::TypeKey
+impl core::cmp::Eq for engine_core::reflection::TypeKey
+impl core::cmp::Ord for engine_core::reflection::TypeKey
+pub fn engine_core::reflection::TypeKey::cmp(&self, &engine_core::reflection::TypeKey) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_core::reflection::TypeKey
+pub fn engine_core::reflection::TypeKey::eq(&self, &engine_core::reflection::TypeKey) -> bool
+impl core::cmp::PartialOrd for engine_core::reflection::TypeKey
+pub fn engine_core::reflection::TypeKey::partial_cmp(&self, &engine_core::reflection::TypeKey) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_core::reflection::TypeKey
+pub fn engine_core::reflection::TypeKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_core::reflection::TypeKey
+pub fn engine_core::reflection::TypeKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_core::reflection::TypeKey
+impl core::marker::StructuralPartialEq for engine_core::reflection::TypeKey
+impl core::marker::Freeze for engine_core::reflection::TypeKey
+impl core::marker::Send for engine_core::reflection::TypeKey
+impl core::marker::Sync for engine_core::reflection::TypeKey
+impl core::marker::Unpin for engine_core::reflection::TypeKey
+impl core::marker::UnsafeUnpin for engine_core::reflection::TypeKey
+impl core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::TypeKey
+impl core::panic::unwind_safe::UnwindSafe for engine_core::reflection::TypeKey
+pub struct engine_core::reflection::TypeRegistration
+impl engine_core::reflection::TypeRegistration
+pub fn engine_core::reflection::TypeRegistration::insert_metadata<M: core::marker::Send + core::marker::Sync + 'static>(&mut self, M)
+pub fn engine_core::reflection::TypeRegistration::key(&self) -> engine_core::reflection::TypeKey
+pub fn engine_core::reflection::TypeRegistration::metadata<M: core::marker::Send + core::marker::Sync + 'static>(&self) -> core::option::Option<&M>
+pub fn engine_core::reflection::TypeRegistration::name(&self) -> &'static str
+pub fn engine_core::reflection::TypeRegistration::schema(&self) -> core::option::Option<&engine_core::reflection::TypeSchema>
+pub fn engine_core::reflection::TypeRegistration::type_id(&self) -> core::any::TypeId
+impl core::fmt::Debug for engine_core::reflection::TypeRegistration
+pub fn engine_core::reflection::TypeRegistration::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::TypeRegistration
+impl core::marker::Send for engine_core::reflection::TypeRegistration
+impl core::marker::Sync for engine_core::reflection::TypeRegistration
+impl core::marker::Unpin for engine_core::reflection::TypeRegistration
+impl core::marker::UnsafeUnpin for engine_core::reflection::TypeRegistration
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::TypeRegistration
+impl !core::panic::unwind_safe::UnwindSafe for engine_core::reflection::TypeRegistration
+pub struct engine_core::reflection::TypeRegistry
+impl engine_core::reflection::TypeRegistry
+pub fn engine_core::reflection::TypeRegistry::get<T: 'static>(&self) -> core::option::Option<&engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::get_by_key(&self, engine_core::reflection::TypeKey) -> core::option::Option<&engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::get_by_type_id(&self, core::any::TypeId) -> core::option::Option<&engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::iter(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = &engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::register<T: 'static>(&mut self) -> &mut engine_core::reflection::TypeRegistration
+pub fn engine_core::reflection::TypeRegistry::register_reflect<T: engine_core::reflection::Reflect>(&mut self) -> &mut engine_core::reflection::TypeRegistration
+impl core::default::Default for engine_core::reflection::TypeRegistry
+pub fn engine_core::reflection::TypeRegistry::default() -> engine_core::reflection::TypeRegistry
+impl core::fmt::Debug for engine_core::reflection::TypeRegistry
+pub fn engine_core::reflection::TypeRegistry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::TypeRegistry
+impl core::marker::Send for engine_core::reflection::TypeRegistry
+impl core::marker::Sync for engine_core::reflection::TypeRegistry
+impl core::marker::Unpin for engine_core::reflection::TypeRegistry
+impl core::marker::UnsafeUnpin for engine_core::reflection::TypeRegistry
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::TypeRegistry
+impl !core::panic::unwind_safe::UnwindSafe for engine_core::reflection::TypeRegistry
+pub struct engine_core::reflection::TypeSchema
+pub engine_core::reflection::TypeSchema::editor: engine_core::reflection::EditorMetadata
+pub engine_core::reflection::TypeSchema::shape: engine_core::reflection::TypeShape
+pub engine_core::reflection::TypeSchema::version: u32
+impl engine_core::reflection::TypeSchema
+pub fn engine_core::reflection::TypeSchema::new(u32, engine_core::reflection::TypeShape) -> Self
+impl core::fmt::Debug for engine_core::reflection::TypeSchema
+pub fn engine_core::reflection::TypeSchema::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::TypeSchema
+impl core::marker::Send for engine_core::reflection::TypeSchema
+impl core::marker::Sync for engine_core::reflection::TypeSchema
+impl core::marker::Unpin for engine_core::reflection::TypeSchema
+impl core::marker::UnsafeUnpin for engine_core::reflection::TypeSchema
+impl core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::TypeSchema
+impl core::panic::unwind_safe::UnwindSafe for engine_core::reflection::TypeSchema
+pub struct engine_core::reflection::Variant
+pub engine_core::reflection::Variant::editor: engine_core::reflection::EditorMetadata
+pub engine_core::reflection::Variant::fields: alloc::boxed::Box<[engine_core::reflection::Field]>
+pub engine_core::reflection::Variant::name: &'static str
+impl engine_core::reflection::Variant
+pub fn engine_core::reflection::Variant::new(&'static str, alloc::boxed::Box<[engine_core::reflection::Field]>) -> Self
+impl core::fmt::Debug for engine_core::reflection::Variant
+pub fn engine_core::reflection::Variant::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::Variant
+impl core::marker::Send for engine_core::reflection::Variant
+impl core::marker::Sync for engine_core::reflection::Variant
+impl core::marker::Unpin for engine_core::reflection::Variant
+impl core::marker::UnsafeUnpin for engine_core::reflection::Variant
+impl core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::Variant
+impl core::panic::unwind_safe::UnwindSafe for engine_core::reflection::Variant
+pub trait engine_core::reflection::Reflect: 'static
+pub fn engine_core::reflection::Reflect::schema() -> engine_core::reflection::TypeSchema
+pub mod engine_core::time
+pub struct engine_core::time::Clock
+impl engine_core::time::Clock
+pub fn engine_core::time::Clock::accumulate(&mut self, core::time::Duration, core::time::Duration, u32) -> u32
+pub fn engine_core::time::Clock::new() -> Self
+pub fn engine_core::time::Clock::remainder(&self) -> core::time::Duration
+pub fn engine_core::time::Clock::sample_elapsed(&mut self) -> core::time::Duration
+pub fn engine_core::time::Clock::tick(&mut self, core::time::Duration) -> u32
+impl core::default::Default for engine_core::time::Clock
+pub fn engine_core::time::Clock::default() -> Self
+impl core::fmt::Debug for engine_core::time::Clock
+pub fn engine_core::time::Clock::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::time::Clock
+impl core::marker::Send for engine_core::time::Clock
+impl core::marker::Sync for engine_core::time::Clock
+impl core::marker::Unpin for engine_core::time::Clock
+impl core::marker::UnsafeUnpin for engine_core::time::Clock
+impl core::panic::unwind_safe::RefUnwindSafe for engine_core::time::Clock
+impl core::panic::unwind_safe::UnwindSafe for engine_core::time::Clock
+pub struct engine_core::TypeRegistry
+impl engine_core::reflection::TypeRegistry
+pub fn engine_core::reflection::TypeRegistry::get<T: 'static>(&self) -> core::option::Option<&engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::get_by_key(&self, engine_core::reflection::TypeKey) -> core::option::Option<&engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::get_by_type_id(&self, core::any::TypeId) -> core::option::Option<&engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::iter(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = &engine_core::reflection::TypeRegistration>
+pub fn engine_core::reflection::TypeRegistry::register<T: 'static>(&mut self) -> &mut engine_core::reflection::TypeRegistration
+pub fn engine_core::reflection::TypeRegistry::register_reflect<T: engine_core::reflection::Reflect>(&mut self) -> &mut engine_core::reflection::TypeRegistration
+impl core::default::Default for engine_core::reflection::TypeRegistry
+pub fn engine_core::reflection::TypeRegistry::default() -> engine_core::reflection::TypeRegistry
+impl core::fmt::Debug for engine_core::reflection::TypeRegistry
+pub fn engine_core::reflection::TypeRegistry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_core::reflection::TypeRegistry
+impl core::marker::Send for engine_core::reflection::TypeRegistry
+impl core::marker::Sync for engine_core::reflection::TypeRegistry
+impl core::marker::Unpin for engine_core::reflection::TypeRegistry
+impl core::marker::UnsafeUnpin for engine_core::reflection::TypeRegistry
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_core::reflection::TypeRegistry
+impl !core::panic::unwind_safe::UnwindSafe for engine_core::reflection::TypeRegistry
+pub trait engine_core::Reflect: 'static
+pub fn engine_core::Reflect::schema() -> engine_core::reflection::TypeSchema
+pub fn engine_core::init_logging()

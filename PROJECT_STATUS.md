@@ -1,6 +1,6 @@
 # Project status
-**Date**: 2026-12-04
-**Milestone**: 6 - Launcher + Packaging + Audio
+**Date**: 2026-12-11
+**Milestone**: 7 - Stabilization / 0.1.0
 **Version**: 0.1.0-dev
 
 ## Phase 0 exit
@@ -9,7 +9,7 @@ Both criteria hold:
 - an empty window runs - `cargo run -p engine-app --example empty_window` opens a window and closing it returns from `run`;
 - `cargo check --workspace --locked` and `cargo test --workspace --locked` pass, on top of fmt, clippy, the MSRV toolchain, `cargo deny check all` and `cargo xtask check-deps`, all required by the branch ruleset.
 
-The cross-cutting iteration budget criterion in ROADMAP is not enforced yet; see Deferred.
+The Phase 7 suite measures the cross-cutting iteration budgets.
 
 ## Done
 - [x] Cargo workspace skeleton
@@ -89,6 +89,32 @@ The package launch matrix has evidence for all six targets on `phase-6`.
 [Phase 6 milestone](https://github.com/Manshooo/rgine/milestone/7)
 [Package launch matrix](https://github.com/Manshooo/rgine/issues/106)
 
-## Deferred
-- [ ] CI checks the incremental gameplay build budget.
-- [ ] Public API and schema snapshot checks (ADR 0005), due with phase 7.
+## Phase 7
+
+The launcher and CLI discover a relocatable SDK beside the installed tools.
+New SDK projects record the exact engine version, and the platformer copies
+the shipped lockfile. The launcher resolves installations through its
+per-user registry. Build and package use the resolved SDK's bundled sources.
+The editor runs a configured build before Play and exposes the native
+package command under Development tools.
+[Installed SDK workflow](apps/launcher/README.md#use-an-installed-sdk)
+
+The local Windows x64 SDK fixture opened Empty Project without Rust on PATH.
+The platformer rebuilt on Play after a Rust source edit. The editor packaged
+the game, and the project owner confirmed it rendered after relocation.
+The build and package preserved the generated lockfile.
+
+The [Windows candidate workflow](docs/phase-7-windows-candidate.md) builds a
+versioned SDK and platformer from one commit and records SHA-256 checksums.
+The local archive smoke test verified launcher startup, Empty Project, editor
+frame presentation and the relocated game with Rust removed from `PATH`.
+The workstation quickstart reached the first platformer frame in 82.9 s
+with Rust, MSVC and the Cargo registry cache already available. The test
+used a new project and build directory, and ran the configured Play
+commands directly.
+
+The [stabilization checks](docs/phase-7-stabilization.md) cover the Rust API,
+persisted schemas and migrations in CI. The packaged platformer replay and
+all seven iteration budgets run locally. CI also measures the incremental
+build and warm import budgets.
+[Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)
