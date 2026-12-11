@@ -104,8 +104,13 @@ The platformer rebuilt on Play after a Rust source edit. The editor packaged
 the game, and the project owner confirmed it rendered after relocation.
 The build and package preserved the generated lockfile.
 
-Release-candidate artifacts and the timed clean-machine quickstart remain
-open. [Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)
+The [Windows candidate workflow](docs/phase-7-windows-candidate.md) builds a
+versioned SDK and platformer from one commit and records SHA-256 checksums.
+The local archive smoke test verified launcher startup, Empty Project, editor
+frame presentation and the relocated game with Rust removed from `PATH`.
+Host CI builds workspace examples and checks generated projects from every
+shipped template on Linux. The timed clean-machine quickstart and publication
+remain open. [Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)
 
 ## Deferred
 - [ ] CI checks the incremental gameplay build budget.

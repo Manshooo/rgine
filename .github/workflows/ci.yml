@@ -30,7 +30,11 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev
-      - run: cargo build --workspace --all-features --lib --bins --examples --locked
+      - name: Build workspace libraries, binaries and examples
+        run: cargo build --workspace --all-features --lib --bins --examples --locked
+      - name: Build generated projects from all shipped templates
+        if: runner.os == 'Linux'
+        run: cargo test --locked -p engine-cli --test project_new builds_shipped_templates -- --ignored --nocapture
 
   macos:
     name: host (macos-latest)

@@ -104,14 +104,6 @@ fn creates_a_standalone_platformer() {
 
 #[test]
 fn creates_an_empty_editor_project() {
-    #[derive(Deserialize)]
-    struct Manifest {
-        editor: Editor,
-    }
-    #[derive(Deserialize)]
-    struct Editor {
-        scene: Option<PathBuf>,
-    }
     let temp = tempfile::tempdir().unwrap();
     let project = temp.path().join("empty game");
     let output = create(&engine(), "empty", &project);
@@ -121,6 +113,20 @@ fn creates_an_empty_editor_project() {
         String::from_utf8_lossy(&output.stderr)
     );
 
+    assert_empty_scene(&project);
+    assert!(!project.join("Cargo.toml").exists());
+    assert!(!project.join("src").exists());
+}
+
+fn assert_empty_scene(project: &Path) {
+    #[derive(Deserialize)]
+    struct Manifest {
+        editor: Editor,
+    }
+    #[derive(Deserialize)]
+    struct Editor {
+        scene: Option<PathBuf>,
+    }
     let manifest: Manifest =
         ron::from_str(&fs::read_to_string(project.join("project.ron")).unwrap()).unwrap();
     let scene = project.join(manifest.editor.scene.unwrap());
@@ -128,8 +134,40 @@ fn creates_an_empty_editor_project() {
     let registry = Default::default();
     let truth = engine_scene::Truth::from_ron(&registry, &contents).unwrap();
     assert_eq!(truth.objects().count(), 0);
-    assert!(!project.join("Cargo.toml").exists());
-    assert!(!project.join("src").exists());
+}
+
+#[test]
+#[ignore = "builds the generated Cargo projects; run explicitly in CI"]
+fn builds_shipped_templates() {
+    let temp = tempfile::tempdir().unwrap();
+    let engine = engine().canonicalize().unwrap();
+    for (id, name) in engine_cli::PROJECT_TEMPLATES {
+        let project = temp.path().join(name);
+        let output = create(&engine, id, &project);
+        assert!(
+            output.status.success(),
+            "engine-cli new {id}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        if *id == "empty" {
+            eprintln!("{name} ({id}): loading its generated scene");
+            assert_empty_scene(&project);
+            continue;
+        }
+
+        // Seed Cargo with the workspace versions. It updates this private copy
+        // for the standalone project's smaller dependency tree.
+        fs::copy(engine.join("Cargo.lock"), project.join("Cargo.lock")).unwrap();
+        let mut build = Command::new(env!("CARGO"));
+        build
+            .current_dir(&project)
+            .arg("build")
+            .arg("--target-dir")
+            .arg(engine.join("target"));
+        eprintln!("{name} ({id}): {build:?}");
+        let status = build.status().expect("start cargo build");
+        assert!(status.success(), "{name} ({id}): {build:?} exited {status}");
+    }
 }
 
 #[test]

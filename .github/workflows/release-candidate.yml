@@ -1,0 +1,37 @@
+name: Release candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64 SDK and platformer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build the candidate
+        shell: pwsh
+        run: .github/scripts/build-windows-candidate.ps1 -OutputDirectory "$env:RUNNER_TEMP/candidate"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate
+          if-no-files-found: error
+          retention-days: 90
+      - name: Verify the archives without Rust on PATH
+        shell: pwsh
+        run: |
+          .github/scripts/test-windows-candidate.ps1 -CandidateDirectory "$env:RUNNER_TEMP/candidate" `
+            -EvidenceDirectory "$env:RUNNER_TEMP/evidence" -SkipGraphics
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-x64-candidate-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 90

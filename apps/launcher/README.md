@@ -26,13 +26,12 @@ bundled sources and the project's lockfile. `package` uses the same binding.
 
 ### Prepare an unpacked SDK for testing
 
-Stage the tracked workspace files and notices from a single revision in an
-empty directory. Build `engine-launcher`, `engine-editor` and `engine-cli`
-from that revision and copy them to the staging directory's `bin/`. Run
-`bin/engine-cli prepare-sdk <staging-directory> <full-git-revision>` to resolve
-the template lockfiles and write `sdk.ron`. The result can be moved or extracted
-to a different path before testing. This command runs Cargo while preparing
-the SDK so project creation can copy the resolved lockfiles.
+The [Windows x64 candidate procedure](../../docs/phase-7-windows-candidate.md)
+builds a versioned SDK ZIP and the platformer package from one commit. To
+prepare an unpacked fixture, stage the workspace files and notices from a
+single revision, copy the built launcher, editor and CLI to `bin/`, and run
+`bin/engine-cli prepare-sdk <staging-directory> <full-git-revision>` to
+resolve the template lockfiles and write `sdk.ron`.
 
 ## Use a source checkout
 
