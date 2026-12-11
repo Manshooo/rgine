@@ -225,7 +225,8 @@ def main():
             shutil.copyfile(shader, shaders / shader.name)
         runtime = work / "runtime"
         runtime.mkdir(mode=0o700)
-        env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime))
+        # The shader fixture edits primitive_classic.wgsl.
+        env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), RGINE_FORCE_CLASSIC="1")
         env.pop("WAYLAND_DISPLAY", None)
         env.pop("WAYLAND_SOCKET", None)
         with log.open("wb") as output:
