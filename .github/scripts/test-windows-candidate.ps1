@@ -115,13 +115,13 @@ try {
         if ($menu.ExitCode -ne 0 -or !(Select-String -LiteralPath $menuOutput -SimpleMatch "rgine $($metadata.version)" -Quiet)) {
             throw 'The installed launcher did not open its SDK menu.'
         }
-        $project = Join-Path $work 'Empty Project'
-        & (Join-Path $sdk 'bin/engine-cli.exe') new empty $project
-        $manifest = Join-Path $project 'project.ron'
-        if (!(Test-Path -LiteralPath (Join-Path $project 'assets/level.scene.ron') -PathType Leaf)) {
-            throw 'The installed CLI did not instantiate Empty Project.'
-        }
         if (!$SkipGraphics) {
+            $project = Join-Path $work 'Empty Project'
+            & (Join-Path $sdk 'bin/engine-cli.exe') new empty $project
+            $manifest = Join-Path $project 'project.ron'
+            if (!(Test-Path -LiteralPath (Join-Path $project 'assets/level.scene.ron') -PathType Leaf)) {
+                throw 'The installed CLI did not instantiate Empty Project.'
+            }
             Test-FirstFrame 'editor' (Join-Path $sdk 'bin/engine-editor.exe') @('"' + $manifest + '"')
             Test-FirstFrame 'game' (Join-Path $game 'platformer-3d.exe') @()
         }

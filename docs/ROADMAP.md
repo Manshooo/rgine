@@ -125,7 +125,7 @@ See [ADR 0044](adr/0044-game-configuration-and-saves.md).
 Performance, diagnostics, docs, release automation, regression game.
 
 - public API surface and schema snapshot checks in CI, enforcing ADR 0005;
-- examples and templates built in CI, so documentation cannot silently rot.
+- workspace examples built in CI.
 
 ### Installed SDK for 0.1.0
 

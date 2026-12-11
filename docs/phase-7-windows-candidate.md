@@ -34,7 +34,7 @@ extracts both ZIPs to new directories, opens the launcher menu, creates an
 Empty Project, and checks that the editor and relocated game present a frame
 with Rust removed from `PATH`. Logs and a copy of the checksums go into a
 new evidence directory. The hosted runner uses `-SkipGraphics` to check
-archive structure, launcher startup and project creation.
+archive structure and launcher startup.
 
 ```powershell
 & ./.github/scripts/test-windows-candidate.ps1 `
