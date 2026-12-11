@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WINDOWS = os.name == "nt"
 SUFFIX = ".exe" if WINDOWS else ""
 PACKAGE_TARGET = "windows-x64" if WINDOWS else "linux-x64"
+CARGO_TARGET = "x86_64-pc-windows-msvc" if WINDOWS else "x86_64-unknown-linux-gnu"
 METRIC = re.compile(r"^([a-z][a-z-]+): ([\d.]+) ms \(budget < (\d+) ms", re.M)
 BUDGETS = {
     "inspector-edit-to-present", "shader-reload-to-present", "asset-reload-to-present",
@@ -57,7 +58,7 @@ def main():
         ("cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"), cwd=ROOT, env=env,
     ))
     target = Path(metadata["target_directory"])
-    tools = target / "release"
+    tools = target / CARGO_TARGET / "release"
     platformer = output / "platformer-package" / f"platformer-3d{SUFFIX}"
     scene = ROOT / "templates" / "platformer-3d"
     editor = tools / f"engine-editor{SUFFIX}"
@@ -88,7 +89,11 @@ def main():
         report_file.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         return ok
 
-    if not step("build-editor-and-cli", ["cargo", "build", "--locked", "--release", "-p", "engine-editor", "-p", "engine-cli"]):
+    if not step("build-desktop-fixtures", [
+        "cargo", "build", "--locked", "--release", "--target", CARGO_TARGET,
+        "-p", "engine-editor", "-p", "engine-cli", "-p", "engine-app",
+        "--features", "engine-app/hot-reload", "--bins", "--example", "hot_reload",
+    ]):
         return 1
 
     if step("package-platformer", [cli, "package", scene, "--target", PACKAGE_TARGET, "--out", platformer.parent]):
@@ -103,12 +108,10 @@ def main():
         step("platformer-route", [platformer], dict(env, RGINE_VERIFY_PLATFORMER="1"), output)
         step("editor-inspector-and-play", [editor, "--iteration-check", fixture])
     step("cold-editor-start", [editor, "--startup-check"])
-    if step("build-reload-fixture", ["cargo", "build", "--locked", "--release", "-p", "engine-app",
-                                     "--features", "hot-reload", "--example", "hot_reload"]):
-        step("asset-and-shader-reload", [sys.executable, ROOT / ".github/scripts/check-hot-reload.py",
-                                         tools / "examples" / f"hot_reload{SUFFIX}", output / "reload-game.log"])
+    step("asset-and-shader-reload", [sys.executable, ROOT / ".github/scripts/check-hot-reload.py",
+                                     tools / "examples" / f"hot_reload{SUFFIX}", output / "reload-game.log"])
     step("incremental-gameplay-build", [sys.executable, ROOT / ".github/scripts/check-incremental-build.py"])
-    step("warm-gltf-import", ["cargo", "test", "--locked", "--release", "-p", "engine-asset",
+    step("warm-gltf-import", ["cargo", "test", "--locked", "--release", "--target", CARGO_TARGET, "-p", "engine-asset",
                               "--test", "gltf_prop", "measures_warm_reimport_of_ten_thousand_triangles",
                               "--", "--exact", "--nocapture"])
     missing = BUDGETS - report["budgets"].keys()

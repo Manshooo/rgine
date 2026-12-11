@@ -138,7 +138,7 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
       - name: Install desktop fixture dependencies
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev mesa-vulkan-drivers xauth xvfb
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libxkbcommon-x11-0 mesa-vulkan-drivers xauth xvfb
       - name: Run the packaged platformer route and iteration budgets
         env:
           WGPU_BACKEND: vulkan
