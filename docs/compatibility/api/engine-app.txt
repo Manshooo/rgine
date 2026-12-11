@@ -1,0 +1,503 @@
+pub mod engine_app
+pub use engine_app::Resources
+pub use engine_app::canvas
+pub use engine_app::core
+pub use engine_app::ecs
+pub use engine_app::platform
+pub use engine_app::render_resources
+pub mod engine_app::capture
+pub struct engine_app::capture::CaptureLimit
+impl engine_app::capture::CaptureLimit
+pub fn engine_app::capture::CaptureLimit::new(usize) -> core::option::Option<Self>
+pub fn engine_app::capture::CaptureLimit::with_gpu_timing(self) -> Self
+impl core::clone::Clone for engine_app::capture::CaptureLimit
+pub fn engine_app::capture::CaptureLimit::clone(&self) -> engine_app::capture::CaptureLimit
+impl core::fmt::Debug for engine_app::capture::CaptureLimit
+pub fn engine_app::capture::CaptureLimit::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::capture::CaptureLimit
+impl core::marker::Freeze for engine_app::capture::CaptureLimit
+impl core::marker::Send for engine_app::capture::CaptureLimit
+impl core::marker::Sync for engine_app::capture::CaptureLimit
+impl core::marker::Unpin for engine_app::capture::CaptureLimit
+impl core::marker::UnsafeUnpin for engine_app::capture::CaptureLimit
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::capture::CaptureLimit
+impl core::panic::unwind_safe::UnwindSafe for engine_app::capture::CaptureLimit
+pub struct engine_app::capture::FrameCapture
+impl core::fmt::Debug for engine_app::capture::FrameCapture
+pub fn engine_app::capture::FrameCapture::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_app::capture::FrameCapture
+pub fn engine_app::capture::FrameCapture::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for engine_app::capture::FrameCapture
+impl core::marker::Send for engine_app::capture::FrameCapture
+impl core::marker::Sync for engine_app::capture::FrameCapture
+impl core::marker::Unpin for engine_app::capture::FrameCapture
+impl core::marker::UnsafeUnpin for engine_app::capture::FrameCapture
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::capture::FrameCapture
+impl core::panic::unwind_safe::UnwindSafe for engine_app::capture::FrameCapture
+pub struct engine_app::capture::ReplayReport
+pub engine_app::capture::ReplayReport::capture: core::option::Option<engine_app::capture::FrameCapture>
+pub engine_app::capture::ReplayReport::present_intervals_ns: alloc::vec::Vec<u64>
+pub engine_app::capture::ReplayReport::presented_frames: usize
+pub engine_app::capture::ReplayReport::warmup_frames: usize
+impl core::fmt::Debug for engine_app::capture::ReplayReport
+pub fn engine_app::capture::ReplayReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_app::capture::ReplayReport
+pub fn engine_app::capture::ReplayReport::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for engine_app::capture::ReplayReport
+impl core::marker::Send for engine_app::capture::ReplayReport
+impl core::marker::Sync for engine_app::capture::ReplayReport
+impl core::marker::Unpin for engine_app::capture::ReplayReport
+impl core::marker::UnsafeUnpin for engine_app::capture::ReplayReport
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::capture::ReplayReport
+impl core::panic::unwind_safe::UnwindSafe for engine_app::capture::ReplayReport
+pub mod engine_app::game_files
+pub enum engine_app::game_files::ConfigSource<'a>
+pub engine_app::game_files::ConfigSource::Archive(&'a engine_asset::pak::Pak, uuid::Uuid)
+pub engine_app::game_files::ConfigSource::Explicit(&'a std::path::Path)
+pub engine_app::game_files::ConfigSource::Installed(&'a std::path::Path)
+pub engine_app::game_files::ConfigSource::User(&'a std::path::Path)
+impl<'a> core::marker::Freeze for engine_app::game_files::ConfigSource<'a>
+impl<'a> core::marker::Send for engine_app::game_files::ConfigSource<'a>
+impl<'a> core::marker::Sync for engine_app::game_files::ConfigSource<'a>
+impl<'a> core::marker::Unpin for engine_app::game_files::ConfigSource<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_app::game_files::ConfigSource<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for engine_app::game_files::ConfigSource<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for engine_app::game_files::ConfigSource<'a>
+pub struct engine_app::game_files::GameFiles
+impl engine_app::game_files::GameFiles
+pub fn engine_app::game_files::GameFiles::new(std::path::PathBuf, core::option::Option<alloc::string::String>) -> Self
+pub fn engine_app::game_files::GameFiles::read<'a>(&self, engine_app::game_files::ConfigSource<'a>) -> std::io::error::Result<alloc::borrow::Cow<'a, [u8]>>
+pub fn engine_app::game_files::GameFiles::read_slot(&self, &std::path::Path) -> std::io::error::Result<alloc::vec::Vec<u8>>
+pub fn engine_app::game_files::GameFiles::write_config(&self, &std::path::Path, &[u8]) -> std::io::error::Result<()>
+pub fn engine_app::game_files::GameFiles::write_slot(&self, &std::path::Path, &[u8]) -> std::io::error::Result<()>
+impl core::marker::Freeze for engine_app::game_files::GameFiles
+impl core::marker::Send for engine_app::game_files::GameFiles
+impl core::marker::Sync for engine_app::game_files::GameFiles
+impl core::marker::Unpin for engine_app::game_files::GameFiles
+impl core::marker::UnsafeUnpin for engine_app::game_files::GameFiles
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::game_files::GameFiles
+impl core::panic::unwind_safe::UnwindSafe for engine_app::game_files::GameFiles
+pub mod engine_app::hot_reload
+pub struct engine_app::hot_reload::PropScene<'registry>
+impl<'registry> engine_app::hot_reload::PropScene<'registry>
+pub fn engine_app::hot_reload::PropScene<'registry>::load(&mut self, &mut engine_ecs::world::World, &mut engine_render::scene::MeshRegistry) -> std::io::error::Result<()>
+pub fn engine_app::hot_reload::PropScene<'registry>::new(&'registry engine_core::reflection::TypeRegistry, std::path::PathBuf, std::path::PathBuf, core::option::Option<std::path::PathBuf>, engine_asset::cache::ImportCache) -> Self
+pub fn engine_app::hot_reload::PropScene<'registry>::poll(&mut self, &mut engine_ecs::world::World, &mut engine_render::scene::MeshRegistry) -> bool
+impl<'registry> core::marker::Freeze for engine_app::hot_reload::PropScene<'registry>
+impl<'registry> core::marker::Send for engine_app::hot_reload::PropScene<'registry>
+impl<'registry> core::marker::Sync for engine_app::hot_reload::PropScene<'registry>
+impl<'registry> core::marker::Unpin for engine_app::hot_reload::PropScene<'registry>
+impl<'registry> core::marker::UnsafeUnpin for engine_app::hot_reload::PropScene<'registry>
+impl<'registry> !core::panic::unwind_safe::RefUnwindSafe for engine_app::hot_reload::PropScene<'registry>
+impl<'registry> !core::panic::unwind_safe::UnwindSafe for engine_app::hot_reload::PropScene<'registry>
+pub struct engine_app::hot_reload::RonReload<T>
+impl<T: serde_core::de::DeserializeOwned> engine_app::hot_reload::RonReload<T>
+pub fn engine_app::hot_reload::RonReload<T>::load(std::path::PathBuf, fn(&T) -> std::io::error::Result<()>) -> std::io::error::Result<(Self, T)>
+pub fn engine_app::hot_reload::RonReload<T>::poll(&mut self, &mut T) -> std::io::error::Result<bool>
+impl<T> core::marker::Freeze for engine_app::hot_reload::RonReload<T>
+impl<T> core::marker::Send for engine_app::hot_reload::RonReload<T>
+impl<T> core::marker::Sync for engine_app::hot_reload::RonReload<T>
+impl<T> core::marker::Unpin for engine_app::hot_reload::RonReload<T>
+impl<T> core::marker::UnsafeUnpin for engine_app::hot_reload::RonReload<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_app::hot_reload::RonReload<T>
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_app::hot_reload::RonReload<T>
+pub struct engine_app::hot_reload::UiDocument
+pub engine_app::hot_reload::UiDocument::styles: engine_ui::style::StyleSheet
+pub engine_app::hot_reload::UiDocument::tree: engine_ui::layout::WidgetTree
+impl core::marker::Freeze for engine_app::hot_reload::UiDocument
+impl core::marker::Send for engine_app::hot_reload::UiDocument
+impl core::marker::Sync for engine_app::hot_reload::UiDocument
+impl core::marker::Unpin for engine_app::hot_reload::UiDocument
+impl core::marker::UnsafeUnpin for engine_app::hot_reload::UiDocument
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::hot_reload::UiDocument
+impl core::panic::unwind_safe::UnwindSafe for engine_app::hot_reload::UiDocument
+pub struct engine_app::hot_reload::UiReload
+impl engine_app::hot_reload::UiReload
+pub fn engine_app::hot_reload::UiReload::load(std::path::PathBuf, std::path::PathBuf) -> std::io::error::Result<(Self, engine_app::hot_reload::UiDocument)>
+pub fn engine_app::hot_reload::UiReload::poll(&mut self, &mut engine_app::hot_reload::UiDocument) -> std::io::error::Result<bool>
+impl core::marker::Freeze for engine_app::hot_reload::UiReload
+impl core::marker::Send for engine_app::hot_reload::UiReload
+impl core::marker::Sync for engine_app::hot_reload::UiReload
+impl core::marker::Unpin for engine_app::hot_reload::UiReload
+impl core::marker::UnsafeUnpin for engine_app::hot_reload::UiReload
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::hot_reload::UiReload
+impl core::panic::unwind_safe::UnwindSafe for engine_app::hot_reload::UiReload
+pub fn engine_app::hot_reload::register_prop_nodes(&mut engine_core::reflection::TypeRegistry)
+pub mod engine_app::physics
+pub use engine_app::physics::BodyKind
+pub use engine_app::physics::Collider
+pub use engine_app::physics::ColliderShape
+pub use engine_app::physics::ContactEvent
+pub use engine_app::physics::KinematicMotion
+pub use engine_app::physics::KinematicMove
+pub use engine_app::physics::PhysicsInterpolation
+pub use engine_app::physics::PhysicsPose
+pub use engine_app::physics::PhysicsWorld
+pub use engine_app::physics::RigidBody
+pub struct engine_app::physics::PhysicsPlugin
+pub engine_app::physics::PhysicsPlugin::gravity: glam::f32::vec3::Vec3
+impl core::default::Default for engine_app::physics::PhysicsPlugin
+pub fn engine_app::physics::PhysicsPlugin::default() -> Self
+impl engine_app::Plugin for engine_app::physics::PhysicsPlugin
+pub fn engine_app::physics::PhysicsPlugin::build(&self, &mut engine_app::App)
+impl core::marker::Freeze for engine_app::physics::PhysicsPlugin
+impl core::marker::Send for engine_app::physics::PhysicsPlugin
+impl core::marker::Sync for engine_app::physics::PhysicsPlugin
+impl core::marker::Unpin for engine_app::physics::PhysicsPlugin
+impl core::marker::UnsafeUnpin for engine_app::physics::PhysicsPlugin
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::physics::PhysicsPlugin
+impl core::panic::unwind_safe::UnwindSafe for engine_app::physics::PhysicsPlugin
+pub mod engine_app::scene
+pub use engine_app::scene::DirectionalLight
+pub use engine_app::scene::HemisphereLight
+pub use engine_app::scene::Mesh
+pub use engine_app::scene::MeshKey
+pub use engine_app::scene::MeshRegistry
+pub use engine_app::scene::PbrMaterial
+pub struct engine_app::scene::Camera
+pub engine_app::scene::Camera::far: f32
+pub engine_app::scene::Camera::near: f32
+pub engine_app::scene::Camera::vertical_fov: f32
+impl core::clone::Clone for engine_app::scene::Camera
+pub fn engine_app::scene::Camera::clone(&self) -> engine_app::scene::Camera
+impl core::cmp::PartialEq for engine_app::scene::Camera
+pub fn engine_app::scene::Camera::eq(&self, &engine_app::scene::Camera) -> bool
+impl core::default::Default for engine_app::scene::Camera
+pub fn engine_app::scene::Camera::default() -> Self
+impl core::fmt::Debug for engine_app::scene::Camera
+pub fn engine_app::scene::Camera::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::Camera
+impl core::marker::StructuralPartialEq for engine_app::scene::Camera
+impl engine_ecs::component::Component for engine_app::scene::Camera where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::scene::Camera
+impl core::marker::Send for engine_app::scene::Camera
+impl core::marker::Sync for engine_app::scene::Camera
+impl core::marker::Unpin for engine_app::scene::Camera
+impl core::marker::UnsafeUnpin for engine_app::scene::Camera
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Camera
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Camera
+pub struct engine_app::scene::NodeMatrix(pub glam::f32::sse2::mat4::Mat4)
+impl core::clone::Clone for engine_app::scene::NodeMatrix
+pub fn engine_app::scene::NodeMatrix::clone(&self) -> engine_app::scene::NodeMatrix
+impl core::fmt::Debug for engine_app::scene::NodeMatrix
+pub fn engine_app::scene::NodeMatrix::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::NodeMatrix
+impl engine_ecs::component::Component for engine_app::scene::NodeMatrix where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::scene::NodeMatrix
+impl core::marker::Send for engine_app::scene::NodeMatrix
+impl core::marker::Sync for engine_app::scene::NodeMatrix
+impl core::marker::Unpin for engine_app::scene::NodeMatrix
+impl core::marker::UnsafeUnpin for engine_app::scene::NodeMatrix
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::NodeMatrix
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::NodeMatrix
+pub struct engine_app::scene::Renderable
+pub engine_app::scene::Renderable::color: [f32; 4]
+pub engine_app::scene::Renderable::mesh: engine_render::scene::MeshKey
+impl core::clone::Clone for engine_app::scene::Renderable
+pub fn engine_app::scene::Renderable::clone(&self) -> engine_app::scene::Renderable
+impl core::cmp::PartialEq for engine_app::scene::Renderable
+pub fn engine_app::scene::Renderable::eq(&self, &engine_app::scene::Renderable) -> bool
+impl core::fmt::Debug for engine_app::scene::Renderable
+pub fn engine_app::scene::Renderable::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::Renderable
+impl core::marker::StructuralPartialEq for engine_app::scene::Renderable
+impl engine_ecs::component::Component for engine_app::scene::Renderable where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::scene::Renderable
+impl core::marker::Send for engine_app::scene::Renderable
+impl core::marker::Sync for engine_app::scene::Renderable
+impl core::marker::Unpin for engine_app::scene::Renderable
+impl core::marker::UnsafeUnpin for engine_app::scene::Renderable
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Renderable
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Renderable
+pub struct engine_app::scene::Transform
+pub engine_app::scene::Transform::rotation: glam::f32::sse2::quat::Quat
+pub engine_app::scene::Transform::scale: glam::f32::vec3::Vec3
+pub engine_app::scene::Transform::translation: glam::f32::vec3::Vec3
+impl core::clone::Clone for engine_app::scene::Transform
+pub fn engine_app::scene::Transform::clone(&self) -> engine_app::scene::Transform
+impl core::cmp::PartialEq for engine_app::scene::Transform
+pub fn engine_app::scene::Transform::eq(&self, &engine_app::scene::Transform) -> bool
+impl core::default::Default for engine_app::scene::Transform
+pub fn engine_app::scene::Transform::default() -> Self
+impl core::fmt::Debug for engine_app::scene::Transform
+pub fn engine_app::scene::Transform::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::Transform
+impl core::marker::StructuralPartialEq for engine_app::scene::Transform
+impl engine_ecs::component::Component for engine_app::scene::Transform where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::scene::Transform
+impl core::marker::Send for engine_app::scene::Transform
+impl core::marker::Sync for engine_app::scene::Transform
+impl core::marker::Unpin for engine_app::scene::Transform
+impl core::marker::UnsafeUnpin for engine_app::scene::Transform
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Transform
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Transform
+#[non_exhaustive] pub enum engine_app::ActionBinding
+pub engine_app::ActionBinding::Key(engine_platform::input::PhysicalKey)
+pub engine_app::ActionBinding::MouseButton(engine_platform::input::MouseButton)
+pub engine_app::ActionBinding::Scroll
+pub engine_app::ActionBinding::TouchButton(u16)
+impl core::clone::Clone for engine_app::ActionBinding
+pub fn engine_app::ActionBinding::clone(&self) -> engine_app::ActionBinding
+impl core::cmp::Eq for engine_app::ActionBinding
+impl core::cmp::PartialEq for engine_app::ActionBinding
+pub fn engine_app::ActionBinding::eq(&self, &engine_app::ActionBinding) -> bool
+impl core::fmt::Debug for engine_app::ActionBinding
+pub fn engine_app::ActionBinding::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_app::ActionBinding
+pub fn engine_app::ActionBinding::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_app::ActionBinding
+impl core::marker::StructuralPartialEq for engine_app::ActionBinding
+impl core::marker::Freeze for engine_app::ActionBinding
+impl core::marker::Send for engine_app::ActionBinding
+impl core::marker::Sync for engine_app::ActionBinding
+impl core::marker::Unpin for engine_app::ActionBinding
+impl core::marker::UnsafeUnpin for engine_app::ActionBinding
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::ActionBinding
+impl core::panic::unwind_safe::UnwindSafe for engine_app::ActionBinding
+#[non_exhaustive] pub enum engine_app::ActionEvent<A>
+pub engine_app::ActionEvent::Pressed(A)
+pub engine_app::ActionEvent::Released(A)
+pub engine_app::ActionEvent::Scroll
+pub engine_app::ActionEvent::Scroll::action: A
+pub engine_app::ActionEvent::Scroll::delta: engine_platform::input::ScrollDelta
+impl<A: core::clone::Clone> core::clone::Clone for engine_app::ActionEvent<A>
+pub fn engine_app::ActionEvent<A>::clone(&self) -> engine_app::ActionEvent<A>
+impl<A: core::cmp::PartialEq> core::cmp::PartialEq for engine_app::ActionEvent<A>
+pub fn engine_app::ActionEvent<A>::eq(&self, &engine_app::ActionEvent<A>) -> bool
+impl<A: core::fmt::Debug> core::fmt::Debug for engine_app::ActionEvent<A>
+pub fn engine_app::ActionEvent<A>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<A: core::marker::Copy> core::marker::Copy for engine_app::ActionEvent<A>
+impl<A> core::marker::StructuralPartialEq for engine_app::ActionEvent<A>
+impl<A> core::marker::Freeze for engine_app::ActionEvent<A> where A: core::marker::Freeze
+impl<A> core::marker::Send for engine_app::ActionEvent<A> where A: core::marker::Send
+impl<A> core::marker::Sync for engine_app::ActionEvent<A> where A: core::marker::Sync
+impl<A> core::marker::Unpin for engine_app::ActionEvent<A> where A: core::marker::Unpin
+impl<A> core::marker::UnsafeUnpin for engine_app::ActionEvent<A> where A: core::marker::UnsafeUnpin
+impl<A> core::panic::unwind_safe::RefUnwindSafe for engine_app::ActionEvent<A> where A: core::panic::unwind_safe::RefUnwindSafe
+impl<A> core::panic::unwind_safe::UnwindSafe for engine_app::ActionEvent<A> where A: core::panic::unwind_safe::UnwindSafe
+#[non_exhaustive] pub enum engine_app::RenderError
+pub engine_app::RenderError::Benchmark(alloc::string::String)
+pub engine_app::RenderError::Graphics(engine_render::drawable::RenderError)
+pub engine_app::RenderError::Platform(engine_platform::error::PlatformError)
+pub engine_app::RenderError::Replay(alloc::string::String)
+impl core::error::Error for engine_app::RenderError
+pub fn engine_app::RenderError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for engine_app::RenderError
+pub fn engine_app::RenderError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_app::RenderError
+pub fn engine_app::RenderError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_app::RenderError
+impl core::marker::Send for engine_app::RenderError
+impl core::marker::Sync for engine_app::RenderError
+impl core::marker::Unpin for engine_app::RenderError
+impl core::marker::UnsafeUnpin for engine_app::RenderError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::RenderError
+impl core::panic::unwind_safe::UnwindSafe for engine_app::RenderError
+pub enum engine_app::ReplayError
+pub engine_app::ReplayError::LiveInputActive
+pub engine_app::ReplayError::StartStepMismatch
+pub engine_app::ReplayError::StartStepMismatch::actual: u64
+pub engine_app::ReplayError::StartStepMismatch::expected: u64
+pub engine_app::ReplayError::StepDurationMismatch
+pub engine_app::ReplayError::UnsupportedVersion(u32)
+impl core::clone::Clone for engine_app::ReplayError
+pub fn engine_app::ReplayError::clone(&self) -> engine_app::ReplayError
+impl core::cmp::Eq for engine_app::ReplayError
+impl core::cmp::PartialEq for engine_app::ReplayError
+pub fn engine_app::ReplayError::eq(&self, &engine_app::ReplayError) -> bool
+impl core::error::Error for engine_app::ReplayError
+impl core::fmt::Debug for engine_app::ReplayError
+pub fn engine_app::ReplayError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_app::ReplayError
+pub fn engine_app::ReplayError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_app::ReplayError
+impl core::marker::Freeze for engine_app::ReplayError
+impl core::marker::Send for engine_app::ReplayError
+impl core::marker::Sync for engine_app::ReplayError
+impl core::marker::Unpin for engine_app::ReplayError
+impl core::marker::UnsafeUnpin for engine_app::ReplayError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::ReplayError
+impl core::panic::unwind_safe::UnwindSafe for engine_app::ReplayError
+pub struct engine_app::ActionState
+pub engine_app::ActionState::held: bool
+pub engine_app::ActionState::pressed: bool
+pub engine_app::ActionState::released: bool
+impl core::clone::Clone for engine_app::ActionState
+pub fn engine_app::ActionState::clone(&self) -> engine_app::ActionState
+impl core::cmp::Eq for engine_app::ActionState
+impl core::cmp::PartialEq for engine_app::ActionState
+pub fn engine_app::ActionState::eq(&self, &engine_app::ActionState) -> bool
+impl core::default::Default for engine_app::ActionState
+pub fn engine_app::ActionState::default() -> engine_app::ActionState
+impl core::fmt::Debug for engine_app::ActionState
+pub fn engine_app::ActionState::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::ActionState
+impl core::marker::StructuralPartialEq for engine_app::ActionState
+impl core::marker::Freeze for engine_app::ActionState
+impl core::marker::Send for engine_app::ActionState
+impl core::marker::Sync for engine_app::ActionState
+impl core::marker::Unpin for engine_app::ActionState
+impl core::marker::UnsafeUnpin for engine_app::ActionState
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::ActionState
+impl core::panic::unwind_safe::UnwindSafe for engine_app::ActionState
+pub struct engine_app::App
+impl engine_app::App
+pub fn engine_app::App::add_plugin<P: engine_app::Plugin>(self, P) -> Self
+pub fn engine_app::App::add_system(&mut self, impl core::ops::function::FnMut(&engine_ecs::world::World, &mut engine_ecs::commands::Commands, &mut engine_app::StepContext, engine_ecs::tick::Tick) + 'static)
+pub fn engine_app::App::insert_resource<T: core::marker::Send + core::marker::Sync + 'static>(&mut self, T) -> core::option::Option<T>
+pub fn engine_app::App::into_simulation(self) -> engine_app::Simulation
+pub fn engine_app::App::new() -> Self
+pub fn engine_app::App::run(self) -> core::result::Result<(), engine_platform::error::PlatformError>
+pub fn engine_app::App::run_recorded(self) -> core::result::Result<engine_app::InputRecording, engine_platform::error::PlatformError>
+pub fn engine_app::App::run_rendered(self, [f64; 4]) -> core::result::Result<(), engine_app::RenderError>
+pub fn engine_app::App::run_scene(self, engine_render::scene::MeshRegistry, [f64; 4]) -> core::result::Result<(), engine_app::RenderError>
+pub fn engine_app::App::run_scene_benchmark(self, engine_render::scene::MeshRegistry, [f64; 4], alloc::string::String) -> core::result::Result<engine_app::BenchmarkReport, engine_app::RenderError>
+pub fn engine_app::App::run_scene_captured(self, engine_render::scene::MeshRegistry, [f64; 4], engine_app::capture::CaptureLimit) -> core::result::Result<engine_app::capture::FrameCapture, engine_app::RenderError>
+pub fn engine_app::App::run_scene_replay(self, engine_render::scene::MeshRegistry, [f64; 4], engine_app::InputRecording, usize, core::option::Option<engine_app::capture::CaptureLimit>) -> core::result::Result<engine_app::capture::ReplayReport, engine_app::RenderError>
+pub fn engine_app::App::run_scene_with_refresh(self, engine_render::scene::MeshRegistry, [f64; 4], impl core::ops::function::FnMut(&mut engine_ecs::world::World, &mut engine_render::scene::MeshRegistry) -> bool) -> core::result::Result<(), engine_app::RenderError>
+pub fn engine_app::App::schedule_mut(&mut self) -> &mut engine_ecs::schedule::Schedule<engine_app::StepContext>
+pub fn engine_app::App::set_input_actions<A: core::marker::Copy + core::cmp::Eq + core::marker::Send + core::marker::Sync + 'static>(&mut self, engine_app::InputActions<A>, impl core::ops::function::FnMut(&engine_platform::input::InputEvent, &mut engine_app::InputActions<A>, &mut engine_ecs::resources::Resources) -> bool + 'static)
+pub fn engine_app::App::with_canvas(self, impl core::ops::function::FnMut(&engine_ecs::world::World, engine_render::canvas::Viewport, &mut engine_render::resources::ResourceTable, &mut engine_render::canvas::Canvas) -> core::result::Result<(), engine_render::resources::ResourceError> + 'static) -> Self
+pub fn engine_app::App::with_directional_light(self, engine_render::scene::DirectionalLight) -> Self
+pub fn engine_app::App::with_fixed_step(self, engine_app::FixedStep) -> Self
+pub fn engine_app::App::with_hemisphere_light(self, engine_render::scene::HemisphereLight) -> Self
+pub fn engine_app::App::with_scene_shader_directory(self, std::path::PathBuf) -> Self
+pub fn engine_app::App::with_skybox(self) -> Self
+pub fn engine_app::App::with_window(self, engine_platform::window::WindowDesc) -> Self
+pub fn engine_app::App::world_mut(&mut self) -> &mut engine_ecs::world::World
+impl core::default::Default for engine_app::App
+pub fn engine_app::App::default() -> Self
+impl core::marker::Freeze for engine_app::App
+impl !core::marker::Send for engine_app::App
+impl !core::marker::Sync for engine_app::App
+impl core::marker::Unpin for engine_app::App
+impl core::marker::UnsafeUnpin for engine_app::App
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_app::App
+impl !core::panic::unwind_safe::UnwindSafe for engine_app::App
+pub struct engine_app::BenchmarkReport
+impl engine_app::BenchmarkReport
+pub fn engine_app::BenchmarkReport::passed(&self) -> bool
+impl core::fmt::Debug for engine_app::BenchmarkReport
+pub fn engine_app::BenchmarkReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_app::BenchmarkReport
+pub fn engine_app::BenchmarkReport::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl core::marker::Freeze for engine_app::BenchmarkReport
+impl core::marker::Send for engine_app::BenchmarkReport
+impl core::marker::Sync for engine_app::BenchmarkReport
+impl core::marker::Unpin for engine_app::BenchmarkReport
+impl core::marker::UnsafeUnpin for engine_app::BenchmarkReport
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::BenchmarkReport
+impl core::panic::unwind_safe::UnwindSafe for engine_app::BenchmarkReport
+pub struct engine_app::FixedStep
+impl engine_app::FixedStep
+pub fn engine_app::FixedStep::new(core::time::Duration, core::num::nonzero::NonZeroU32) -> Self
+impl core::clone::Clone for engine_app::FixedStep
+pub fn engine_app::FixedStep::clone(&self) -> engine_app::FixedStep
+impl core::default::Default for engine_app::FixedStep
+pub fn engine_app::FixedStep::default() -> Self
+impl core::fmt::Debug for engine_app::FixedStep
+pub fn engine_app::FixedStep::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::FixedStep
+impl core::marker::Freeze for engine_app::FixedStep
+impl core::marker::Send for engine_app::FixedStep
+impl core::marker::Sync for engine_app::FixedStep
+impl core::marker::Unpin for engine_app::FixedStep
+impl core::marker::UnsafeUnpin for engine_app::FixedStep
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::FixedStep
+impl core::panic::unwind_safe::UnwindSafe for engine_app::FixedStep
+pub struct engine_app::InputActions<A>
+impl<A: core::marker::Copy + core::cmp::Eq> engine_app::InputActions<A>
+pub fn engine_app::InputActions<A>::begin_step(&mut self)
+pub fn engine_app::InputActions<A>::events(&self) -> &[engine_app::ActionEvent<A>]
+pub fn engine_app::InputActions<A>::pop_context(&mut self) -> core::option::Option<engine_app::InputContext<A>>
+pub fn engine_app::InputActions<A>::press_touch_button(&mut self, &engine_platform::input::InputEvent, u16)
+pub fn engine_app::InputActions<A>::push_context(&mut self, engine_app::InputContext<A>)
+pub fn engine_app::InputActions<A>::route(&mut self, &engine_platform::input::InputEvent, bool)
+pub fn engine_app::InputActions<A>::state(&self, A) -> engine_app::ActionState
+impl<A> core::default::Default for engine_app::InputActions<A>
+pub fn engine_app::InputActions<A>::default() -> Self
+impl<A> core::marker::Freeze for engine_app::InputActions<A>
+impl<A> core::marker::Send for engine_app::InputActions<A> where A: core::marker::Send
+impl<A> core::marker::Sync for engine_app::InputActions<A> where A: core::marker::Sync
+impl<A> core::marker::Unpin for engine_app::InputActions<A> where A: core::marker::Unpin
+impl<A> core::marker::UnsafeUnpin for engine_app::InputActions<A>
+impl<A> core::panic::unwind_safe::RefUnwindSafe for engine_app::InputActions<A> where A: core::panic::unwind_safe::RefUnwindSafe
+impl<A> core::panic::unwind_safe::UnwindSafe for engine_app::InputActions<A> where A: core::panic::unwind_safe::UnwindSafe
+pub struct engine_app::InputContext<A>
+impl<A> engine_app::InputContext<A>
+pub fn engine_app::InputContext<A>::bind(self, engine_app::ActionBinding, A) -> Self
+pub fn engine_app::InputContext<A>::modal(self) -> Self
+impl<A> core::default::Default for engine_app::InputContext<A>
+pub fn engine_app::InputContext<A>::default() -> Self
+impl<A> core::marker::Freeze for engine_app::InputContext<A>
+impl<A> core::marker::Send for engine_app::InputContext<A> where A: core::marker::Send
+impl<A> core::marker::Sync for engine_app::InputContext<A> where A: core::marker::Sync
+impl<A> core::marker::Unpin for engine_app::InputContext<A> where A: core::marker::Unpin
+impl<A> core::marker::UnsafeUnpin for engine_app::InputContext<A>
+impl<A> core::panic::unwind_safe::RefUnwindSafe for engine_app::InputContext<A> where A: core::panic::unwind_safe::RefUnwindSafe
+impl<A> core::panic::unwind_safe::UnwindSafe for engine_app::InputContext<A> where A: core::panic::unwind_safe::UnwindSafe
+pub struct engine_app::InputRecording
+impl engine_app::InputRecording
+pub fn engine_app::InputRecording::step_count(&self) -> usize
+impl core::clone::Clone for engine_app::InputRecording
+pub fn engine_app::InputRecording::clone(&self) -> engine_app::InputRecording
+impl core::cmp::PartialEq for engine_app::InputRecording
+pub fn engine_app::InputRecording::eq(&self, &engine_app::InputRecording) -> bool
+impl core::fmt::Debug for engine_app::InputRecording
+pub fn engine_app::InputRecording::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_app::InputRecording
+impl serde_core::ser::Serialize for engine_app::InputRecording
+pub fn engine_app::InputRecording::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_app::InputRecording
+pub fn engine_app::InputRecording::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_app::InputRecording
+impl core::marker::Send for engine_app::InputRecording
+impl core::marker::Sync for engine_app::InputRecording
+impl core::marker::Unpin for engine_app::InputRecording
+impl core::marker::UnsafeUnpin for engine_app::InputRecording
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::InputRecording
+impl core::panic::unwind_safe::UnwindSafe for engine_app::InputRecording
+pub struct engine_app::Simulation
+impl engine_app::Simulation
+pub fn engine_app::Simulation::advance(&mut self, core::time::Duration) -> u32
+pub fn engine_app::Simulation::finish_recording(&mut self) -> core::option::Option<engine_app::InputRecording>
+pub fn engine_app::Simulation::interpolation_alpha(&self) -> f32
+pub fn engine_app::Simulation::queue_input(&mut self, impl core::iter::traits::collect::IntoIterator<Item = engine_platform::input::InputEvent>)
+pub fn engine_app::Simulation::replay(&mut self, &engine_app::InputRecording) -> core::result::Result<(), engine_app::ReplayError>
+pub fn engine_app::Simulation::resources(&self) -> &engine_ecs::resources::Resources
+pub fn engine_app::Simulation::start_recording(&mut self) -> bool
+pub fn engine_app::Simulation::world(&self) -> &engine_ecs::world::World
+pub fn engine_app::Simulation::world_mut(&mut self) -> &mut engine_ecs::world::World
+impl core::default::Default for engine_app::Simulation
+pub fn engine_app::Simulation::default() -> engine_app::Simulation
+impl core::marker::Freeze for engine_app::Simulation
+impl !core::marker::Send for engine_app::Simulation
+impl !core::marker::Sync for engine_app::Simulation
+impl core::marker::Unpin for engine_app::Simulation
+impl core::marker::UnsafeUnpin for engine_app::Simulation
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_app::Simulation
+impl !core::panic::unwind_safe::UnwindSafe for engine_app::Simulation
+pub struct engine_app::StepContext
+impl engine_app::StepContext
+pub fn engine_app::StepContext::actions<A: 'static>(&self) -> core::option::Option<&engine_app::InputActions<A>>
+pub fn engine_app::StepContext::actions_mut<A: 'static>(&mut self) -> core::option::Option<&mut engine_app::InputActions<A>>
+pub fn engine_app::StepContext::delta(&self) -> core::time::Duration
+pub fn engine_app::StepContext::index(&self) -> u64
+pub fn engine_app::StepContext::input(&self) -> &[engine_platform::input::InputEvent]
+pub fn engine_app::StepContext::resources(&self) -> &engine_ecs::resources::Resources
+pub fn engine_app::StepContext::resources_mut(&mut self) -> &mut engine_ecs::resources::Resources
+impl engine_app::StepContext
+pub fn engine_app::StepContext::step_physics(&mut self, &engine_ecs::world::World, &mut engine_ecs::commands::Commands)
+impl core::default::Default for engine_app::StepContext
+pub fn engine_app::StepContext::default() -> engine_app::StepContext
+impl core::marker::Freeze for engine_app::StepContext
+impl core::marker::Send for engine_app::StepContext
+impl core::marker::Sync for engine_app::StepContext
+impl core::marker::Unpin for engine_app::StepContext
+impl core::marker::UnsafeUnpin for engine_app::StepContext
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_app::StepContext
+impl !core::panic::unwind_safe::UnwindSafe for engine_app::StepContext
+pub trait engine_app::Plugin
+pub fn engine_app::Plugin::build(&self, &mut engine_app::App)
+impl engine_app::Plugin for engine_app::physics::PhysicsPlugin
+pub fn engine_app::physics::PhysicsPlugin::build(&self, &mut engine_app::App)

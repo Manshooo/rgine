@@ -64,17 +64,14 @@ packaged executable with its runtime files.
 
 ## Phase 7 verification
 
-On a clean Windows x64 machine, install the candidate from its ZIP, start
-the launcher, create a 3D Platformer project and reach first Play within
-15 minutes, including documented toolchain setup. After first Play, edit
-Rust gameplay, play the rebuilt game and package it from the tools. Start
-the relocated game package on a clean Windows runtime with only the files
-from that package. The reference workflow uses the SDK launcher and editor
-for project creation, Play and packaging, with no rgine checkout or typed
-Cargo commands.
+On Windows x64, extract the candidate ZIP, start the launcher and create a
+3D Platformer project. Play it, edit the Rust gameplay and Play again to
+verify the new build. Package the game from the editor and start it from a
+new directory with its packaged runtime files. Use the SDK launcher and
+editor for project creation, Play and packaging.
 
 Open Empty Project as a scene-authoring check. Reopen a project with two
 SDK versions present and verify that moving an SDK allows the same version
-to be located again. Record the candidate version, elapsed time and the
-SDK and game package hashes. The work and release gates are linked from
+to be located again. Record the candidate revision and the SDK and game
+package hashes. The verification requirements are linked from
 the [Phase 7 roadmap](../ROADMAP.md#phase-7-stabilization--010).

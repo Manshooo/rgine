@@ -1,0 +1,25 @@
+pub mod engine_audio
+pub struct engine_audio::Audio(_)
+impl engine_audio::Audio
+pub fn engine_audio::Audio::open() -> std::io::error::Result<Self>
+pub fn engine_audio::Audio::play(&mut self, &[&engine_audio::Clip]) -> std::io::error::Result<()>
+impl !core::marker::Freeze for engine_audio::Audio
+impl core::marker::Send for engine_audio::Audio
+impl core::marker::Sync for engine_audio::Audio
+impl core::marker::Unpin for engine_audio::Audio
+impl core::marker::UnsafeUnpin for engine_audio::Audio
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_audio::Audio
+impl !core::panic::unwind_safe::UnwindSafe for engine_audio::Audio
+pub struct engine_audio::Clip(_)
+impl engine_audio::Clip
+pub fn engine_audio::Clip::from_wav(&[u8]) -> std::io::error::Result<Self>
+impl core::clone::Clone for engine_audio::Clip
+pub fn engine_audio::Clip::clone(&self) -> engine_audio::Clip
+impl core::marker::Freeze for engine_audio::Clip
+impl core::marker::Send for engine_audio::Clip
+impl core::marker::Sync for engine_audio::Clip
+impl core::marker::Unpin for engine_audio::Clip
+impl core::marker::UnsafeUnpin for engine_audio::Clip
+impl core::panic::unwind_safe::RefUnwindSafe for engine_audio::Clip
+impl core::panic::unwind_safe::UnwindSafe for engine_audio::Clip
+pub const engine_audio::VERSION: &str

@@ -258,7 +258,7 @@ impl<'registry> Hierarchy<'registry> {
         self.panel_offset = 0;
     }
 
-    fn act(&mut self, action: Action) -> Result<(), String> {
+    pub(crate) fn act(&mut self, action: Action) -> Result<(), String> {
         self.notice.clear();
         let selected = self.document.selected;
         match action {

@@ -120,6 +120,7 @@ struct Prepared {
     state: Hud,
     hud: UiDrawList,
     foreground: Option<UiDrawList>,
+    has_counter: bool,
 }
 
 pub struct Overlay {
@@ -293,11 +294,21 @@ impl Overlay {
         self.prepared = Some(Prepared {
             viewport,
             state,
+            has_counter: has_counter(&hud),
             hud: UiDrawList::prepare(hud),
             foreground,
         });
         interaction.dirty = false;
         Ok(())
+    }
+
+    pub(crate) fn rendered_hud(&self) -> Option<(usize, usize, bool)> {
+        let prepared = self.prepared.as_ref().filter(|view| view.has_counter)?;
+        Some((
+            prepared.state.coins,
+            prepared.state.total,
+            prepared.state.paused && prepared.foreground.is_some(),
+        ))
     }
 
     fn hud_assets(&self) -> (&WidgetTree, &StyleSheet) {
@@ -307,6 +318,15 @@ impl Overlay {
         }
         (&self.hud, &self.styles)
     }
+}
+
+fn has_counter(node: &geometry::WidgetBox<'_, '_>) -> bool {
+    (node.styled.widget.binding() == Some("coins")
+        && node
+            .text
+            .as_ref()
+            .is_some_and(|text| text.layout.size[0] > 0.0))
+        || node.children.iter().any(has_counter)
 }
 
 fn resource_error(error: impl std::fmt::Display) -> ResourceError {

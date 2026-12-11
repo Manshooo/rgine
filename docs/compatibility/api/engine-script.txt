@@ -1,0 +1,2 @@
+pub mod engine_script
+pub const engine_script::VERSION: &str

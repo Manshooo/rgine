@@ -124,8 +124,9 @@ See [ADR 0044](adr/0044-game-configuration-and-saves.md).
 ## Phase 7. Stabilization / 0.1.0
 Performance, diagnostics, docs, release automation, regression game.
 
-- public API surface and schema snapshot checks in CI, enforcing ADR 0005;
-- workspace examples built in CI.
+- Public Rust API and persisted schema checks in CI under [ADR 0005](adr/0005-compatibility-policy.md). [#107](https://github.com/Manshooo/rgine/issues/107), [#127](https://github.com/Manshooo/rgine/issues/127)
+- A packaged platformer replay verifies movement, coin pickup, HUD, pause, resume and respawn. [#109](https://github.com/Manshooo/rgine/issues/109)
+- CI enforces the seven [iteration budgets](#iteration-budgets) and retains the measurements. [#108](https://github.com/Manshooo/rgine/issues/108)
 
 ### Installed SDK for 0.1.0
 
@@ -141,13 +142,10 @@ toolchain. [ADR 0048](adr/0048-installed-sdk.md) defines the SDK contract.
    [#204](https://github.com/Manshooo/rgine/issues/204)
 3. Retain the SDK and game packages from one candidate revision with their
    checksums. [#128](https://github.com/Manshooo/rgine/issues/128)
-4. Time ZIP extraction through first Play on a clean Windows machine,
-   including toolchain setup. Verify a Rust edit and a relocated game
-   package. Publish the verified candidate.
-   [#111](https://github.com/Manshooo/rgine/issues/111)
-   [#112](https://github.com/Manshooo/rgine/issues/112)
 
-**Exit**: quickstart from empty machine to playable project in <= 15 minutes.
+**Exit**: the installed Windows SDK opens a generated project and produces a
+runnable package. CI verifies compatibility, the packaged platformer route and
+the iteration budgets.
 
 ## Engine development after 0.1
 

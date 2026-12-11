@@ -87,6 +87,73 @@ jobs:
         with:
           command: check all
 
+  schema-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - name: Compare persisted data schemas
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: |
+          python .github/scripts/check-compatibility-test.py
+          python .github/scripts/check-compatibility.py schema --against "$BASE_REVISION"
+      - name: Verify supported migrations and round-trips
+        run: |
+          cargo test --locked -p engine-cli --test project_migrate
+          cargo test --locked -p engine-scene --test persistence --test compiled_scene
+
+  rust-api-compatibility:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-05-29
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: '. -> target/api-snapshots'
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: cargo +stable install cargo-public-api --version 0.53.0 --locked
+      - name: Compare public Rust APIs
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+        run: python .github/scripts/check-compatibility.py api --against $env:BASE_REVISION
+
+  platformer-stabilization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - name: Install desktop fixture dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev mesa-vulkan-drivers xauth xvfb
+      - name: Run the packaged platformer route and iteration budgets
+        env:
+          WGPU_BACKEND: vulkan
+        run: |
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)"
+          test -f "$VK_DRIVER_FILES"
+          xvfb-run -a -s "-screen 0 1280x800x24" python .github/scripts/check-phase7.py target/phase7-evidence
+      - name: Retain timing and package evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase7-linux-x64-${{ github.sha }}
+          path: target/phase7-evidence
+          if-no-files-found: warn
+
   android:
     runs-on: ubuntu-latest
     steps:

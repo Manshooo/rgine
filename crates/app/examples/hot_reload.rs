@@ -12,6 +12,7 @@ use engine_app::{
 use engine_asset::ImportCache;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    engine_app::core::init_logging();
     const USAGE: &str =
         "usage: hot_reload <scene.ron> <model.gltf> [base-color.ktx2] [--shaders <directory>]";
     let mut arguments = std::env::args_os().skip(1);

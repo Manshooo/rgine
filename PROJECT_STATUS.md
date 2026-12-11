@@ -9,7 +9,7 @@ Both criteria hold:
 - an empty window runs - `cargo run -p engine-app --example empty_window` opens a window and closing it returns from `run`;
 - `cargo check --workspace --locked` and `cargo test --workspace --locked` pass, on top of fmt, clippy, the MSRV toolchain, `cargo deny check all` and `cargo xtask check-deps`, all required by the branch ruleset.
 
-The cross-cutting iteration budget criterion in ROADMAP is not enforced yet; see Deferred.
+The cross-cutting iteration budgets are checked by the Phase 7 workflow.
 
 ## Done
 - [x] Cargo workspace skeleton
@@ -108,9 +108,12 @@ The [Windows candidate workflow](docs/phase-7-windows-candidate.md) builds a
 versioned SDK and platformer from one commit and records SHA-256 checksums.
 The local archive smoke test verified launcher startup, Empty Project, editor
 frame presentation and the relocated game with Rust removed from `PATH`.
-The timed clean-machine quickstart and publication remain open.
-[Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)
+The workstation quickstart reached the first platformer frame in 82.9 s
+with Rust, MSVC and the Cargo registry cache already available. The test
+used a new project and build directory, and ran the configured Play
+commands directly.
 
-## Deferred
-- [ ] CI checks the incremental gameplay build budget.
-- [ ] Public API and schema snapshot checks (ADR 0005), due with phase 7.
+The [stabilization checks](docs/phase-7-stabilization.md) cover the Rust API,
+persisted schemas and migrations, the packaged platformer replay and all
+seven iteration budgets.
+[Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)

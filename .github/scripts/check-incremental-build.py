@@ -34,6 +34,7 @@ def main():
 
     median = statistics.median(samples)
     print(f"Median incremental gameplay build took {median:.3f} s", flush=True)
+    print(f"incremental-gameplay-build: {median * 1000:.3f} ms (budget < {BUDGET_SECONDS * 1000:g} ms)", flush=True)
     if median >= BUDGET_SECONDS:
         raise SystemExit(f"Median incremental gameplay build must be under {BUDGET_SECONDS:g} s")
 

@@ -1,0 +1,762 @@
+pub mod engine_ui
+pub mod engine_ui::canvas
+pub struct engine_ui::canvas::UiDrawList
+impl engine_ui::canvas::UiDrawList
+pub fn engine_ui::canvas::UiDrawList::draw(&self, &mut engine_render::canvas::Canvas, engine_render::canvas::Viewport, &mut engine_ui::text::canvas::GlyphFrame<'_>, impl core::ops::function::FnMut(&str) -> core::option::Option<engine_render::resources::sampled::SampledGroupHandle>) -> core::result::Result<(), engine_ui::text::canvas::GlyphAtlasError>
+pub fn engine_ui::canvas::UiDrawList::prepare(engine_ui::geometry::WidgetBox<'_, '_>) -> Self
+impl core::marker::Freeze for engine_ui::canvas::UiDrawList
+impl core::marker::Send for engine_ui::canvas::UiDrawList
+impl core::marker::Sync for engine_ui::canvas::UiDrawList
+impl core::marker::Unpin for engine_ui::canvas::UiDrawList
+impl core::marker::UnsafeUnpin for engine_ui::canvas::UiDrawList
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::canvas::UiDrawList
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::canvas::UiDrawList
+pub mod engine_ui::geometry
+#[non_exhaustive] pub enum engine_ui::geometry::GeometryError
+pub engine_ui::geometry::GeometryError::InvalidImage(alloc::string::String)
+pub engine_ui::geometry::GeometryError::InvalidViewport
+pub engine_ui::geometry::GeometryError::InvalidWidget(alloc::string::String)
+pub engine_ui::geometry::GeometryError::Layout(alloc::string::String)
+pub engine_ui::geometry::GeometryError::Text
+pub engine_ui::geometry::GeometryError::Text::source: engine_ui::text::TextError
+pub engine_ui::geometry::GeometryError::Text::widget: alloc::string::String
+impl core::clone::Clone for engine_ui::geometry::GeometryError
+pub fn engine_ui::geometry::GeometryError::clone(&self) -> engine_ui::geometry::GeometryError
+impl core::cmp::Eq for engine_ui::geometry::GeometryError
+impl core::cmp::PartialEq for engine_ui::geometry::GeometryError
+pub fn engine_ui::geometry::GeometryError::eq(&self, &engine_ui::geometry::GeometryError) -> bool
+impl core::error::Error for engine_ui::geometry::GeometryError
+pub fn engine_ui::geometry::GeometryError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for engine_ui::geometry::GeometryError
+pub fn engine_ui::geometry::GeometryError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ui::geometry::GeometryError
+pub fn engine_ui::geometry::GeometryError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::geometry::GeometryError
+impl core::marker::Freeze for engine_ui::geometry::GeometryError
+impl core::marker::Send for engine_ui::geometry::GeometryError
+impl core::marker::Sync for engine_ui::geometry::GeometryError
+impl core::marker::Unpin for engine_ui::geometry::GeometryError
+impl core::marker::UnsafeUnpin for engine_ui::geometry::GeometryError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::geometry::GeometryError
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::geometry::GeometryError
+pub struct engine_ui::geometry::Rect
+pub engine_ui::geometry::Rect::origin: [f32; 2]
+pub engine_ui::geometry::Rect::size: [f32; 2]
+impl engine_ui::geometry::Rect
+pub fn engine_ui::geometry::Rect::contains(self, [f32; 2]) -> bool
+pub fn engine_ui::geometry::Rect::physical(self, f32) -> Self
+impl core::clone::Clone for engine_ui::geometry::Rect
+pub fn engine_ui::geometry::Rect::clone(&self) -> engine_ui::geometry::Rect
+impl core::cmp::PartialEq for engine_ui::geometry::Rect
+pub fn engine_ui::geometry::Rect::eq(&self, &engine_ui::geometry::Rect) -> bool
+impl core::fmt::Debug for engine_ui::geometry::Rect
+pub fn engine_ui::geometry::Rect::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::geometry::Rect
+impl core::marker::StructuralPartialEq for engine_ui::geometry::Rect
+impl core::marker::Freeze for engine_ui::geometry::Rect
+impl core::marker::Send for engine_ui::geometry::Rect
+impl core::marker::Sync for engine_ui::geometry::Rect
+impl core::marker::Unpin for engine_ui::geometry::Rect
+impl core::marker::UnsafeUnpin for engine_ui::geometry::Rect
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::geometry::Rect
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::geometry::Rect
+pub struct engine_ui::geometry::TextPlacement
+pub engine_ui::geometry::TextPlacement::layout: engine_ui::text::TextLayout
+pub engine_ui::geometry::TextPlacement::origin: [f32; 2]
+impl core::fmt::Debug for engine_ui::geometry::TextPlacement
+pub fn engine_ui::geometry::TextPlacement::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ui::geometry::TextPlacement
+impl core::marker::Send for engine_ui::geometry::TextPlacement
+impl core::marker::Sync for engine_ui::geometry::TextPlacement
+impl core::marker::Unpin for engine_ui::geometry::TextPlacement
+impl core::marker::UnsafeUnpin for engine_ui::geometry::TextPlacement
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::geometry::TextPlacement
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::geometry::TextPlacement
+pub struct engine_ui::geometry::WidgetBox<'style, 'tree>
+pub engine_ui::geometry::WidgetBox::bounds: engine_ui::geometry::Rect
+pub engine_ui::geometry::WidgetBox::children: alloc::vec::Vec<engine_ui::geometry::WidgetBox<'style, 'tree>>
+pub engine_ui::geometry::WidgetBox::content: engine_ui::geometry::Rect
+pub engine_ui::geometry::WidgetBox::styled: &'style engine_ui::StyledWidget<'tree>
+pub engine_ui::geometry::WidgetBox::text: core::option::Option<engine_ui::geometry::TextPlacement>
+impl<'style, 'tree> core::fmt::Debug for engine_ui::geometry::WidgetBox<'style, 'tree>
+pub fn engine_ui::geometry::WidgetBox<'style, 'tree>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'style, 'tree> core::marker::Freeze for engine_ui::geometry::WidgetBox<'style, 'tree>
+impl<'style, 'tree> core::marker::Send for engine_ui::geometry::WidgetBox<'style, 'tree>
+impl<'style, 'tree> core::marker::Sync for engine_ui::geometry::WidgetBox<'style, 'tree>
+impl<'style, 'tree> core::marker::Unpin for engine_ui::geometry::WidgetBox<'style, 'tree>
+impl<'style, 'tree> core::marker::UnsafeUnpin for engine_ui::geometry::WidgetBox<'style, 'tree>
+impl<'style, 'tree> !core::panic::unwind_safe::RefUnwindSafe for engine_ui::geometry::WidgetBox<'style, 'tree>
+impl<'style, 'tree> !core::panic::unwind_safe::UnwindSafe for engine_ui::geometry::WidgetBox<'style, 'tree>
+pub fn engine_ui::geometry::layout<'style, 'tree>(&'style engine_ui::StyledWidget<'tree>, [f32; 2], &engine_ui::text::FontBook, impl core::ops::function::FnMut(&str) -> core::option::Option<[f32; 2]>) -> core::result::Result<engine_ui::geometry::WidgetBox<'style, 'tree>, engine_ui::geometry::GeometryError>
+pub fn engine_ui::geometry::layout_with_text<'style, 'tree>(&'style engine_ui::StyledWidget<'tree>, [f32; 2], &engine_ui::text::FontBook, impl core::ops::function::FnMut(&str) -> core::option::Option<[f32; 2]>, impl core::ops::function::FnMut(&str) -> core::option::Option<&'style str>) -> core::result::Result<engine_ui::geometry::WidgetBox<'style, 'tree>, engine_ui::geometry::GeometryError>
+pub mod engine_ui::input
+pub enum engine_ui::input::InputResult<A>
+pub engine_ui::input::InputResult::Action(A)
+pub engine_ui::input::InputResult::Consumed
+pub engine_ui::input::InputResult::Ignored
+impl<A> engine_ui::input::InputResult<A>
+pub fn engine_ui::input::InputResult<A>::consumed(&self) -> bool
+impl<A: core::clone::Clone> core::clone::Clone for engine_ui::input::InputResult<A>
+pub fn engine_ui::input::InputResult<A>::clone(&self) -> engine_ui::input::InputResult<A>
+impl<A: core::cmp::Eq> core::cmp::Eq for engine_ui::input::InputResult<A>
+impl<A: core::cmp::PartialEq> core::cmp::PartialEq for engine_ui::input::InputResult<A>
+pub fn engine_ui::input::InputResult<A>::eq(&self, &engine_ui::input::InputResult<A>) -> bool
+impl<A: core::fmt::Debug> core::fmt::Debug for engine_ui::input::InputResult<A>
+pub fn engine_ui::input::InputResult<A>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<A: core::marker::Copy> core::marker::Copy for engine_ui::input::InputResult<A>
+impl<A> core::marker::StructuralPartialEq for engine_ui::input::InputResult<A>
+impl<A> core::marker::Freeze for engine_ui::input::InputResult<A> where A: core::marker::Freeze
+impl<A> core::marker::Send for engine_ui::input::InputResult<A> where A: core::marker::Send
+impl<A> core::marker::Sync for engine_ui::input::InputResult<A> where A: core::marker::Sync
+impl<A> core::marker::Unpin for engine_ui::input::InputResult<A> where A: core::marker::Unpin
+impl<A> core::marker::UnsafeUnpin for engine_ui::input::InputResult<A> where A: core::marker::UnsafeUnpin
+impl<A> core::panic::unwind_safe::RefUnwindSafe for engine_ui::input::InputResult<A> where A: core::panic::unwind_safe::RefUnwindSafe
+impl<A> core::panic::unwind_safe::UnwindSafe for engine_ui::input::InputResult<A> where A: core::panic::unwind_safe::UnwindSafe
+pub struct engine_ui::input::UiInput<A>
+impl<A: core::marker::Copy + core::cmp::Eq> engine_ui::input::UiInput<A>
+pub fn engine_ui::input::UiInput<A>::reset(&mut self)
+pub fn engine_ui::input::UiInput<A>::route(&mut self, &engine_platform::input::InputEvent) -> engine_ui::input::InputResult<A>
+pub fn engine_ui::input::UiInput<A>::set_layout(&mut self, &engine_ui::geometry::WidgetBox<'_, '_>, f32, impl core::ops::function::FnMut(&[usize], &str) -> core::option::Option<A>)
+pub fn engine_ui::input::UiInput<A>::state(&self, &[usize]) -> engine_ui::WidgetState
+impl<A> core::default::Default for engine_ui::input::UiInput<A>
+pub fn engine_ui::input::UiInput<A>::default() -> Self
+impl<A> core::marker::Freeze for engine_ui::input::UiInput<A> where A: core::marker::Freeze
+impl<A> core::marker::Send for engine_ui::input::UiInput<A> where A: core::marker::Send
+impl<A> core::marker::Sync for engine_ui::input::UiInput<A> where A: core::marker::Sync
+impl<A> core::marker::Unpin for engine_ui::input::UiInput<A> where A: core::marker::Unpin
+impl<A> core::marker::UnsafeUnpin for engine_ui::input::UiInput<A> where A: core::marker::UnsafeUnpin
+impl<A> core::panic::unwind_safe::RefUnwindSafe for engine_ui::input::UiInput<A> where A: core::panic::unwind_safe::RefUnwindSafe
+impl<A> core::panic::unwind_safe::UnwindSafe for engine_ui::input::UiInput<A> where A: core::panic::unwind_safe::UnwindSafe
+pub mod engine_ui::text
+pub mod engine_ui::text::canvas
+#[non_exhaustive] pub enum engine_ui::text::canvas::GlyphAtlasError
+pub engine_ui::text::canvas::GlyphAtlasError::FrameFull
+pub engine_ui::text::canvas::GlyphAtlasError::GlyphTooLarge
+pub engine_ui::text::canvas::GlyphAtlasError::GlyphTooLarge::glyph: u32
+pub engine_ui::text::canvas::GlyphAtlasError::GlyphTooLarge::page_side: u32
+pub engine_ui::text::canvas::GlyphAtlasError::InvalidCapacity
+pub engine_ui::text::canvas::GlyphAtlasError::InvalidDraw
+pub engine_ui::text::canvas::GlyphAtlasError::Outline
+pub engine_ui::text::canvas::GlyphAtlasError::Outline::glyph: u32
+pub engine_ui::text::canvas::GlyphAtlasError::Outline::message: alloc::string::String
+pub engine_ui::text::canvas::GlyphAtlasError::Outline::source: alloc::string::String
+pub engine_ui::text::canvas::GlyphAtlasError::Resource(engine_render::resources::ResourceError)
+impl core::convert::From<engine_render::resources::ResourceError> for engine_ui::text::canvas::GlyphAtlasError
+pub fn engine_ui::text::canvas::GlyphAtlasError::from(engine_render::resources::ResourceError) -> Self
+impl core::error::Error for engine_ui::text::canvas::GlyphAtlasError
+pub fn engine_ui::text::canvas::GlyphAtlasError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for engine_ui::text::canvas::GlyphAtlasError
+pub fn engine_ui::text::canvas::GlyphAtlasError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ui::text::canvas::GlyphAtlasError
+pub fn engine_ui::text::canvas::GlyphAtlasError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ui::text::canvas::GlyphAtlasError
+impl core::marker::Send for engine_ui::text::canvas::GlyphAtlasError
+impl core::marker::Sync for engine_ui::text::canvas::GlyphAtlasError
+impl core::marker::Unpin for engine_ui::text::canvas::GlyphAtlasError
+impl core::marker::UnsafeUnpin for engine_ui::text::canvas::GlyphAtlasError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::canvas::GlyphAtlasError
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::text::canvas::GlyphAtlasError
+pub struct engine_ui::text::canvas::GlyphAtlas
+impl engine_ui::text::canvas::GlyphAtlas
+pub fn engine_ui::text::canvas::GlyphAtlas::begin_frame<'a>(&'a mut self, &'a mut engine_render::resources::ResourceTable) -> core::result::Result<engine_ui::text::canvas::GlyphFrame<'a>, engine_ui::text::canvas::GlyphAtlasError>
+pub fn engine_ui::text::canvas::GlyphAtlas::new(u32, usize) -> core::result::Result<Self, engine_ui::text::canvas::GlyphAtlasError>
+pub fn engine_ui::text::canvas::GlyphAtlas::release(&mut self, &mut engine_render::resources::ResourceTable) -> core::result::Result<(), engine_ui::text::canvas::GlyphAtlasError>
+impl core::default::Default for engine_ui::text::canvas::GlyphAtlas
+pub fn engine_ui::text::canvas::GlyphAtlas::default() -> Self
+impl core::marker::Freeze for engine_ui::text::canvas::GlyphAtlas
+impl core::marker::Send for engine_ui::text::canvas::GlyphAtlas
+impl core::marker::Sync for engine_ui::text::canvas::GlyphAtlas
+impl core::marker::Unpin for engine_ui::text::canvas::GlyphAtlas
+impl core::marker::UnsafeUnpin for engine_ui::text::canvas::GlyphAtlas
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::canvas::GlyphAtlas
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::text::canvas::GlyphAtlas
+pub struct engine_ui::text::canvas::GlyphFrame<'a>
+impl engine_ui::text::canvas::GlyphFrame<'_>
+pub fn engine_ui::text::canvas::GlyphFrame<'_>::draw_text(&mut self, &mut engine_render::canvas::Canvas, engine_render::canvas::Viewport, &engine_ui::text::TextLayout, glam::f32::vec2::Vec2, [f32; 4]) -> core::result::Result<(), engine_ui::text::canvas::GlyphAtlasError>
+pub fn engine_ui::text::canvas::GlyphFrame<'_>::stats(&self) -> engine_ui::text::canvas::GlyphStats
+impl<'a> core::marker::Freeze for engine_ui::text::canvas::GlyphFrame<'a>
+impl<'a> core::marker::Send for engine_ui::text::canvas::GlyphFrame<'a>
+impl<'a> core::marker::Sync for engine_ui::text::canvas::GlyphFrame<'a>
+impl<'a> core::marker::Unpin for engine_ui::text::canvas::GlyphFrame<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_ui::text::canvas::GlyphFrame<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::canvas::GlyphFrame<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for engine_ui::text::canvas::GlyphFrame<'a>
+pub struct engine_ui::text::canvas::GlyphStats
+pub engine_ui::text::canvas::GlyphStats::rasterized: usize
+pub engine_ui::text::canvas::GlyphStats::recycled_pages: usize
+pub engine_ui::text::canvas::GlyphStats::resident_pages: usize
+pub engine_ui::text::canvas::GlyphStats::uploaded_bytes: usize
+pub engine_ui::text::canvas::GlyphStats::uploads: usize
+impl core::clone::Clone for engine_ui::text::canvas::GlyphStats
+pub fn engine_ui::text::canvas::GlyphStats::clone(&self) -> engine_ui::text::canvas::GlyphStats
+impl core::cmp::Eq for engine_ui::text::canvas::GlyphStats
+impl core::cmp::PartialEq for engine_ui::text::canvas::GlyphStats
+pub fn engine_ui::text::canvas::GlyphStats::eq(&self, &engine_ui::text::canvas::GlyphStats) -> bool
+impl core::default::Default for engine_ui::text::canvas::GlyphStats
+pub fn engine_ui::text::canvas::GlyphStats::default() -> engine_ui::text::canvas::GlyphStats
+impl core::fmt::Debug for engine_ui::text::canvas::GlyphStats
+pub fn engine_ui::text::canvas::GlyphStats::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::text::canvas::GlyphStats
+impl core::marker::StructuralPartialEq for engine_ui::text::canvas::GlyphStats
+impl core::marker::Freeze for engine_ui::text::canvas::GlyphStats
+impl core::marker::Send for engine_ui::text::canvas::GlyphStats
+impl core::marker::Sync for engine_ui::text::canvas::GlyphStats
+impl core::marker::Unpin for engine_ui::text::canvas::GlyphStats
+impl core::marker::UnsafeUnpin for engine_ui::text::canvas::GlyphStats
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::canvas::GlyphStats
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::text::canvas::GlyphStats
+#[non_exhaustive] pub enum engine_ui::text::TextError
+pub engine_ui::text::TextError::InvalidTypography
+pub engine_ui::text::TextError::NoFace
+pub engine_ui::text::TextError::Shaping
+pub engine_ui::text::TextError::Shaping::source: alloc::string::String
+pub engine_ui::text::TextError::TextTooLong
+impl core::clone::Clone for engine_ui::text::TextError
+pub fn engine_ui::text::TextError::clone(&self) -> engine_ui::text::TextError
+impl core::cmp::Eq for engine_ui::text::TextError
+impl core::cmp::PartialEq for engine_ui::text::TextError
+pub fn engine_ui::text::TextError::eq(&self, &engine_ui::text::TextError) -> bool
+impl core::error::Error for engine_ui::text::TextError
+impl core::fmt::Debug for engine_ui::text::TextError
+pub fn engine_ui::text::TextError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ui::text::TextError
+pub fn engine_ui::text::TextError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::text::TextError
+impl core::marker::Freeze for engine_ui::text::TextError
+impl core::marker::Send for engine_ui::text::TextError
+impl core::marker::Sync for engine_ui::text::TextError
+impl core::marker::Unpin for engine_ui::text::TextError
+impl core::marker::UnsafeUnpin for engine_ui::text::TextError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::TextError
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::text::TextError
+pub struct engine_ui::text::FontBook
+impl engine_ui::text::FontBook
+pub fn engine_ui::text::FontBook::add_face(&mut self, &str, alloc::vec::Vec<u8>, u32, &str, u16) -> core::result::Result<engine_ui::text::FontFace, engine_ui::text::FontLoadError>
+pub fn engine_ui::text::FontBook::load_face(&mut self, impl core::convert::AsRef<std::path::Path>, u32, &str, u16) -> core::result::Result<engine_ui::text::FontFace, engine_ui::text::FontLoadError>
+pub fn engine_ui::text::FontBook::set_default_families(&mut self, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::Into<alloc::string::String>>)
+impl engine_ui::text::FontBook
+pub fn engine_ui::text::FontBook::prepare(&self, &str, &engine_ui::Typography, core::option::Option<f32>) -> core::result::Result<engine_ui::text::TextLayout, engine_ui::text::TextError>
+impl core::default::Default for engine_ui::text::FontBook
+pub fn engine_ui::text::FontBook::default() -> engine_ui::text::FontBook
+impl core::fmt::Debug for engine_ui::text::FontBook
+pub fn engine_ui::text::FontBook::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ui::text::FontBook
+impl core::marker::Send for engine_ui::text::FontBook
+impl core::marker::Sync for engine_ui::text::FontBook
+impl core::marker::Unpin for engine_ui::text::FontBook
+impl core::marker::UnsafeUnpin for engine_ui::text::FontBook
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::FontBook
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::text::FontBook
+pub struct engine_ui::text::FontFace(_)
+impl engine_ui::text::FontFace
+pub fn engine_ui::text::FontFace::bytes(&self) -> &[u8]
+pub fn engine_ui::text::FontFace::family(&self) -> &str
+pub fn engine_ui::text::FontFace::id(&self) -> engine_ui::text::FontFaceId
+pub fn engine_ui::text::FontFace::index(&self) -> u32
+pub fn engine_ui::text::FontFace::source(&self) -> &str
+pub fn engine_ui::text::FontFace::weight(&self) -> u16
+impl core::clone::Clone for engine_ui::text::FontFace
+pub fn engine_ui::text::FontFace::clone(&self) -> engine_ui::text::FontFace
+impl core::cmp::Eq for engine_ui::text::FontFace
+impl core::cmp::PartialEq for engine_ui::text::FontFace
+pub fn engine_ui::text::FontFace::eq(&self, &Self) -> bool
+impl core::fmt::Debug for engine_ui::text::FontFace
+pub fn engine_ui::text::FontFace::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ui::text::FontFace
+impl core::marker::Send for engine_ui::text::FontFace
+impl core::marker::Sync for engine_ui::text::FontFace
+impl core::marker::Unpin for engine_ui::text::FontFace
+impl core::marker::UnsafeUnpin for engine_ui::text::FontFace
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::FontFace
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::text::FontFace
+pub struct engine_ui::text::FontFaceId(_)
+impl core::clone::Clone for engine_ui::text::FontFaceId
+pub fn engine_ui::text::FontFaceId::clone(&self) -> engine_ui::text::FontFaceId
+impl core::cmp::Eq for engine_ui::text::FontFaceId
+impl core::cmp::PartialEq for engine_ui::text::FontFaceId
+pub fn engine_ui::text::FontFaceId::eq(&self, &engine_ui::text::FontFaceId) -> bool
+impl core::fmt::Debug for engine_ui::text::FontFaceId
+pub fn engine_ui::text::FontFaceId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_ui::text::FontFaceId
+pub fn engine_ui::text::FontFaceId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_ui::text::FontFaceId
+impl core::marker::StructuralPartialEq for engine_ui::text::FontFaceId
+impl core::marker::Freeze for engine_ui::text::FontFaceId
+impl core::marker::Send for engine_ui::text::FontFaceId
+impl core::marker::Sync for engine_ui::text::FontFaceId
+impl core::marker::Unpin for engine_ui::text::FontFaceId
+impl core::marker::UnsafeUnpin for engine_ui::text::FontFaceId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::FontFaceId
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::text::FontFaceId
+pub struct engine_ui::text::FontLoadError
+pub engine_ui::text::FontLoadError::message: alloc::string::String
+pub engine_ui::text::FontLoadError::source: alloc::string::String
+impl core::clone::Clone for engine_ui::text::FontLoadError
+pub fn engine_ui::text::FontLoadError::clone(&self) -> engine_ui::text::FontLoadError
+impl core::cmp::Eq for engine_ui::text::FontLoadError
+impl core::cmp::PartialEq for engine_ui::text::FontLoadError
+pub fn engine_ui::text::FontLoadError::eq(&self, &engine_ui::text::FontLoadError) -> bool
+impl core::error::Error for engine_ui::text::FontLoadError
+impl core::fmt::Debug for engine_ui::text::FontLoadError
+pub fn engine_ui::text::FontLoadError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ui::text::FontLoadError
+pub fn engine_ui::text::FontLoadError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::text::FontLoadError
+impl core::marker::Freeze for engine_ui::text::FontLoadError
+impl core::marker::Send for engine_ui::text::FontLoadError
+impl core::marker::Sync for engine_ui::text::FontLoadError
+impl core::marker::Unpin for engine_ui::text::FontLoadError
+impl core::marker::UnsafeUnpin for engine_ui::text::FontLoadError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::FontLoadError
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::text::FontLoadError
+pub struct engine_ui::text::Glyph
+pub engine_ui::text::Glyph::advance: [f32; 2]
+pub engine_ui::text::Glyph::cluster: usize
+pub engine_ui::text::Glyph::id: u32
+pub engine_ui::text::Glyph::position: [f32; 2]
+impl engine_ui::text::Glyph
+pub fn engine_ui::text::Glyph::physical_position(self, f32) -> [f32; 2]
+impl core::clone::Clone for engine_ui::text::Glyph
+pub fn engine_ui::text::Glyph::clone(&self) -> engine_ui::text::Glyph
+impl core::cmp::PartialEq for engine_ui::text::Glyph
+pub fn engine_ui::text::Glyph::eq(&self, &engine_ui::text::Glyph) -> bool
+impl core::fmt::Debug for engine_ui::text::Glyph
+pub fn engine_ui::text::Glyph::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::text::Glyph
+impl core::marker::StructuralPartialEq for engine_ui::text::Glyph
+impl core::marker::Freeze for engine_ui::text::Glyph
+impl core::marker::Send for engine_ui::text::Glyph
+impl core::marker::Sync for engine_ui::text::Glyph
+impl core::marker::Unpin for engine_ui::text::Glyph
+impl core::marker::UnsafeUnpin for engine_ui::text::Glyph
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::Glyph
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::text::Glyph
+pub struct engine_ui::text::GlyphRun
+pub engine_ui::text::GlyphRun::advance: f32
+pub engine_ui::text::GlyphRun::face: engine_ui::text::FontFace
+pub engine_ui::text::GlyphRun::glyphs: alloc::vec::Vec<engine_ui::text::Glyph>
+pub engine_ui::text::GlyphRun::source: core::ops::range::Range<usize>
+impl core::clone::Clone for engine_ui::text::GlyphRun
+pub fn engine_ui::text::GlyphRun::clone(&self) -> engine_ui::text::GlyphRun
+impl core::cmp::PartialEq for engine_ui::text::GlyphRun
+pub fn engine_ui::text::GlyphRun::eq(&self, &engine_ui::text::GlyphRun) -> bool
+impl core::fmt::Debug for engine_ui::text::GlyphRun
+pub fn engine_ui::text::GlyphRun::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::text::GlyphRun
+impl core::marker::Freeze for engine_ui::text::GlyphRun
+impl core::marker::Send for engine_ui::text::GlyphRun
+impl core::marker::Sync for engine_ui::text::GlyphRun
+impl core::marker::Unpin for engine_ui::text::GlyphRun
+impl core::marker::UnsafeUnpin for engine_ui::text::GlyphRun
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::GlyphRun
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::text::GlyphRun
+pub struct engine_ui::text::TextLayout
+pub engine_ui::text::TextLayout::font_size: f32
+pub engine_ui::text::TextLayout::lines: alloc::vec::Vec<engine_ui::text::TextLine>
+pub engine_ui::text::TextLayout::size: [f32; 2]
+impl core::clone::Clone for engine_ui::text::TextLayout
+pub fn engine_ui::text::TextLayout::clone(&self) -> engine_ui::text::TextLayout
+impl core::cmp::PartialEq for engine_ui::text::TextLayout
+pub fn engine_ui::text::TextLayout::eq(&self, &engine_ui::text::TextLayout) -> bool
+impl core::fmt::Debug for engine_ui::text::TextLayout
+pub fn engine_ui::text::TextLayout::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::text::TextLayout
+impl core::marker::Freeze for engine_ui::text::TextLayout
+impl core::marker::Send for engine_ui::text::TextLayout
+impl core::marker::Sync for engine_ui::text::TextLayout
+impl core::marker::Unpin for engine_ui::text::TextLayout
+impl core::marker::UnsafeUnpin for engine_ui::text::TextLayout
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::TextLayout
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::text::TextLayout
+pub struct engine_ui::text::TextLine
+pub engine_ui::text::TextLine::advance: f32
+pub engine_ui::text::TextLine::baseline: f32
+pub engine_ui::text::TextLine::height: f32
+pub engine_ui::text::TextLine::runs: alloc::vec::Vec<engine_ui::text::GlyphRun>
+pub engine_ui::text::TextLine::source: core::ops::range::Range<usize>
+impl core::clone::Clone for engine_ui::text::TextLine
+pub fn engine_ui::text::TextLine::clone(&self) -> engine_ui::text::TextLine
+impl core::cmp::PartialEq for engine_ui::text::TextLine
+pub fn engine_ui::text::TextLine::eq(&self, &engine_ui::text::TextLine) -> bool
+impl core::fmt::Debug for engine_ui::text::TextLine
+pub fn engine_ui::text::TextLine::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::text::TextLine
+impl core::marker::Freeze for engine_ui::text::TextLine
+impl core::marker::Send for engine_ui::text::TextLine
+impl core::marker::Sync for engine_ui::text::TextLine
+impl core::marker::Unpin for engine_ui::text::TextLine
+impl core::marker::UnsafeUnpin for engine_ui::text::TextLine
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_ui::text::TextLine
+impl !core::panic::unwind_safe::UnwindSafe for engine_ui::text::TextLine
+pub enum engine_ui::AlignItems
+pub engine_ui::AlignItems::Center
+pub engine_ui::AlignItems::End
+pub engine_ui::AlignItems::Start
+pub engine_ui::AlignItems::Stretch
+impl core::clone::Clone for engine_ui::AlignItems
+pub fn engine_ui::AlignItems::clone(&self) -> engine_ui::AlignItems
+impl core::cmp::Eq for engine_ui::AlignItems
+impl core::cmp::PartialEq for engine_ui::AlignItems
+pub fn engine_ui::AlignItems::eq(&self, &engine_ui::AlignItems) -> bool
+impl core::default::Default for engine_ui::AlignItems
+pub fn engine_ui::AlignItems::default() -> engine_ui::AlignItems
+impl core::fmt::Debug for engine_ui::AlignItems
+pub fn engine_ui::AlignItems::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::AlignItems
+impl core::marker::StructuralPartialEq for engine_ui::AlignItems
+impl core::marker::Freeze for engine_ui::AlignItems
+impl core::marker::Send for engine_ui::AlignItems
+impl core::marker::Sync for engine_ui::AlignItems
+impl core::marker::Unpin for engine_ui::AlignItems
+impl core::marker::UnsafeUnpin for engine_ui::AlignItems
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::AlignItems
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::AlignItems
+pub enum engine_ui::Dimension
+pub engine_ui::Dimension::Auto
+pub engine_ui::Dimension::Percent(f32)
+pub engine_ui::Dimension::Px(f32)
+impl core::clone::Clone for engine_ui::Dimension
+pub fn engine_ui::Dimension::clone(&self) -> engine_ui::Dimension
+impl core::cmp::PartialEq for engine_ui::Dimension
+pub fn engine_ui::Dimension::eq(&self, &engine_ui::Dimension) -> bool
+impl core::default::Default for engine_ui::Dimension
+pub fn engine_ui::Dimension::default() -> engine_ui::Dimension
+impl core::fmt::Debug for engine_ui::Dimension
+pub fn engine_ui::Dimension::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::Dimension
+impl core::marker::StructuralPartialEq for engine_ui::Dimension
+impl core::marker::Freeze for engine_ui::Dimension
+impl core::marker::Send for engine_ui::Dimension
+impl core::marker::Sync for engine_ui::Dimension
+impl core::marker::Unpin for engine_ui::Dimension
+impl core::marker::UnsafeUnpin for engine_ui::Dimension
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::Dimension
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::Dimension
+pub enum engine_ui::Flow
+pub engine_ui::Flow::Column
+pub engine_ui::Flow::Row
+impl core::clone::Clone for engine_ui::Flow
+pub fn engine_ui::Flow::clone(&self) -> engine_ui::Flow
+impl core::cmp::Eq for engine_ui::Flow
+impl core::cmp::PartialEq for engine_ui::Flow
+pub fn engine_ui::Flow::eq(&self, &engine_ui::Flow) -> bool
+impl core::default::Default for engine_ui::Flow
+pub fn engine_ui::Flow::default() -> engine_ui::Flow
+impl core::fmt::Debug for engine_ui::Flow
+pub fn engine_ui::Flow::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::Flow
+impl core::marker::StructuralPartialEq for engine_ui::Flow
+impl core::marker::Freeze for engine_ui::Flow
+impl core::marker::Send for engine_ui::Flow
+impl core::marker::Sync for engine_ui::Flow
+impl core::marker::Unpin for engine_ui::Flow
+impl core::marker::UnsafeUnpin for engine_ui::Flow
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::Flow
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::Flow
+pub enum engine_ui::JustifyContent
+pub engine_ui::JustifyContent::Center
+pub engine_ui::JustifyContent::End
+pub engine_ui::JustifyContent::SpaceAround
+pub engine_ui::JustifyContent::SpaceBetween
+pub engine_ui::JustifyContent::SpaceEvenly
+pub engine_ui::JustifyContent::Start
+impl core::clone::Clone for engine_ui::JustifyContent
+pub fn engine_ui::JustifyContent::clone(&self) -> engine_ui::JustifyContent
+impl core::cmp::Eq for engine_ui::JustifyContent
+impl core::cmp::PartialEq for engine_ui::JustifyContent
+pub fn engine_ui::JustifyContent::eq(&self, &engine_ui::JustifyContent) -> bool
+impl core::default::Default for engine_ui::JustifyContent
+pub fn engine_ui::JustifyContent::default() -> engine_ui::JustifyContent
+impl core::fmt::Debug for engine_ui::JustifyContent
+pub fn engine_ui::JustifyContent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::JustifyContent
+impl core::marker::StructuralPartialEq for engine_ui::JustifyContent
+impl core::marker::Freeze for engine_ui::JustifyContent
+impl core::marker::Send for engine_ui::JustifyContent
+impl core::marker::Sync for engine_ui::JustifyContent
+impl core::marker::Unpin for engine_ui::JustifyContent
+impl core::marker::UnsafeUnpin for engine_ui::JustifyContent
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::JustifyContent
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::JustifyContent
+pub enum engine_ui::LineHeight
+pub engine_ui::LineHeight::Factor(f32)
+pub engine_ui::LineHeight::Normal
+pub engine_ui::LineHeight::Px(f32)
+impl core::clone::Clone for engine_ui::LineHeight
+pub fn engine_ui::LineHeight::clone(&self) -> engine_ui::LineHeight
+impl core::cmp::PartialEq for engine_ui::LineHeight
+pub fn engine_ui::LineHeight::eq(&self, &engine_ui::LineHeight) -> bool
+impl core::default::Default for engine_ui::LineHeight
+pub fn engine_ui::LineHeight::default() -> engine_ui::LineHeight
+impl core::fmt::Debug for engine_ui::LineHeight
+pub fn engine_ui::LineHeight::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::LineHeight
+impl core::marker::StructuralPartialEq for engine_ui::LineHeight
+impl core::marker::Freeze for engine_ui::LineHeight
+impl core::marker::Send for engine_ui::LineHeight
+impl core::marker::Sync for engine_ui::LineHeight
+impl core::marker::Unpin for engine_ui::LineHeight
+impl core::marker::UnsafeUnpin for engine_ui::LineHeight
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::LineHeight
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::LineHeight
+pub enum engine_ui::TextAlign
+pub engine_ui::TextAlign::Center
+pub engine_ui::TextAlign::Left
+pub engine_ui::TextAlign::Right
+impl core::clone::Clone for engine_ui::TextAlign
+pub fn engine_ui::TextAlign::clone(&self) -> engine_ui::TextAlign
+impl core::cmp::Eq for engine_ui::TextAlign
+impl core::cmp::PartialEq for engine_ui::TextAlign
+pub fn engine_ui::TextAlign::eq(&self, &engine_ui::TextAlign) -> bool
+impl core::default::Default for engine_ui::TextAlign
+pub fn engine_ui::TextAlign::default() -> engine_ui::TextAlign
+impl core::fmt::Debug for engine_ui::TextAlign
+pub fn engine_ui::TextAlign::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::TextAlign
+impl core::marker::StructuralPartialEq for engine_ui::TextAlign
+impl core::marker::Freeze for engine_ui::TextAlign
+impl core::marker::Send for engine_ui::TextAlign
+impl core::marker::Sync for engine_ui::TextAlign
+impl core::marker::Unpin for engine_ui::TextAlign
+impl core::marker::UnsafeUnpin for engine_ui::TextAlign
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::TextAlign
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::TextAlign
+pub enum engine_ui::WidgetKind
+pub engine_ui::WidgetKind::Button
+pub engine_ui::WidgetKind::Button::text: alloc::string::String
+pub engine_ui::WidgetKind::Image
+pub engine_ui::WidgetKind::Image::src: alloc::string::String
+pub engine_ui::WidgetKind::Label
+pub engine_ui::WidgetKind::Label::text: alloc::string::String
+pub engine_ui::WidgetKind::Panel
+impl core::clone::Clone for engine_ui::WidgetKind
+pub fn engine_ui::WidgetKind::clone(&self) -> engine_ui::WidgetKind
+impl core::cmp::Eq for engine_ui::WidgetKind
+impl core::cmp::PartialEq for engine_ui::WidgetKind
+pub fn engine_ui::WidgetKind::eq(&self, &engine_ui::WidgetKind) -> bool
+impl core::fmt::Debug for engine_ui::WidgetKind
+pub fn engine_ui::WidgetKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::WidgetKind
+impl core::marker::Freeze for engine_ui::WidgetKind
+impl core::marker::Send for engine_ui::WidgetKind
+impl core::marker::Sync for engine_ui::WidgetKind
+impl core::marker::Unpin for engine_ui::WidgetKind
+impl core::marker::UnsafeUnpin for engine_ui::WidgetKind
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::WidgetKind
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::WidgetKind
+pub struct engine_ui::ComputedStyle
+pub engine_ui::ComputedStyle::align_items: engine_ui::AlignItems
+pub engine_ui::ComputedStyle::background_color: [u8; 4]
+pub engine_ui::ComputedStyle::flow: engine_ui::Flow
+pub engine_ui::ComputedStyle::gap: f32
+pub engine_ui::ComputedStyle::height: engine_ui::Dimension
+pub engine_ui::ComputedStyle::justify_content: engine_ui::JustifyContent
+pub engine_ui::ComputedStyle::margin: engine_ui::Edges
+pub engine_ui::ComputedStyle::max_height: engine_ui::Dimension
+pub engine_ui::ComputedStyle::max_width: engine_ui::Dimension
+pub engine_ui::ComputedStyle::min_height: engine_ui::Dimension
+pub engine_ui::ComputedStyle::min_width: engine_ui::Dimension
+pub engine_ui::ComputedStyle::padding: engine_ui::Edges
+pub engine_ui::ComputedStyle::typography: engine_ui::Typography
+pub engine_ui::ComputedStyle::width: engine_ui::Dimension
+impl core::clone::Clone for engine_ui::ComputedStyle
+pub fn engine_ui::ComputedStyle::clone(&self) -> engine_ui::ComputedStyle
+impl core::cmp::PartialEq for engine_ui::ComputedStyle
+pub fn engine_ui::ComputedStyle::eq(&self, &engine_ui::ComputedStyle) -> bool
+impl core::default::Default for engine_ui::ComputedStyle
+pub fn engine_ui::ComputedStyle::default() -> engine_ui::ComputedStyle
+impl core::fmt::Debug for engine_ui::ComputedStyle
+pub fn engine_ui::ComputedStyle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::ComputedStyle
+impl core::marker::Freeze for engine_ui::ComputedStyle
+impl core::marker::Send for engine_ui::ComputedStyle
+impl core::marker::Sync for engine_ui::ComputedStyle
+impl core::marker::Unpin for engine_ui::ComputedStyle
+impl core::marker::UnsafeUnpin for engine_ui::ComputedStyle
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::ComputedStyle
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::ComputedStyle
+pub struct engine_ui::Edges
+pub engine_ui::Edges::bottom: f32
+pub engine_ui::Edges::left: f32
+pub engine_ui::Edges::right: f32
+pub engine_ui::Edges::top: f32
+impl core::clone::Clone for engine_ui::Edges
+pub fn engine_ui::Edges::clone(&self) -> engine_ui::Edges
+impl core::cmp::PartialEq for engine_ui::Edges
+pub fn engine_ui::Edges::eq(&self, &engine_ui::Edges) -> bool
+impl core::default::Default for engine_ui::Edges
+pub fn engine_ui::Edges::default() -> engine_ui::Edges
+impl core::fmt::Debug for engine_ui::Edges
+pub fn engine_ui::Edges::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::Edges
+impl core::marker::StructuralPartialEq for engine_ui::Edges
+impl core::marker::Freeze for engine_ui::Edges
+impl core::marker::Send for engine_ui::Edges
+impl core::marker::Sync for engine_ui::Edges
+impl core::marker::Unpin for engine_ui::Edges
+impl core::marker::UnsafeUnpin for engine_ui::Edges
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::Edges
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::Edges
+pub struct engine_ui::LayoutError
+pub engine_ui::LayoutError::column: u64
+pub engine_ui::LayoutError::line: u64
+pub engine_ui::LayoutError::message: alloc::string::String
+pub engine_ui::LayoutError::source: alloc::string::String
+impl core::clone::Clone for engine_ui::LayoutError
+pub fn engine_ui::LayoutError::clone(&self) -> engine_ui::LayoutError
+impl core::cmp::Eq for engine_ui::LayoutError
+impl core::cmp::PartialEq for engine_ui::LayoutError
+pub fn engine_ui::LayoutError::eq(&self, &engine_ui::LayoutError) -> bool
+impl core::error::Error for engine_ui::LayoutError
+impl core::fmt::Debug for engine_ui::LayoutError
+pub fn engine_ui::LayoutError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ui::LayoutError
+pub fn engine_ui::LayoutError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::LayoutError
+impl core::marker::Freeze for engine_ui::LayoutError
+impl core::marker::Send for engine_ui::LayoutError
+impl core::marker::Sync for engine_ui::LayoutError
+impl core::marker::Unpin for engine_ui::LayoutError
+impl core::marker::UnsafeUnpin for engine_ui::LayoutError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::LayoutError
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::LayoutError
+pub struct engine_ui::StyleError
+pub engine_ui::StyleError::column: usize
+pub engine_ui::StyleError::line: usize
+pub engine_ui::StyleError::message: alloc::string::String
+pub engine_ui::StyleError::source: alloc::string::String
+impl core::clone::Clone for engine_ui::StyleError
+pub fn engine_ui::StyleError::clone(&self) -> engine_ui::StyleError
+impl core::cmp::Eq for engine_ui::StyleError
+impl core::cmp::PartialEq for engine_ui::StyleError
+pub fn engine_ui::StyleError::eq(&self, &engine_ui::StyleError) -> bool
+impl core::error::Error for engine_ui::StyleError
+impl core::fmt::Debug for engine_ui::StyleError
+pub fn engine_ui::StyleError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_ui::StyleError
+pub fn engine_ui::StyleError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::StyleError
+impl core::marker::Freeze for engine_ui::StyleError
+impl core::marker::Send for engine_ui::StyleError
+impl core::marker::Sync for engine_ui::StyleError
+impl core::marker::Unpin for engine_ui::StyleError
+impl core::marker::UnsafeUnpin for engine_ui::StyleError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::StyleError
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::StyleError
+pub struct engine_ui::StyleSheet
+impl engine_ui::StyleSheet
+pub fn engine_ui::StyleSheet::parse(&str, &str) -> core::result::Result<Self, engine_ui::StyleError>
+pub fn engine_ui::StyleSheet::resolve<'a>(&self, &'a engine_ui::WidgetTree, impl core::ops::function::FnMut(&[usize], &engine_ui::Widget) -> engine_ui::WidgetState) -> engine_ui::StyledWidget<'a>
+impl core::default::Default for engine_ui::StyleSheet
+pub fn engine_ui::StyleSheet::default() -> engine_ui::StyleSheet
+impl core::fmt::Debug for engine_ui::StyleSheet
+pub fn engine_ui::StyleSheet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_ui::StyleSheet
+impl core::marker::Send for engine_ui::StyleSheet
+impl core::marker::Sync for engine_ui::StyleSheet
+impl core::marker::Unpin for engine_ui::StyleSheet
+impl core::marker::UnsafeUnpin for engine_ui::StyleSheet
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::StyleSheet
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::StyleSheet
+pub struct engine_ui::StyledWidget<'a>
+pub engine_ui::StyledWidget::children: alloc::vec::Vec<engine_ui::StyledWidget<'a>>
+pub engine_ui::StyledWidget::style: engine_ui::ComputedStyle
+pub engine_ui::StyledWidget::widget: &'a engine_ui::Widget
+impl<'a> core::fmt::Debug for engine_ui::StyledWidget<'a>
+pub fn engine_ui::StyledWidget<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Freeze for engine_ui::StyledWidget<'a>
+impl<'a> core::marker::Send for engine_ui::StyledWidget<'a>
+impl<'a> core::marker::Sync for engine_ui::StyledWidget<'a>
+impl<'a> core::marker::Unpin for engine_ui::StyledWidget<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_ui::StyledWidget<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for engine_ui::StyledWidget<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for engine_ui::StyledWidget<'a>
+pub struct engine_ui::Typography
+pub engine_ui::Typography::align: engine_ui::TextAlign
+pub engine_ui::Typography::color: [u8; 4]
+pub engine_ui::Typography::font_families: alloc::vec::Vec<alloc::string::String>
+pub engine_ui::Typography::font_size: f32
+pub engine_ui::Typography::font_weight: u16
+pub engine_ui::Typography::line_height: engine_ui::LineHeight
+impl core::clone::Clone for engine_ui::Typography
+pub fn engine_ui::Typography::clone(&self) -> engine_ui::Typography
+impl core::cmp::PartialEq for engine_ui::Typography
+pub fn engine_ui::Typography::eq(&self, &engine_ui::Typography) -> bool
+impl core::default::Default for engine_ui::Typography
+pub fn engine_ui::Typography::default() -> Self
+impl core::fmt::Debug for engine_ui::Typography
+pub fn engine_ui::Typography::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::Typography
+impl core::marker::Freeze for engine_ui::Typography
+impl core::marker::Send for engine_ui::Typography
+impl core::marker::Sync for engine_ui::Typography
+impl core::marker::Unpin for engine_ui::Typography
+impl core::marker::UnsafeUnpin for engine_ui::Typography
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::Typography
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::Typography
+pub struct engine_ui::Widget
+impl engine_ui::Widget
+pub fn engine_ui::Widget::action(&self) -> core::option::Option<&str>
+pub fn engine_ui::Widget::binding(&self) -> core::option::Option<&str>
+pub fn engine_ui::Widget::children(&self) -> &[engine_ui::Widget]
+pub fn engine_ui::Widget::classes(&self) -> &[alloc::string::String]
+pub fn engine_ui::Widget::id(&self) -> core::option::Option<&str>
+pub fn engine_ui::Widget::kind(&self) -> &engine_ui::WidgetKind
+impl core::clone::Clone for engine_ui::Widget
+pub fn engine_ui::Widget::clone(&self) -> engine_ui::Widget
+impl core::cmp::Eq for engine_ui::Widget
+impl core::cmp::PartialEq for engine_ui::Widget
+pub fn engine_ui::Widget::eq(&self, &engine_ui::Widget) -> bool
+impl core::fmt::Debug for engine_ui::Widget
+pub fn engine_ui::Widget::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::Widget
+impl core::marker::Freeze for engine_ui::Widget
+impl core::marker::Send for engine_ui::Widget
+impl core::marker::Sync for engine_ui::Widget
+impl core::marker::Unpin for engine_ui::Widget
+impl core::marker::UnsafeUnpin for engine_ui::Widget
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::Widget
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::Widget
+pub struct engine_ui::WidgetState
+pub engine_ui::WidgetState::active: bool
+pub engine_ui::WidgetState::disabled: bool
+pub engine_ui::WidgetState::focused: bool
+pub engine_ui::WidgetState::hovered: bool
+impl core::clone::Clone for engine_ui::WidgetState
+pub fn engine_ui::WidgetState::clone(&self) -> engine_ui::WidgetState
+impl core::cmp::Eq for engine_ui::WidgetState
+impl core::cmp::PartialEq for engine_ui::WidgetState
+pub fn engine_ui::WidgetState::eq(&self, &engine_ui::WidgetState) -> bool
+impl core::default::Default for engine_ui::WidgetState
+pub fn engine_ui::WidgetState::default() -> engine_ui::WidgetState
+impl core::fmt::Debug for engine_ui::WidgetState
+pub fn engine_ui::WidgetState::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_ui::WidgetState
+impl core::marker::StructuralPartialEq for engine_ui::WidgetState
+impl core::marker::Freeze for engine_ui::WidgetState
+impl core::marker::Send for engine_ui::WidgetState
+impl core::marker::Sync for engine_ui::WidgetState
+impl core::marker::Unpin for engine_ui::WidgetState
+impl core::marker::UnsafeUnpin for engine_ui::WidgetState
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::WidgetState
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::WidgetState
+pub struct engine_ui::WidgetTree
+impl engine_ui::WidgetTree
+pub fn engine_ui::WidgetTree::parse(&str, &str) -> core::result::Result<Self, engine_ui::LayoutError>
+pub fn engine_ui::WidgetTree::root(&self) -> &engine_ui::Widget
+impl core::clone::Clone for engine_ui::WidgetTree
+pub fn engine_ui::WidgetTree::clone(&self) -> engine_ui::WidgetTree
+impl core::cmp::Eq for engine_ui::WidgetTree
+impl core::cmp::PartialEq for engine_ui::WidgetTree
+pub fn engine_ui::WidgetTree::eq(&self, &engine_ui::WidgetTree) -> bool
+impl core::fmt::Debug for engine_ui::WidgetTree
+pub fn engine_ui::WidgetTree::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for engine_ui::WidgetTree
+impl core::marker::Freeze for engine_ui::WidgetTree
+impl core::marker::Send for engine_ui::WidgetTree
+impl core::marker::Sync for engine_ui::WidgetTree
+impl core::marker::Unpin for engine_ui::WidgetTree
+impl core::marker::UnsafeUnpin for engine_ui::WidgetTree
+impl core::panic::unwind_safe::RefUnwindSafe for engine_ui::WidgetTree
+impl core::panic::unwind_safe::UnwindSafe for engine_ui::WidgetTree
+pub const engine_ui::VERSION: &str

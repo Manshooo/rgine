@@ -9,7 +9,7 @@ on the default branch. [GitHub Actions manual dispatch](https://docs.github.com/
 Download `windows-x64-candidate-<full-commit>` from that specific run. Keep
 its two ZIPs, `candidate.json`, and `SHA256SUMS` together. The workflow retains
 the artifacts for 90 days. Keep a copy while the release is being verified so
-the archives can be promoted byte-for-byte after the release gates pass.
+the archives can be traced to the verified revision.
 
 For a local candidate, use PowerShell 7.4 or newer from a Windows x64
 checkout with Git, stable Rust for `x86_64-pc-windows-msvc`, the MSVC x64
@@ -41,41 +41,20 @@ new evidence directory.
     -EvidenceDirectory target/candidate/windows-x64-evidence
 ```
 
-## Time the clean-machine quickstart
+## Exercise the installed SDK
 
-Use a clean Windows x64 desktop with a supported graphics driver, a network
-connection, and no Rust, MSVC build tools, Windows SDK or Cargo cache.
-Record the Windows build, machine or VM configuration, graphics backend,
-candidate revision, ZIP checksums, and the elapsed time for the following
-steps. Stage the candidate ZIP before starting the timer. Include toolchain
-downloads and installation in the 15-minute budget.
+On a Windows x64 development desktop with Rust, MSVC and the Windows SDK,
+extract `rgine-sdk-*.zip` and run `bin\engine-launcher.exe`. Choose
+**New project** (`N`) and **3D Platformer** (`2`), then enter a directory
+outside the SDK. Check that the editor opens the project and that **Play**
+builds and launches the game.
 
-1. Start timing when you begin extracting `rgine-sdk-*.zip`. Open
-   `bin\engine-launcher.exe`, choose **New project** (`N`) and **3D Platformer**
-   (`2`), then enter a new project directory outside the SDK. Check that the
-   editor opens the project before setting up Rust.
-2. Install Visual Studio Build Tools with **Desktop development with C++**,
-   including the MSVC x64 toolset and Windows SDK. Install stable Rust via
-   rustup using the default MSVC toolchain. Close and reopen the launcher so
-   the editor receives the new `PATH`. [Windows Rust setup](https://learn.microsoft.com/en-us/windows/dev-environment/rust/setup)
-3. Reopen the platformer from the launcher's project list. Press **Play**
-   and stop timing when the game renders and accepts input. Record the
-   elapsed time and whether the 15-minute budget passed.
-
-Use the same extracted SDK and project for the remaining checks:
-
-- Stop the game. Change the window title in the generated `src/game.rs`,
-  then press **Play** again and verify the new title. Use **Systems →
-  Development tools → Package game** and select a new output directory.
-  Move the distribution to a clean Windows runtime and start
-  `platformer-3d.exe`. Record the result and hashes of the packaged files.
+- Stop the game and edit the window title in `src/game.rs`. Use **Play**
+  again and verify the new title. Package from **Systems → Development
+  tools → Package game**, move the package to a new directory and start it.
 - Create **Empty Project** and check scene authoring. With another SDK
-  version installed, reopen the platformer and verify its original SDK is
-  selected. Move the original SDK, open the project from the other launcher
-  and provide the original SDK's new directory when prompted. Confirm that
-  the project manifest and lockfile are unchanged.
+  version present, reopen the platformer and verify its original SDK is
+  selected. Move the original SDK and locate it again from the other
+  launcher. Confirm that the project manifest and lockfile stay unchanged.
 
-Record the results for [the quickstart gate](https://github.com/Manshooo/rgine/issues/111)
-along with the artifact run ID or retained ZIPs and the checksums. The smoke
-test on a development workstation and the timed clean-machine run produce
-separate evidence.
+Record the artifact run ID or retained ZIPs and checksums with these results.

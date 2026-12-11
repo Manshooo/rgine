@@ -1,0 +1,184 @@
+pub mod engine_physics
+pub enum engine_physics::BodyKind
+pub engine_physics::BodyKind::Dynamic
+pub engine_physics::BodyKind::Fixed
+pub engine_physics::BodyKind::Kinematic
+impl core::clone::Clone for engine_physics::BodyKind
+pub fn engine_physics::BodyKind::clone(&self) -> engine_physics::BodyKind
+impl core::cmp::Eq for engine_physics::BodyKind
+impl core::cmp::PartialEq for engine_physics::BodyKind
+pub fn engine_physics::BodyKind::eq(&self, &engine_physics::BodyKind) -> bool
+impl core::fmt::Debug for engine_physics::BodyKind
+pub fn engine_physics::BodyKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_physics::BodyKind
+impl core::marker::StructuralPartialEq for engine_physics::BodyKind
+impl core::marker::Freeze for engine_physics::BodyKind
+impl core::marker::Send for engine_physics::BodyKind
+impl core::marker::Sync for engine_physics::BodyKind
+impl core::marker::Unpin for engine_physics::BodyKind
+impl core::marker::UnsafeUnpin for engine_physics::BodyKind
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::BodyKind
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::BodyKind
+pub enum engine_physics::ColliderShape
+pub engine_physics::ColliderShape::Cuboid(glam::f32::vec3::Vec3)
+pub engine_physics::ColliderShape::CylinderY
+pub engine_physics::ColliderShape::CylinderY::half_height: f32
+pub engine_physics::ColliderShape::CylinderY::radius: f32
+pub engine_physics::ColliderShape::Sphere(f32)
+impl core::clone::Clone for engine_physics::ColliderShape
+pub fn engine_physics::ColliderShape::clone(&self) -> engine_physics::ColliderShape
+impl core::fmt::Debug for engine_physics::ColliderShape
+pub fn engine_physics::ColliderShape::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_physics::ColliderShape
+impl core::marker::Freeze for engine_physics::ColliderShape
+impl core::marker::Send for engine_physics::ColliderShape
+impl core::marker::Sync for engine_physics::ColliderShape
+impl core::marker::Unpin for engine_physics::ColliderShape
+impl core::marker::UnsafeUnpin for engine_physics::ColliderShape
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::ColliderShape
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::ColliderShape
+pub struct engine_physics::Collider
+impl engine_physics::Collider
+pub fn engine_physics::Collider::new(engine_physics::ColliderShape, engine_physics::PhysicsPose, bool) -> Self
+pub fn engine_physics::Collider::with_restitution(self, f32) -> Self
+impl core::clone::Clone for engine_physics::Collider
+pub fn engine_physics::Collider::clone(&self) -> engine_physics::Collider
+impl core::fmt::Debug for engine_physics::Collider
+pub fn engine_physics::Collider::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_physics::Collider
+impl engine_ecs::component::Component for engine_physics::Collider where Self: core::marker::Send + core::marker::Sync + 'static
+pub const engine_physics::Collider::ON_ADD: core::option::Option<engine_ecs::component::ComponentHook>
+pub const engine_physics::Collider::ON_REMOVE: core::option::Option<engine_ecs::component::ComponentHook>
+impl core::marker::Freeze for engine_physics::Collider
+impl core::marker::Send for engine_physics::Collider
+impl core::marker::Sync for engine_physics::Collider
+impl core::marker::Unpin for engine_physics::Collider
+impl core::marker::UnsafeUnpin for engine_physics::Collider
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::Collider
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::Collider
+pub struct engine_physics::ContactEvent
+pub engine_physics::ContactEvent::entities: [engine_ecs::entity::Entity; 2]
+pub engine_physics::ContactEvent::sensor: bool
+pub engine_physics::ContactEvent::started: bool
+impl core::clone::Clone for engine_physics::ContactEvent
+pub fn engine_physics::ContactEvent::clone(&self) -> engine_physics::ContactEvent
+impl core::cmp::Eq for engine_physics::ContactEvent
+impl core::cmp::PartialEq for engine_physics::ContactEvent
+pub fn engine_physics::ContactEvent::eq(&self, &engine_physics::ContactEvent) -> bool
+impl core::fmt::Debug for engine_physics::ContactEvent
+pub fn engine_physics::ContactEvent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_physics::ContactEvent
+impl core::marker::StructuralPartialEq for engine_physics::ContactEvent
+impl core::marker::Freeze for engine_physics::ContactEvent
+impl core::marker::Send for engine_physics::ContactEvent
+impl core::marker::Sync for engine_physics::ContactEvent
+impl core::marker::Unpin for engine_physics::ContactEvent
+impl core::marker::UnsafeUnpin for engine_physics::ContactEvent
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::ContactEvent
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::ContactEvent
+pub struct engine_physics::KinematicMotion
+impl engine_physics::KinematicMotion
+pub fn engine_physics::KinematicMotion::new(glam::f32::vec3::Vec3) -> Self
+pub fn engine_physics::KinematicMotion::request_direct_translation(&mut self, glam::f32::vec3::Vec3)
+pub fn engine_physics::KinematicMotion::request_translation(&mut self, glam::f32::vec3::Vec3)
+pub fn engine_physics::KinematicMotion::result(&self) -> core::option::Option<engine_physics::KinematicMove>
+impl core::default::Default for engine_physics::KinematicMotion
+pub fn engine_physics::KinematicMotion::default() -> Self
+impl core::fmt::Debug for engine_physics::KinematicMotion
+pub fn engine_physics::KinematicMotion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl engine_ecs::component::Component for engine_physics::KinematicMotion where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_physics::KinematicMotion
+impl core::marker::Send for engine_physics::KinematicMotion
+impl core::marker::Sync for engine_physics::KinematicMotion
+impl core::marker::Unpin for engine_physics::KinematicMotion
+impl core::marker::UnsafeUnpin for engine_physics::KinematicMotion
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::KinematicMotion
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::KinematicMotion
+pub struct engine_physics::KinematicMove
+pub engine_physics::KinematicMove::grounded: bool
+pub engine_physics::KinematicMove::translation: glam::f32::vec3::Vec3
+impl core::clone::Clone for engine_physics::KinematicMove
+pub fn engine_physics::KinematicMove::clone(&self) -> engine_physics::KinematicMove
+impl core::cmp::PartialEq for engine_physics::KinematicMove
+pub fn engine_physics::KinematicMove::eq(&self, &engine_physics::KinematicMove) -> bool
+impl core::fmt::Debug for engine_physics::KinematicMove
+pub fn engine_physics::KinematicMove::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_physics::KinematicMove
+impl core::marker::StructuralPartialEq for engine_physics::KinematicMove
+impl core::marker::Freeze for engine_physics::KinematicMove
+impl core::marker::Send for engine_physics::KinematicMove
+impl core::marker::Sync for engine_physics::KinematicMove
+impl core::marker::Unpin for engine_physics::KinematicMove
+impl core::marker::UnsafeUnpin for engine_physics::KinematicMove
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::KinematicMove
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::KinematicMove
+pub struct engine_physics::PhysicsInterpolation(_)
+impl engine_physics::PhysicsInterpolation
+pub fn engine_physics::PhysicsInterpolation::is_moving(&self) -> bool
+pub fn engine_physics::PhysicsInterpolation::sample(&self, f32) -> core::option::Option<engine_physics::PhysicsPose>
+pub fn engine_physics::PhysicsInterpolation::snap_to_latest(&mut self)
+impl core::default::Default for engine_physics::PhysicsInterpolation
+pub fn engine_physics::PhysicsInterpolation::default() -> engine_physics::PhysicsInterpolation
+impl core::fmt::Debug for engine_physics::PhysicsInterpolation
+pub fn engine_physics::PhysicsInterpolation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl engine_ecs::component::Component for engine_physics::PhysicsInterpolation where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_physics::PhysicsInterpolation
+impl core::marker::Send for engine_physics::PhysicsInterpolation
+impl core::marker::Sync for engine_physics::PhysicsInterpolation
+impl core::marker::Unpin for engine_physics::PhysicsInterpolation
+impl core::marker::UnsafeUnpin for engine_physics::PhysicsInterpolation
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::PhysicsInterpolation
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::PhysicsInterpolation
+pub struct engine_physics::PhysicsPose
+pub engine_physics::PhysicsPose::rotation: glam::f32::sse2::quat::Quat
+pub engine_physics::PhysicsPose::translation: glam::f32::vec3::Vec3
+impl core::clone::Clone for engine_physics::PhysicsPose
+pub fn engine_physics::PhysicsPose::clone(&self) -> engine_physics::PhysicsPose
+impl core::cmp::PartialEq for engine_physics::PhysicsPose
+pub fn engine_physics::PhysicsPose::eq(&self, &engine_physics::PhysicsPose) -> bool
+impl core::default::Default for engine_physics::PhysicsPose
+pub fn engine_physics::PhysicsPose::default() -> Self
+impl core::fmt::Debug for engine_physics::PhysicsPose
+pub fn engine_physics::PhysicsPose::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_physics::PhysicsPose
+impl core::marker::StructuralPartialEq for engine_physics::PhysicsPose
+impl engine_ecs::component::Component for engine_physics::PhysicsPose where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_physics::PhysicsPose
+impl core::marker::Send for engine_physics::PhysicsPose
+impl core::marker::Sync for engine_physics::PhysicsPose
+impl core::marker::Unpin for engine_physics::PhysicsPose
+impl core::marker::UnsafeUnpin for engine_physics::PhysicsPose
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::PhysicsPose
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::PhysicsPose
+pub struct engine_physics::PhysicsWorld
+impl engine_physics::PhysicsWorld
+pub fn engine_physics::PhysicsWorld::contacts(&self) -> &[engine_physics::ContactEvent]
+pub fn engine_physics::PhysicsWorld::install(&mut engine_ecs::world::World, glam::f32::vec3::Vec3) -> Self
+pub fn engine_physics::PhysicsWorld::step(&mut self, &engine_ecs::world::World, &mut engine_ecs::commands::Commands, core::time::Duration)
+impl !core::marker::Freeze for engine_physics::PhysicsWorld
+impl core::marker::Send for engine_physics::PhysicsWorld
+impl core::marker::Sync for engine_physics::PhysicsWorld
+impl core::marker::Unpin for engine_physics::PhysicsWorld
+impl core::marker::UnsafeUnpin for engine_physics::PhysicsWorld
+impl !core::panic::unwind_safe::RefUnwindSafe for engine_physics::PhysicsWorld
+impl !core::panic::unwind_safe::UnwindSafe for engine_physics::PhysicsWorld
+pub struct engine_physics::RigidBody
+impl engine_physics::RigidBody
+pub fn engine_physics::RigidBody::new(engine_physics::BodyKind, engine_physics::PhysicsPose) -> Self
+pub fn engine_physics::RigidBody::with_linear_velocity(self, glam::f32::vec3::Vec3) -> Self
+impl core::clone::Clone for engine_physics::RigidBody
+pub fn engine_physics::RigidBody::clone(&self) -> engine_physics::RigidBody
+impl core::fmt::Debug for engine_physics::RigidBody
+pub fn engine_physics::RigidBody::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_physics::RigidBody
+impl engine_ecs::component::Component for engine_physics::RigidBody where Self: core::marker::Send + core::marker::Sync + 'static
+pub const engine_physics::RigidBody::ON_ADD: core::option::Option<engine_ecs::component::ComponentHook>
+pub const engine_physics::RigidBody::ON_REMOVE: core::option::Option<engine_ecs::component::ComponentHook>
+impl core::marker::Freeze for engine_physics::RigidBody
+impl core::marker::Send for engine_physics::RigidBody
+impl core::marker::Sync for engine_physics::RigidBody
+impl core::marker::Unpin for engine_physics::RigidBody
+impl core::marker::UnsafeUnpin for engine_physics::RigidBody
+impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::RigidBody
+impl core::panic::unwind_safe::UnwindSafe for engine_physics::RigidBody
+pub const engine_physics::VERSION: &str

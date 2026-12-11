@@ -5,6 +5,7 @@ mod audio;
 mod game;
 mod level;
 mod level_data;
+mod regression;
 mod tuning;
 mod ui;
 
@@ -54,12 +55,21 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         _ => return Err("usage: platformer-3d [--pak <archive> | --export-pak <archive> | --dev <assets> (dev-reload)] [--tuning <file>]".into()),
     };
     let pak = assets::GameAssets::new(pak)?;
+    let verify_route = std::env::var_os("RGINE_VERIFY_PLATFORMER").is_some();
     let Game {
-        app,
+        mut app,
         meshes,
         player,
         interaction,
     } = Game::build(&pak, tuning.as_deref())?;
+    let route = verify_route.then(|| {
+        let spawn = app
+            .world_mut()
+            .get::<engine_app::scene::Transform>(player)
+            .unwrap()
+            .translation;
+        regression::Route::new(spawn)
+    });
     let app = app.add_plugin(audio::CoinAudio(&pak));
     let mut overlay = Overlay::new(&pak, interaction, cfg!(target_os = "android"))?;
     #[cfg(feature = "dev-reload")]
@@ -81,11 +91,27 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         };
         (app, development)
     };
+    let progress = route.as_ref().map(|route| route.progress.clone());
     let app = app.with_canvas(move |world, viewport, resources, canvas| {
         let run = world.get::<Run>(player).expect("platformer run");
-        overlay.draw(&run, viewport, resources, canvas)
+        overlay.draw(&run, viewport, resources, canvas)?;
+        if let Some(progress) = &progress {
+            let position = world
+                .get::<engine_app::physics::PhysicsPose>(player)
+                .unwrap()
+                .translation;
+            progress
+                .borrow_mut()
+                .observe(position, &run, overlay.rendered_hud());
+        }
+        Ok(())
     });
     const CLEAR: [f64; 4] = [0.023, 0.043, 0.080, 1.0];
+    if let Some(route) = route {
+        let report = app.run_scene_replay(meshes, CLEAR, route.recording, 0, None)?;
+        route.progress.borrow().finish(report.presented_frames)?;
+        return Ok(());
+    }
     #[cfg(feature = "dev-reload")]
     if let Some((path, mut watcher)) = development {
         app.run_scene_with_refresh(meshes, CLEAR, move |world, _| {

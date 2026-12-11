@@ -5,6 +5,7 @@
 mod graph;
 mod metadata;
 mod rules;
+mod schema;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -17,12 +18,20 @@ Usage:
 
 Tasks:
     check-deps    Assert the crate boundaries recorded in docs/ARCHITECTURE.md
+    schema        Print the persisted project schema baseline
     help          Show this message
 ";
 
 fn main() -> ExitCode {
     match std::env::args().nth(1).as_deref() {
         Some("check-deps") => check_deps(),
+        Some("schema") => match schema::print() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("xtask schema: {error}");
+                ExitCode::FAILURE
+            }
+        },
         Some("help" | "--help" | "-h") => {
             print!("{USAGE}");
             ExitCode::SUCCESS

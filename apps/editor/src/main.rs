@@ -16,6 +16,7 @@ mod document;
 mod gizmo;
 mod hierarchy;
 mod inspector;
+mod iteration;
 mod preview;
 mod project;
 mod systems;
@@ -23,6 +24,7 @@ mod view;
 
 use document::Document;
 use hierarchy::Hierarchy;
+use iteration::Iteration;
 use preview::Preview;
 use view::{Layout, View};
 
@@ -38,10 +40,18 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
     let startup_check = first.as_ref().is_some_and(|arg| arg == "--startup-check");
-    let initial_path = first.filter(|_| !startup_check).map(PathBuf::from);
+    let iteration_check = first.as_ref().is_some_and(|arg| arg == "--iteration-check");
+    let initial_path = if iteration_check {
+        Some(PathBuf::from(
+            args.next()
+                .ok_or("--iteration-check requires a project.ron")?,
+        ))
+    } else {
+        first.filter(|_| !startup_check).map(PathBuf::from)
+    };
     if args.next().is_some() {
         return Err(
-            "usage: engine-editor [project.ron | level.scene.ron | --startup-check]".into(),
+            "usage: engine-editor [project.ron | level.scene.ron | --startup-check | --iteration-check project.ron]".into(),
         );
     }
     engine_core::init_logging();
@@ -50,8 +60,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     if let Some(path) = initial_path
         && let Err(error) = hierarchy.document.open(&path)
     {
+        if iteration_check {
+            return Err(error.into());
+        }
         hierarchy.notice = error;
     }
+    let iteration = iteration_check
+        .then(|| Iteration::new(&mut hierarchy))
+        .transpose()?;
     let mut editor = Editor {
         hierarchy,
         preview: Preview::new(),
@@ -61,6 +77,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         surface: None,
         error: None,
         startup_check: startup_check.then_some(started),
+        iteration,
     };
     engine_platform::run(&mut editor)?;
     if let Some(error) = editor.error {
@@ -68,6 +85,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     if editor.startup_check.is_some() {
         return Err("editor exited before the first frame".into());
+    }
+    if editor.iteration.is_some() {
+        return Err("editor exited before completing the iteration check".into());
     }
     Ok(())
 }
@@ -81,6 +101,7 @@ struct Editor<'registry> {
     surface: Option<Drawable>,
     error: Option<Box<dyn Error>>,
     startup_check: Option<Instant>,
+    iteration: Option<Iteration>,
 }
 
 impl Editor<'_> {
@@ -154,6 +175,21 @@ impl PlatformApp for &mut Editor<'_> {
         let Some(window) = self.window else { return };
         let text_input = self.hierarchy.accepts_text();
         let mut dirty = self.hierarchy.poll_play();
+        if let Some(test) = &self.iteration {
+            match test.poll(&self.hierarchy) {
+                Ok(true) => {
+                    self.iteration = None;
+                    commands.exit();
+                    return;
+                }
+                Ok(false) => {}
+                Err(error) => {
+                    self.error = Some(error.into());
+                    commands.exit();
+                    return;
+                }
+            }
+        }
         let mut draw = false;
         for event in events {
             match event {
@@ -204,14 +240,35 @@ impl PlatformApp for &mut Editor<'_> {
             commands.set_text_input(window, self.hierarchy.accepts_text());
         }
         if draw {
+            if let Some(test) = &mut self.iteration
+                && let Err(error) = test.before_draw(&mut self.hierarchy)
+            {
+                self.error = Some(error.into());
+                commands.exit();
+                return;
+            }
             match self.draw() {
                 Ok(DrawOutcome::Presented) if self.startup_check.is_some() => {
                     let elapsed = self.startup_check.take().unwrap().elapsed();
-                    println!("empty editor startup to first presented frame: {elapsed:?}");
+                    println!(
+                        "empty-editor-first-frame: {:.3} ms (budget < 3000 ms)",
+                        elapsed.as_secs_f64() * 1000.0
+                    );
                     if elapsed >= Duration::from_secs(3) {
                         self.error = Some("editor startup exceeded 3 seconds".into());
                     }
                     commands.exit();
+                }
+                Ok(DrawOutcome::Presented) if self.iteration.is_some() => {
+                    let test = self.iteration.as_mut().unwrap();
+                    match test.presented(&mut self.hierarchy, &self.preview) {
+                        Ok(true) => commands.request_redraw(&[window]),
+                        Ok(false) => {}
+                        Err(error) => {
+                            self.error = Some(error.into());
+                            commands.exit();
+                        }
+                    }
                 }
                 Ok(DrawOutcome::Retry) => commands.request_redraw(&[window]),
                 Ok(_) => {}
