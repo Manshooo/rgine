@@ -33,8 +33,7 @@ against the downloaded or locally retained directory. It checks SHA-256,
 extracts both ZIPs to new directories, opens the launcher menu, creates an
 Empty Project, and checks that the editor and relocated game present a frame
 with Rust removed from `PATH`. Logs and a copy of the checksums go into a
-new evidence directory. The hosted runner uses `-SkipGraphics` to check
-archive structure and launcher startup.
+new evidence directory.
 
 ```powershell
 & ./.github/scripts/test-windows-candidate.ps1 `

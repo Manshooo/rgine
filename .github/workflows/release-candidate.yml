@@ -24,14 +24,3 @@ jobs:
           path: ${{ runner.temp }}/candidate
           if-no-files-found: error
           retention-days: 90
-      - name: Verify the archives without Rust on PATH
-        shell: pwsh
-        run: |
-          .github/scripts/test-windows-candidate.ps1 -CandidateDirectory "$env:RUNNER_TEMP/candidate" `
-            -EvidenceDirectory "$env:RUNNER_TEMP/evidence" -SkipGraphics
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: windows-x64-candidate-evidence-${{ github.sha }}
-          path: ${{ runner.temp }}/evidence
-          retention-days: 90

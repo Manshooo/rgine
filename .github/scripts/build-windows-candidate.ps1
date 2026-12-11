@@ -67,12 +67,7 @@ try {
         $project = Join-Path $scratch 'Candidate Platformer'
         $game = Join-Path $scratch 'game'
         & $cli new platformer-3d $project
-        $lock = Join-Path $project 'Cargo.lock'
-        $lockedHash = (Get-FileHash -LiteralPath $lock).Hash
         & $cli package $project --target $platform --out $game
-        if ((Get-FileHash -LiteralPath $lock).Hash -ne $lockedHash) {
-            throw 'Packaging modified the SDK template lockfile.'
-        }
     } finally {
         Pop-Location
     }

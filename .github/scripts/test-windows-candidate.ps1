@@ -3,8 +3,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $CandidateDirectory,
-    [Parameter(Mandatory)] [string] $EvidenceDirectory,
-    [switch] $SkipGraphics
+    [Parameter(Mandatory)] [string] $EvidenceDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -115,24 +114,18 @@ try {
         if ($menu.ExitCode -ne 0 -or !(Select-String -LiteralPath $menuOutput -SimpleMatch "rgine $($metadata.version)" -Quiet)) {
             throw 'The installed launcher did not open its SDK menu.'
         }
-        if (!$SkipGraphics) {
-            $project = Join-Path $work 'Empty Project'
-            & (Join-Path $sdk 'bin/engine-cli.exe') new empty $project
-            $manifest = Join-Path $project 'project.ron'
-            if (!(Test-Path -LiteralPath (Join-Path $project 'assets/level.scene.ron') -PathType Leaf)) {
-                throw 'The installed CLI did not instantiate Empty Project.'
-            }
-            Test-FirstFrame 'editor' (Join-Path $sdk 'bin/engine-editor.exe') @('"' + $manifest + '"')
-            Test-FirstFrame 'game' (Join-Path $game 'platformer-3d.exe') @()
+        $project = Join-Path $work 'Empty Project'
+        & (Join-Path $sdk 'bin/engine-cli.exe') new empty $project
+        $manifest = Join-Path $project 'project.ron'
+        if (!(Test-Path -LiteralPath (Join-Path $project 'assets/level.scene.ron') -PathType Leaf)) {
+            throw 'The installed CLI did not instantiate Empty Project.'
         }
+        Test-FirstFrame 'editor' (Join-Path $sdk 'bin/engine-editor.exe') @('"' + $manifest + '"')
+        Test-FirstFrame 'game' (Join-Path $game 'platformer-3d.exe') @()
     } finally {
         Pop-Location
     }
-    if ($SkipGraphics) {
-        Write-Host 'Verified checksums, both archive layouts and launcher startup without Rust on PATH.'
-    } else {
-        Write-Host 'Verified both archives and frame presentation without Rust on PATH.'
-    }
+    Write-Host 'Verified both archives and frame presentation without Rust on PATH.'
 } finally {
     $env:Path = $savedPath
     $env:RGINE_LAUNCHER_HOME = $savedState
