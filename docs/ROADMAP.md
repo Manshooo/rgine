@@ -125,8 +125,8 @@ See [ADR 0044](adr/0044-game-configuration-and-saves.md).
 Performance, diagnostics, docs, release automation, regression game.
 
 - Public Rust API and persisted schema checks in CI under [ADR 0005](adr/0005-compatibility-policy.md). [#107](https://github.com/Manshooo/rgine/issues/107), [#127](https://github.com/Manshooo/rgine/issues/127)
-- A packaged platformer replay verifies movement, coin pickup, HUD, pause, resume and respawn. [#109](https://github.com/Manshooo/rgine/issues/109)
-- CI enforces the seven [iteration budgets](#iteration-budgets) and retains the measurements. [#108](https://github.com/Manshooo/rgine/issues/108)
+- A local packaged platformer replay verifies movement, coin pickup, HUD, pause, resume and respawn. [#109](https://github.com/Manshooo/rgine/issues/109)
+- The local suite checks all seven [iteration budgets](#iteration-budgets). CI checks the incremental rebuild and warm glTF import budgets and retains the timings. [#108](https://github.com/Manshooo/rgine/issues/108)
 
 ### Installed SDK for 0.1.0
 
@@ -144,8 +144,9 @@ toolchain. [ADR 0048](adr/0048-installed-sdk.md) defines the SDK contract.
    checksums. [#128](https://github.com/Manshooo/rgine/issues/128)
 
 **Exit**: the installed Windows SDK opens a generated project and produces a
-runnable package. CI verifies compatibility, the packaged platformer route and
-the iteration budgets.
+runnable package. CI verifies compatibility and the build and import budgets.
+The local suite verifies the packaged platformer route and the desktop
+iteration budgets.
 
 ## Engine development after 0.1
 

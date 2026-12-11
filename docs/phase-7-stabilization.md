@@ -41,19 +41,20 @@ archived fixture for the previous version.
 
 ## Packaged platformer and budgets
 
-Run on a Windows desktop or on Linux with Vulkan and X11. Use a new output
-directory for each run.
+Run locally on a Windows desktop with the fixture windows visible or on
+Linux with Vulkan and X11. Use a new output directory for each run.
 
 ```sh
 python .github/scripts/check-phase7.py target/phase7-evidence
 ```
 
-CI uses Xvfb with Mesa's software Vulkan adapter. The check packages the
-shipped platformer and runs deterministic input through the production render
+The local check packages the shipped platformer and runs deterministic input through the production render
 loop. It checks the laid-out HUD and verifies movement, coin pickup, pause,
 resume, a fall and respawn. The report records the revision, target, runner,
-render backend and log for each operation. The CI artifact retains the game,
-the measurements and the last successful replay step.
+render backend and log for each operation. The output directory retains the
+game, the measurements and the last successful replay step. CI measures the
+incremental gameplay rebuild and warm glTF import and retains their logs
+with the runner configuration.
 
 | Budget | Measured interval |
 | --- | --- |

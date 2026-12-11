@@ -9,7 +9,7 @@ Both criteria hold:
 - an empty window runs - `cargo run -p engine-app --example empty_window` opens a window and closing it returns from `run`;
 - `cargo check --workspace --locked` and `cargo test --workspace --locked` pass, on top of fmt, clippy, the MSRV toolchain, `cargo deny check all` and `cargo xtask check-deps`, all required by the branch ruleset.
 
-The cross-cutting iteration budgets are checked by the Phase 7 workflow.
+The Phase 7 suite measures the cross-cutting iteration budgets.
 
 ## Done
 - [x] Cargo workspace skeleton
@@ -114,6 +114,7 @@ used a new project and build directory, and ran the configured Play
 commands directly.
 
 The [stabilization checks](docs/phase-7-stabilization.md) cover the Rust API,
-persisted schemas and migrations, the packaged platformer replay and all
-seven iteration budgets.
+persisted schemas and migrations in CI. The packaged platformer replay and
+all seven iteration budgets run locally. CI also measures the incremental
+build and warm import budgets.
 [Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)
