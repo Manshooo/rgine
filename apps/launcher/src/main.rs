@@ -1,4 +1,7 @@
-use engine_cli::projects::{read_projects, remember, state_dir};
+use engine_cli::{
+    projects::{read_projects, remember, state_dir},
+    sdk::{self, Sdk},
+};
 use std::{
     env,
     ffi::OsString,
@@ -9,15 +12,36 @@ use std::{
 
 mod engines;
 
-const USAGE: &str = "engine-launcher list | new [<directory>] --engine <checkout> [--template <id>] | open <directory> | reopen <number> | select-engine <directory> <engine-editor>";
+const USAGE: &str = "engine-launcher list | new [<directory>] [--engine <checkout-or-sdk>] [--template <id>] | open <directory> | reopen <number> | select-sdk <directory> <sdk-directory> | select-engine <directory> <engine-editor>";
 
-fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+fn run(args: &[OsString], interactive: bool) -> Result<()> {
+    if matches!(args, [cmd] if cmd == "--version")
+        || matches!(args, [cmd, format] if cmd == "--version" && format == "--format=plain")
+    {
+        println!("engine-launcher {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     let dir = state_dir()?;
     let registry = dir.join("projects.ron");
+    if let [cmd, project, root] = args
+        && cmd == "select-sdk"
+    {
+        let manifest = manifest(Path::new(project))?;
+        let project = manifest.parent().ok_or("Missing project directory")?;
+        let version = sdk::project_version(project)?.ok_or("Project is not SDK-bound")?;
+        let sdk = locate_sdk(Path::new(root), &version, &dir)?;
+        println!("Selected SDK {} for {}.", sdk.version, project.display());
+        return Ok(());
+    }
     if let [cmd, project, editor] = args
         && cmd == "select-engine"
     {
         let manifest = manifest(Path::new(project))?;
+        if sdk::project_version(manifest.parent().ok_or("Missing project directory")?)?.is_some() {
+            return Err("Use select-sdk to choose an installation for an SDK project".into());
+        }
         let editor = std::path::absolute(editor)?;
         let version = engines::verify(&manifest, &editor)?;
         engines::save(&dir, &manifest, &editor)?;
@@ -25,6 +49,7 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     let (project, checkout) = match args {
+        [] if Sdk::beside_executable()?.is_some() => return menu(&registry),
         [] => return list(&registry),
         [cmd] if cmd == "list" => return list(&registry),
         [cmd, args @ ..] if cmd == "new" => {
@@ -36,10 +61,19 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
                 _ => (args, None),
             };
             let (path, engine) = match args {
-                [flag, engine] if flag == "--engine" => (None, engine),
-                [path, flag, engine] if flag == "--engine" => (Some(path), engine),
+                [] => (None, None),
+                [path] => (Some(path), None),
+                [flag, engine] if flag == "--engine" => (None, Some(engine)),
+                [path, flag, engine] if flag == "--engine" => (Some(path), Some(engine)),
                 _ => return Err(USAGE.into()),
             };
+            let sdk = match engine {
+                Some(engine) => Sdk::at(Path::new(engine))?,
+                None => Sdk::beside_executable()?,
+            };
+            if sdk.is_none() && engine.is_none() {
+                return Err("Specify --engine <checkout> or run the launcher from an SDK".into());
+            }
             let template = match (selected, path) {
                 (Some(id), _) => id,
                 (None, Some(_)) => "platformer-3d",
@@ -49,10 +83,17 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
                 Some(path) => PathBuf::from(path),
                 None => engine_cli::prompt_directory()?,
             };
-            (
-                engine_cli::create_project(engine.as_ref(), template, &path)?,
-                Some(engine),
-            )
+            if let Some(sdk) = sdk {
+                let project = sdk.create_project(template, &path)?;
+                sdk.remember(&dir)?;
+                (project, None)
+            } else {
+                let checkout = engine.ok_or("Missing engine checkout")?;
+                (
+                    engine_cli::create_project(checkout.as_ref(), template, &path)?,
+                    Some(checkout),
+                )
+            }
         }
         [cmd, path] if cmd == "open" => (PathBuf::from(path), None),
         [cmd, number] if cmd == "reopen" => {
@@ -70,7 +111,23 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         _ => return Err(USAGE.into()),
     };
     let manifest = manifest(&project)?;
-    remember(&dir, manifest.parent().ok_or("Missing project directory")?)?;
+    let project = manifest.parent().ok_or("Missing project directory")?;
+    if let Some(version) = sdk::project_version(project)? {
+        let sdk = match Sdk::resolve(&dir, &version, Sdk::beside_executable()?) {
+            Ok(sdk) => sdk,
+            Err(error) if interactive => {
+                eprintln!("{error}");
+                let root = engine_cli::prompt_path("Matching SDK directory")?;
+                locate_sdk(&root, &version, &dir)?
+            }
+            Err(error) => return Err(error),
+        };
+        sdk.verify_tools()?;
+        sdk.remember(&dir)?;
+        remember(&dir, project)?;
+        return open_editor(&sdk.tool("engine-editor"), &manifest);
+    }
+    remember(&dir, project)?;
     let editor_name = format!("engine-editor{}", env::consts::EXE_SUFFIX);
     let editor = if let Some(checkout) = checkout
         && env::var_os("RGINE_EDITOR").is_none()
@@ -92,7 +149,19 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         env::current_exe()?.with_file_name(editor_name)
     };
     engines::verify(&manifest, &editor)?;
-    let status = Command::new(&editor).arg(&manifest).status().map_err(|e| {
+    open_editor(&editor, &manifest)
+}
+
+fn locate_sdk(root: &Path, version: &semver::Version, state: &Path) -> Result<Sdk> {
+    let sdk = Sdk::at(root)?.ok_or_else(|| format!("No sdk.ron in {}", root.display()))?;
+    sdk.require_version(version)?;
+    sdk.verify_tools()?;
+    sdk.remember(state)?;
+    Ok(sdk)
+}
+
+fn open_editor(editor: &Path, manifest: &Path) -> Result<()> {
+    let status = Command::new(editor).arg(manifest).status().map_err(|e| {
         format!(
             "Opening {} with {}: {e}",
             manifest.display(),
@@ -103,6 +172,33 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("Editor exited with {status} for {}", manifest.display()).into());
     }
     Ok(())
+}
+
+fn menu(registry: &Path) -> Result<()> {
+    loop {
+        println!("rgine {}", env!("CARGO_PKG_VERSION"));
+        list(registry)?;
+        eprintln!("N  New project    O  Open a project folder    Q  Quit");
+        eprint!("Choose an action or project number: ");
+        io::stderr().flush()?;
+        let mut line = String::new();
+        if io::stdin().read_line(&mut line)? == 0 {
+            return Ok(());
+        }
+        let choice = line.trim();
+        let result = match choice {
+            "n" | "N" => run(&["new".into()], true),
+            "o" | "O" => engine_cli::prompt_directory()
+                .map_err(Into::into)
+                .and_then(|path| run(&["open".into(), path.into_os_string()], true)),
+            "q" | "Q" => return Ok(()),
+            "" => continue,
+            _ => run(&["reopen".into(), choice.into()], true),
+        };
+        if let Err(error) = result {
+            eprintln!("{error}");
+        }
+    }
 }
 
 fn prompt_template() -> io::Result<&'static str> {
@@ -138,13 +234,13 @@ fn prompt_template() -> io::Result<&'static str> {
     }
 }
 
-fn manifest(project: &Path) -> Result<PathBuf, String> {
+fn manifest(project: &Path) -> std::result::Result<PathBuf, String> {
     let path = project.join("project.ron");
     path.canonicalize()
         .map_err(|error| format!("{}: {error}", path.display()))
 }
 
-fn list(registry: &Path) -> Result<(), Box<dyn std::error::Error>> {
+fn list(registry: &Path) -> Result<()> {
     for (index, path) in read_projects(registry)?.iter().enumerate() {
         println!("{}\t{}", index + 1, path.display());
     }
@@ -152,7 +248,7 @@ fn list(registry: &Path) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main() -> ExitCode {
-    match run(&env::args_os().skip(1).collect::<Vec<_>>()) {
+    match run(&env::args_os().skip(1).collect::<Vec<_>>(), false) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");

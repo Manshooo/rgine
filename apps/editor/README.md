@@ -67,6 +67,13 @@ workflow and startup verification.
 
 ## Open and play a project
 
+For a 3D Platformer created from an [installed SDK](../launcher/README.md#use-an-installed-sdk),
+open it through the launcher and press **Play**. The editor runs the configured
+build command in the project directory and shows its output in **Console**.
+A successful build starts the game. Fix any compiler or linker errors shown
+in the Console and press **Play** again. To package the saved project, choose
+**Systems → Development tools → Package game** and enter a new output directory.
+
 Build the sample game and open the first project from the workspace root.
 
 ```sh
@@ -89,7 +96,8 @@ argument list takes effect on the next Play. The initial scene takes effect
 when reopening the project. A scene can also be opened directly inside
 its project directory. New level retains the open project's registry.
 
-Play runs the configured executable in the project directory, passing its
+Play first runs `editor.tools["build"]` when configured. It then runs the
+configured executable in the project directory, passing its
 arguments followed by the absolute path of a temporary RON snapshot.
 A native game reads `engine_scene::CompiledScene<engine_scene::project::ProjectNode>`
 with the authoring feature disabled and instantiates its own world. Use an

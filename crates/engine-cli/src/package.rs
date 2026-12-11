@@ -1,6 +1,5 @@
 use std::{
     collections::HashMap,
-    env,
     error::Error,
     fs, io,
     path::{Path, PathBuf},
@@ -47,7 +46,7 @@ pub fn run(project: &Path, target: &str, destination: &Path) -> Result<()> {
         "android-x64" => Some(android::Tools::find(&project, "x86_64")?),
         _ => None,
     };
-    let mut cargo = Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
+    let (mut cargo, _config) = engine_cli::sdk::cargo_for_project(&project)?;
     let binary = if let Some(tools) = &android {
         tools.configure_build(&mut cargo, triple);
         None

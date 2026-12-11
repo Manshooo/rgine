@@ -582,6 +582,7 @@ dependencies = [
  "engine-asset",
  "engine-scene",
  "ron",
+ "semver",
  "serde",
  "serde_json",
  "tempfile",
@@ -637,6 +638,7 @@ name = "engine-editor"
 version = "0.1.0"
 dependencies = [
  "engine-asset",
+ "engine-cli",
  "engine-core",
  "engine-ecs",
  "engine-platform",

@@ -1,4 +1,5 @@
 use std::{
+    collections::BTreeMap,
     fmt::Display,
     fs, io,
     path::{Path, PathBuf},
@@ -19,6 +20,8 @@ struct ProjectManifest<'a> {
     schema_version: u32,
     name: &'a str,
     engine_version: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    sdk: bool,
     game_id: String,
     editor: EditorManifest,
 }
@@ -28,6 +31,14 @@ struct EditorManifest {
     scene: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     play: Option<EditorPlay>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    tools: BTreeMap<&'static str, EditorTool>,
+}
+
+#[derive(Serialize)]
+struct EditorTool {
+    executable: &'static str,
+    args: Vec<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -44,6 +55,15 @@ pub fn create_project(
     engine_root: &Path,
     template: &str,
     destination: &Path,
+) -> Result<PathBuf, String> {
+    create(engine_root, template, destination, None)
+}
+
+pub(crate) fn create(
+    engine_root: &Path,
+    template: &str,
+    destination: &Path,
+    sdk: Option<(&semver::Version, &Path)>,
 ) -> Result<PathBuf, String> {
     if !PROJECT_TEMPLATES.iter().any(|(id, _)| *id == template) {
         return Err(format!(
@@ -67,6 +87,9 @@ pub fn create_project(
     check_new_destination(&output)?;
 
     let engine = fs::canonicalize(engine_root).map_err(|error| at(engine_root, error))?;
+    if sdk.is_some() && output.starts_with(&engine) {
+        return Err(at(&output, "destination must be outside the SDK"));
+    }
     let source = engine.join("templates").join(template);
     let source = fs::canonicalize(&source).map_err(|error| at(&source, error))?;
     if output.starts_with(&source) {
@@ -86,12 +109,14 @@ pub fn create_project(
     let manifest = ProjectManifest {
         schema_version: 1,
         name: &name.to_string_lossy(),
-        engine_version: engine_version(package).ok_or_else(|| {
-            at(
-                &workspace_path,
-                "expected a major.minor.patch engine version",
-            )
-        })?,
+        engine_version: match sdk {
+            Some((version, _)) => version.to_string(),
+            None => {
+                let version = workspace_version(&checkout).map_err(|e| at(&workspace_path, e))?;
+                format!("{}.{}", version.major, version.minor)
+            }
+        },
+        sdk: sdk.is_some(),
         game_id: engine_asset::AssetGuid::new_v4().to_string(),
         editor: EditorManifest {
             scene: empty.then_some(EMPTY_SCENE),
@@ -99,6 +124,11 @@ pub fn create_project(
                 executable: "target/debug/platformer-3d",
                 standalone: true,
             }),
+            tools: if sdk.is_some() && !empty {
+                sdk_tools()
+            } else {
+                BTreeMap::new()
+            },
         },
     };
     let project_manifest = ron::ser::to_string_pretty(&manifest, ron::ser::PrettyConfig::default())
@@ -111,7 +141,13 @@ pub fn create_project(
     let project = staged.path();
     write(&project.join("project.ron"), &project_manifest)?;
     if !empty {
-        let cargo = standalone_manifest(&engine, &source, workspace, package)?;
+        let cargo = standalone_manifest(
+            &engine,
+            &source,
+            workspace,
+            package,
+            sdk.map(|(version, _)| version),
+        )?;
         write(&project.join("Cargo.toml"), &cargo)?;
         for entry in ["build.rs", "src"] {
             copy_entry(&source.join(entry), &project.join(entry))?;
@@ -129,6 +165,9 @@ pub fn create_project(
             &engine.join("rust-toolchain.toml"),
             &project.join("rust-toolchain.toml"),
         )?;
+        if let Some((_, lockfile)) = sdk {
+            copy_entry(lockfile, &project.join("Cargo.lock"))?;
+        }
     }
     copy_entry(&source.join("assets"), &project.join("assets"))?;
     for entry in ["LICENSE-APACHE", "LICENSE-MIT"] {
@@ -142,15 +181,37 @@ pub fn create_project(
     Ok(output)
 }
 
-fn engine_version(package: &Table) -> Option<String> {
-    package
-        .get("version")
+fn sdk_tools() -> BTreeMap<&'static str, EditorTool> {
+    let tool = |args: Vec<_>| EditorTool {
+        executable: "{sdk-cli}",
+        args,
+    };
+    let mut tools = BTreeMap::from([("build", tool(vec!["build", "."]))]);
+    let target = match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("windows", "x86_64") => "windows-x64",
+        ("linux", "x86_64") => "linux-x64",
+        ("macos", "x86_64") => "macos-x64",
+        ("macos", "aarch64") => "macos-arm64",
+        _ => return tools,
+    };
+    tools.insert(
+        "package",
+        tool(vec![
+            "package", ".", "--target", target, "--out", "{output}",
+        ]),
+    );
+    tools
+}
+
+pub(crate) fn workspace_version(manifest: &DocumentMut) -> Result<semver::Version, String> {
+    let version = manifest
+        .get("workspace")
+        .and_then(|workspace| workspace.get("package"))
+        .and_then(|package| package.get("version"))
         .and_then(Item::as_str)
-        .and_then(|version| {
-            let (major, rest) = version.split_once('.')?;
-            let (minor, _) = rest.split_once('.')?;
-            Some(format!("{major}.{minor}"))
-        })
+        .ok_or("missing workspace.package.version")?;
+    semver::Version::parse(version)
+        .map_err(|error| format!("invalid engine version {version}: {error}"))
 }
 
 fn standalone_manifest(
@@ -158,6 +219,7 @@ fn standalone_manifest(
     template: &Path,
     engine_workspace: &Table,
     package: &Table,
+    sdk_version: Option<&semver::Version>,
 ) -> Result<String, String> {
     let workspace_path = engine.join("Cargo.toml");
     let available = engine_workspace
@@ -199,19 +261,23 @@ fn standalone_manifest(
                     format!("missing workspace dependency {name}"),
                 )
             })?;
-            if let Some(path) = dependency
-                .as_table_like_mut()
-                .and_then(|table| table.get_mut("path"))
+            if let Some(table) = dependency.as_table_like_mut()
+                && table.contains_key("path")
             {
-                let relative = path
-                    .as_str()
-                    .ok_or_else(|| at(&workspace_path, format!("invalid path for {name}")))?;
-                let absolute = engine.join(relative);
-                *path = value(
-                    absolute
-                        .to_str()
-                        .ok_or_else(|| at(&absolute, "Cargo dependency paths must be UTF-8"))?,
-                );
+                if let Some(version) = sdk_version {
+                    table.remove("path");
+                    table.insert("version", value(format!("={version}")));
+                } else {
+                    let path = table.get_mut("path").expect("checked above");
+                    let relative = path
+                        .as_str()
+                        .ok_or_else(|| at(&workspace_path, format!("invalid path for {name}")))?;
+                    let absolute = engine.join(relative);
+                    *path =
+                        value(absolute.to_str().ok_or_else(|| {
+                            at(&absolute, "Cargo dependency paths must be UTF-8")
+                        })?);
+                }
             }
             inherited.insert(name, dependency);
         }
@@ -229,7 +295,7 @@ fn standalone_manifest(
     Ok(manifest.to_string())
 }
 
-fn read_manifest(path: &Path) -> Result<DocumentMut, String> {
+pub(crate) fn read_manifest(path: &Path) -> Result<DocumentMut, String> {
     fs::read_to_string(path)
         .map_err(|error| at(path, error))?
         .parse()

@@ -1,6 +1,6 @@
 # Project status
-**Date**: 2026-12-04
-**Milestone**: 6 - Launcher + Packaging + Audio
+**Date**: 2026-12-11
+**Milestone**: 7 - Stabilization / 0.1.0
 **Version**: 0.1.0-dev
 
 ## Phase 0 exit
@@ -88,6 +88,24 @@ both rendered their first frame on Metal on GitHub's hosted VMs.
 The package launch matrix has evidence for all six targets on `phase-6`.
 [Phase 6 milestone](https://github.com/Manshooo/rgine/milestone/7)
 [Package launch matrix](https://github.com/Manshooo/rgine/issues/106)
+
+## Phase 7
+
+The launcher and CLI discover a relocatable SDK beside the installed tools.
+New SDK projects record the exact engine version, and the platformer copies
+the shipped lockfile. The launcher resolves installations through its
+per-user registry. Build and package use the resolved SDK's bundled sources.
+The editor runs a configured build before Play and exposes the native
+package command under Development tools.
+[Installed SDK workflow](apps/launcher/README.md#use-an-installed-sdk)
+
+The local Windows x64 SDK fixture opened Empty Project without Rust on PATH.
+The platformer rebuilt on Play after a Rust source edit. The editor packaged
+the game, and the project owner confirmed it rendered after relocation.
+The build and package preserved the generated lockfile.
+
+Release-candidate artifacts and the timed clean-machine quickstart remain
+open. [Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)
 
 ## Deferred
 - [ ] CI checks the incremental gameplay build budget.
