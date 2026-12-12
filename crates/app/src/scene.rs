@@ -1,5 +1,9 @@
 //! ECS components read by the scene renderer after the fixed schedule completes.
 
+#[cfg(test)]
+mod two_body;
+
+use crate::reference::{FrameError, FrameSnapshot, Pose};
 use engine_core::glam::{Mat4, Quat, Vec3};
 use engine_ecs::{Component, World};
 use engine_render::scene::{Scene, SceneCamera, SceneObject};
@@ -33,6 +37,45 @@ impl Default for Transform {
 impl Transform {
     fn matrix(self) -> Mat4 {
         Mat4::from_scale_rotation_translation(self.scale, self.rotation, self.translation)
+    }
+}
+
+/// Extract disposable ECS transforms from poses evaluated at one game tick.
+/// Install [`Self::eye`] on the camera and [`Self::object`] on its visible meshes.
+pub struct RelativeCamera<'a> {
+    snapshot: &'a FrameSnapshot,
+    eye: Pose,
+}
+
+impl<'a> RelativeCamera<'a> {
+    /// Select the eye's frame as the common render frame.
+    pub fn new(snapshot: &'a FrameSnapshot, eye: Pose) -> Result<Self, FrameError> {
+        Ok(Self {
+            snapshot,
+            eye: snapshot.convert(eye, eye.frame)?,
+        })
+    }
+
+    /// The view matrix applies only the inverse eye rotation.
+    pub fn eye(&self) -> Transform {
+        Transform {
+            rotation: self.eye.orientation.as_quat().normalize(),
+            ..Transform::default()
+        }
+    }
+
+    /// Subtract the eye in double precision before narrowing to render units.
+    pub fn object(&self, pose: Pose, scale: Vec3) -> Result<Transform, FrameError> {
+        let object = self.snapshot.convert(pose, self.eye.frame)?;
+        let translation = (object.position - self.eye.position).as_vec3();
+        if !translation.is_finite() {
+            return Err(FrameError::InvalidPose(pose.frame));
+        }
+        Ok(Transform {
+            translation,
+            rotation: object.orientation.as_quat().normalize(),
+            scale,
+        })
     }
 }
 

@@ -116,6 +116,27 @@ fn falling_landing_and_sensor_events_match_at_two_frame_rates() {
 }
 
 #[test]
+fn game_pause_freezes_the_physics_plugin_through_catch_up() {
+    let mut app = app();
+    let world = app.world_mut();
+    let ball = world.spawn_empty();
+    world.insert(ball, sphere()).unwrap();
+    world
+        .insert(ball, RigidBody::new(BodyKind::Dynamic, at_y(4.0)))
+        .unwrap();
+    let mut sim = app.add_plugin(PhysicsPlugin::default()).into_simulation();
+    sim.advance(STEP);
+    let frozen = *sim.world().get::<PhysicsPose>(ball).unwrap();
+    sim.set_paused(true);
+    assert_eq!(sim.advance(STEP * 50), 8);
+    assert_eq!(*sim.world().get::<PhysicsPose>(ball).unwrap(), frozen);
+    sim.set_paused(false);
+    sim.advance(STEP);
+    assert_eq!(sim.game_time().tick, 2);
+    assert!(sim.world().get::<PhysicsPose>(ball).unwrap().translation.y < frozen.translation.y);
+}
+
+#[test]
 fn physics_applies_commands_replacements_and_despawns_at_fixed_boundaries() {
     let mut app = app().add_plugin(PhysicsPlugin::default());
     let ground = app.world_mut().spawn_empty();

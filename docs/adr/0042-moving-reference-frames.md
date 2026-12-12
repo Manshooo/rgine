@@ -31,8 +31,9 @@ game instant. Tick zero is the initial state. For a completed fixed tick
 `n`, elapsed game time is `n * fixed_step_duration` from that epoch. A
 conversion reads one snapshot and never advances the clock. Two switches on
 the same tick therefore use the same frame poses, including during catch-up.
-The [fixed-step runner](../../crates/app/src/simulation.rs) supplies the step
-index and duration. Clock and pause policy belong to [#137](https://github.com/Manshooo/rgine/issues/137).
+The [fixed-step runner](../../crates/app/src/simulation.rs) supplies the game
+tick and elapsed duration through `game_time()`. The input step index can
+advance during a pause. [ADR 0050](0050-runtime-identities-and-game-time.md)
 
 Let `O_F` be frame F's origin in root coordinates and `Q_F` its rotation
 into root axes at that tick. For the root these are zero and identity.
@@ -105,15 +106,45 @@ equal. Require `angle ≤ s/(1,000 × radius) ≈ 6.283 × 10⁻⁶ rad`, so a p
 one radius from the origin moves by at most the same budget. Apply the
 position bound also to the near-camera check after narrowing. Report the
 observed maxima with tick and conversion leg, units, fixture command and
-pass/fail. These limits apply to this fixture. The executable
-experiment and its measurements are the remaining deliverables in #134.
+pass/fail. These limits apply to this fixture.
+
+### Measurements
+
+Run the [headless experiment](../../crates/app/src/scene/two_body.rs) from
+the repository root. The test consumes checked-in reference rows.
+
+```sh
+cargo test --locked -p engine-app --lib two_body_precision -- --nocapture
+```
+
+All checks passed on Windows x64 on 2026-12-12. Each maximum covers ticks
+0, 37, 100 and 211. The camera check uses the extracted view and model
+matrices after conversion to single precision.
+
+| Quantity | Worst error | Tick | Leg |
+| --- | ---: | ---: | --- |
+| Pad position | 5.722356331 × 10⁻⁶ m | 211 | B → star |
+| Pad orientation | 6.329057182 × 10⁻¹⁶ rad | 211 | star → B |
+| View-space centre | 2.396436859 × 10⁻⁶ m | 37 | eye in B |
+| Ship position over 128 round trips | 5.433572591 × 10⁻⁴ m | 211 | A → B → A |
+| Ship orientation over 128 round trips | 7.406111315 × 10⁻¹⁶ rad | 211 | A → B → A |
+
+Run `python crates/app/tests/fixtures/two_body.py` to regenerate the
+[reference data](../../crates/app/tests/fixtures/two_body.csv). The
+[generator](../../crates/app/tests/fixtures/two_body.py) uses 64-digit
+decimal arithmetic, Taylor series and scalar rotation matrices. Each row
+contains the tick, destination, centre and three rotated basis vectors
+rounded to binary64. The test derives the shortest angle from the skew
+part and trace of the relative rotation matrix.
 
 ## Consequences
 
 Headless systems and scene extraction can share one conversion contract.
 Applications supply frame poses and choose the active camera. Motion can
 come from gameplay, physics or an authored trajectory.
-Runtime integration and repeated-switch tests follow in [#135](https://github.com/Manshooo/rgine/issues/135).
+[FrameSnapshot](../../crates/app/src/reference.rs) implements the conversion.
+[RelativeCamera](../../crates/app/src/scene.rs) builds the matching ECS
+transforms for the eye and visible meshes.
 Keeping only an absolute single-precision pose would simplify extraction,
 but at 10¹⁰ m adjacent binary32 coordinates are already 1,024 m apart. A
 camera-relative simulation origin would make camera changes rewrite simulation

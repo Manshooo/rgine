@@ -1,7 +1,7 @@
 # Project status
-**Date**: 2026-12-11
-**Milestone**: 7 - Stabilization / 0.1.0
-**Version**: 0.1.0-dev
+**Date**: 2026-12-12
+**Milestone**: Post-MVP 1 - Moving reference frames and world time
+**Version**: 0.1.2-dev
 
 ## Phase 0 exit
 Both criteria hold:
@@ -118,3 +118,13 @@ persisted schemas and migrations in CI. The packaged platformer replay and
 all seven iteration budgets run locally. CI also measures the incremental
 build and warm import budgets.
 [Phase 7 milestone](https://github.com/Manshooo/rgine/milestone/8)
+
+## Post-MVP 1
+
+The [two-body fixture](docs/adr/0042-moving-reference-frames.md#measurements)
+passes the 6.283 mm position budget, including 128 return trips between
+moving frames. The [runtime tests](crates/app/tests/runtime_views.rs)
+rebuild a colony view at the same game tick as a headless run.
+The [game clock](docs/adr/0050-runtime-identities-and-game-time.md)
+keeps advancing on desktop focus loss and freezes on explicit pause.
+[Post-MVP 1 milestone](https://github.com/Manshooo/rgine/milestone/10)

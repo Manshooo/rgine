@@ -147,6 +147,133 @@ impl core::marker::Unpin for engine_app::physics::PhysicsPlugin
 impl core::marker::UnsafeUnpin for engine_app::physics::PhysicsPlugin
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::physics::PhysicsPlugin
 impl core::panic::unwind_safe::UnwindSafe for engine_app::physics::PhysicsPlugin
+pub mod engine_app::reference
+#[non_exhaustive] pub enum engine_app::reference::FrameError
+pub engine_app::reference::FrameError::Duplicate(engine_app::reference::FrameId)
+pub engine_app::reference::FrameError::InvalidPose(engine_app::reference::FrameId)
+pub engine_app::reference::FrameError::Unknown(engine_app::reference::FrameId)
+pub engine_app::reference::FrameError::Unrelated(engine_app::reference::FrameId)
+impl core::clone::Clone for engine_app::reference::FrameError
+pub fn engine_app::reference::FrameError::clone(&self) -> engine_app::reference::FrameError
+impl core::cmp::Eq for engine_app::reference::FrameError
+impl core::cmp::PartialEq for engine_app::reference::FrameError
+pub fn engine_app::reference::FrameError::eq(&self, &engine_app::reference::FrameError) -> bool
+impl core::error::Error for engine_app::reference::FrameError
+impl core::fmt::Debug for engine_app::reference::FrameError
+pub fn engine_app::reference::FrameError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_app::reference::FrameError
+pub fn engine_app::reference::FrameError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::reference::FrameError
+impl core::marker::StructuralPartialEq for engine_app::reference::FrameError
+impl core::marker::Freeze for engine_app::reference::FrameError
+impl core::marker::Send for engine_app::reference::FrameError
+impl core::marker::Sync for engine_app::reference::FrameError
+impl core::marker::Unpin for engine_app::reference::FrameError
+impl core::marker::UnsafeUnpin for engine_app::reference::FrameError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::reference::FrameError
+impl core::panic::unwind_safe::UnwindSafe for engine_app::reference::FrameError
+pub struct engine_app::reference::FrameId
+pub engine_app::reference::FrameId::local: u64
+pub engine_app::reference::FrameId::root: u64
+impl engine_app::reference::FrameId
+pub const fn engine_app::reference::FrameId::root(u64) -> Self
+impl core::clone::Clone for engine_app::reference::FrameId
+pub fn engine_app::reference::FrameId::clone(&self) -> engine_app::reference::FrameId
+impl core::cmp::Eq for engine_app::reference::FrameId
+impl core::cmp::Ord for engine_app::reference::FrameId
+pub fn engine_app::reference::FrameId::cmp(&self, &engine_app::reference::FrameId) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_app::reference::FrameId
+pub fn engine_app::reference::FrameId::eq(&self, &engine_app::reference::FrameId) -> bool
+impl core::cmp::PartialOrd for engine_app::reference::FrameId
+pub fn engine_app::reference::FrameId::partial_cmp(&self, &engine_app::reference::FrameId) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_app::reference::FrameId
+pub fn engine_app::reference::FrameId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_app::reference::FrameId
+pub fn engine_app::reference::FrameId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_app::reference::FrameId
+impl core::marker::StructuralPartialEq for engine_app::reference::FrameId
+impl core::marker::Freeze for engine_app::reference::FrameId
+impl core::marker::Send for engine_app::reference::FrameId
+impl core::marker::Sync for engine_app::reference::FrameId
+impl core::marker::Unpin for engine_app::reference::FrameId
+impl core::marker::UnsafeUnpin for engine_app::reference::FrameId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::reference::FrameId
+impl core::panic::unwind_safe::UnwindSafe for engine_app::reference::FrameId
+pub struct engine_app::reference::FrameSnapshot
+impl engine_app::reference::FrameSnapshot
+pub fn engine_app::reference::FrameSnapshot::convert(&self, engine_app::reference::Pose, engine_app::reference::FrameId) -> core::result::Result<engine_app::reference::Pose, engine_app::reference::FrameError>
+pub fn engine_app::reference::FrameSnapshot::new(engine_app::GameTime, u64, impl core::iter::traits::collect::IntoIterator<Item = (engine_app::reference::FrameId, glam::f64::dvec3::DVec3, glam::f64::dquat::DQuat)>) -> core::result::Result<Self, engine_app::reference::FrameError>
+pub fn engine_app::reference::FrameSnapshot::time(&self) -> engine_app::GameTime
+impl core::fmt::Debug for engine_app::reference::FrameSnapshot
+pub fn engine_app::reference::FrameSnapshot::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_app::reference::FrameSnapshot
+impl core::marker::Send for engine_app::reference::FrameSnapshot
+impl core::marker::Sync for engine_app::reference::FrameSnapshot
+impl core::marker::Unpin for engine_app::reference::FrameSnapshot
+impl core::marker::UnsafeUnpin for engine_app::reference::FrameSnapshot
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::reference::FrameSnapshot
+impl core::panic::unwind_safe::UnwindSafe for engine_app::reference::FrameSnapshot
+pub struct engine_app::reference::Pose
+pub engine_app::reference::Pose::frame: engine_app::reference::FrameId
+pub engine_app::reference::Pose::orientation: glam::f64::dquat::DQuat
+pub engine_app::reference::Pose::position: glam::f64::dvec3::DVec3
+impl core::clone::Clone for engine_app::reference::Pose
+pub fn engine_app::reference::Pose::clone(&self) -> engine_app::reference::Pose
+impl core::cmp::PartialEq for engine_app::reference::Pose
+pub fn engine_app::reference::Pose::eq(&self, &engine_app::reference::Pose) -> bool
+impl core::fmt::Debug for engine_app::reference::Pose
+pub fn engine_app::reference::Pose::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::reference::Pose
+impl core::marker::StructuralPartialEq for engine_app::reference::Pose
+impl core::marker::Freeze for engine_app::reference::Pose
+impl core::marker::Send for engine_app::reference::Pose
+impl core::marker::Sync for engine_app::reference::Pose
+impl core::marker::Unpin for engine_app::reference::Pose
+impl core::marker::UnsafeUnpin for engine_app::reference::Pose
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::reference::Pose
+impl core::panic::unwind_safe::UnwindSafe for engine_app::reference::Pose
+pub mod engine_app::runtime
+pub struct engine_app::runtime::RuntimeId
+impl engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::frame(self) -> engine_app::reference::FrameId
+impl core::clone::Clone for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::clone(&self) -> engine_app::runtime::RuntimeId
+impl core::cmp::Eq for engine_app::runtime::RuntimeId
+impl core::cmp::Ord for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::cmp(&self, &engine_app::runtime::RuntimeId) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::eq(&self, &engine_app::runtime::RuntimeId) -> bool
+impl core::cmp::PartialOrd for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::partial_cmp(&self, &engine_app::runtime::RuntimeId) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_app::runtime::RuntimeId
+impl core::marker::StructuralPartialEq for engine_app::runtime::RuntimeId
+impl engine_ecs::component::Component for engine_app::runtime::RuntimeId where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::runtime::RuntimeId
+impl core::marker::Send for engine_app::runtime::RuntimeId
+impl core::marker::Sync for engine_app::runtime::RuntimeId
+impl core::marker::Unpin for engine_app::runtime::RuntimeId
+impl core::marker::UnsafeUnpin for engine_app::runtime::RuntimeId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::runtime::RuntimeId
+impl core::panic::unwind_safe::UnwindSafe for engine_app::runtime::RuntimeId
+pub struct engine_app::runtime::RuntimeObjects<T>
+impl<T> engine_app::runtime::RuntimeObjects<T>
+pub fn engine_app::runtime::RuntimeObjects<T>::get(&self, engine_app::runtime::RuntimeId) -> core::option::Option<&T>
+pub fn engine_app::runtime::RuntimeObjects<T>::get_mut(&mut self, engine_app::runtime::RuntimeId) -> core::option::Option<&mut T>
+pub fn engine_app::runtime::RuntimeObjects<T>::insert(&mut self, T) -> engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeObjects<T>::iter(&self) -> impl core::iter::traits::iterator::Iterator<Item = (engine_app::runtime::RuntimeId, &T)>
+pub fn engine_app::runtime::RuntimeObjects<T>::new(u64) -> Self
+pub fn engine_app::runtime::RuntimeObjects<T>::remove(&mut self, engine_app::runtime::RuntimeId) -> core::option::Option<T>
+impl<T> core::marker::Freeze for engine_app::runtime::RuntimeObjects<T>
+impl<T> core::marker::Send for engine_app::runtime::RuntimeObjects<T> where T: core::marker::Send
+impl<T> core::marker::Sync for engine_app::runtime::RuntimeObjects<T> where T: core::marker::Sync
+impl<T> core::marker::Unpin for engine_app::runtime::RuntimeObjects<T>
+impl<T> core::marker::UnsafeUnpin for engine_app::runtime::RuntimeObjects<T>
+impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_app::runtime::RuntimeObjects<T> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T> core::panic::unwind_safe::UnwindSafe for engine_app::runtime::RuntimeObjects<T> where T: core::panic::unwind_safe::RefUnwindSafe
 pub mod engine_app::scene
 pub use engine_app::scene::DirectionalLight
 pub use engine_app::scene::HemisphereLight
@@ -191,6 +318,18 @@ impl core::marker::Unpin for engine_app::scene::NodeMatrix
 impl core::marker::UnsafeUnpin for engine_app::scene::NodeMatrix
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::NodeMatrix
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::NodeMatrix
+pub struct engine_app::scene::RelativeCamera<'a>
+impl<'a> engine_app::scene::RelativeCamera<'a>
+pub fn engine_app::scene::RelativeCamera<'a>::eye(&self) -> engine_app::scene::Transform
+pub fn engine_app::scene::RelativeCamera<'a>::new(&'a engine_app::reference::FrameSnapshot, engine_app::reference::Pose) -> core::result::Result<Self, engine_app::reference::FrameError>
+pub fn engine_app::scene::RelativeCamera<'a>::object(&self, engine_app::reference::Pose, glam::f32::vec3::Vec3) -> core::result::Result<engine_app::scene::Transform, engine_app::reference::FrameError>
+impl<'a> core::marker::Freeze for engine_app::scene::RelativeCamera<'a>
+impl<'a> core::marker::Send for engine_app::scene::RelativeCamera<'a>
+impl<'a> core::marker::Sync for engine_app::scene::RelativeCamera<'a>
+impl<'a> core::marker::Unpin for engine_app::scene::RelativeCamera<'a>
+impl<'a> core::marker::UnsafeUnpin for engine_app::scene::RelativeCamera<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::RelativeCamera<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for engine_app::scene::RelativeCamera<'a>
 pub struct engine_app::scene::Renderable
 pub engine_app::scene::Renderable::color: [f32; 4]
 pub engine_app::scene::Renderable::mesh: engine_render::scene::MeshKey
@@ -343,6 +482,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for engine_app::ActionState
 impl core::panic::unwind_safe::UnwindSafe for engine_app::ActionState
 pub struct engine_app::App
 impl engine_app::App
+pub fn engine_app::App::add_game_system(&mut self, impl core::ops::function::FnMut(&engine_ecs::world::World, &mut engine_ecs::commands::Commands, &mut engine_app::StepContext, engine_ecs::tick::Tick) + 'static)
 pub fn engine_app::App::add_plugin<P: engine_app::Plugin>(self, P) -> Self
 pub fn engine_app::App::add_system(&mut self, impl core::ops::function::FnMut(&engine_ecs::world::World, &mut engine_ecs::commands::Commands, &mut engine_app::StepContext, engine_ecs::tick::Tick) + 'static)
 pub fn engine_app::App::insert_resource<T: core::marker::Send + core::marker::Sync + 'static>(&mut self, T) -> core::option::Option<T>
@@ -406,6 +546,46 @@ impl core::marker::Unpin for engine_app::FixedStep
 impl core::marker::UnsafeUnpin for engine_app::FixedStep
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::FixedStep
 impl core::panic::unwind_safe::UnwindSafe for engine_app::FixedStep
+pub struct engine_app::GamePaused(pub bool)
+impl core::clone::Clone for engine_app::GamePaused
+pub fn engine_app::GamePaused::clone(&self) -> engine_app::GamePaused
+impl core::cmp::Eq for engine_app::GamePaused
+impl core::cmp::PartialEq for engine_app::GamePaused
+pub fn engine_app::GamePaused::eq(&self, &engine_app::GamePaused) -> bool
+impl core::default::Default for engine_app::GamePaused
+pub fn engine_app::GamePaused::default() -> engine_app::GamePaused
+impl core::fmt::Debug for engine_app::GamePaused
+pub fn engine_app::GamePaused::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::GamePaused
+impl core::marker::StructuralPartialEq for engine_app::GamePaused
+impl core::marker::Freeze for engine_app::GamePaused
+impl core::marker::Send for engine_app::GamePaused
+impl core::marker::Sync for engine_app::GamePaused
+impl core::marker::Unpin for engine_app::GamePaused
+impl core::marker::UnsafeUnpin for engine_app::GamePaused
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::GamePaused
+impl core::panic::unwind_safe::UnwindSafe for engine_app::GamePaused
+pub struct engine_app::GameTime
+pub engine_app::GameTime::elapsed: core::time::Duration
+pub engine_app::GameTime::tick: u64
+impl core::clone::Clone for engine_app::GameTime
+pub fn engine_app::GameTime::clone(&self) -> engine_app::GameTime
+impl core::cmp::Eq for engine_app::GameTime
+impl core::cmp::PartialEq for engine_app::GameTime
+pub fn engine_app::GameTime::eq(&self, &engine_app::GameTime) -> bool
+impl core::default::Default for engine_app::GameTime
+pub fn engine_app::GameTime::default() -> engine_app::GameTime
+impl core::fmt::Debug for engine_app::GameTime
+pub fn engine_app::GameTime::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::GameTime
+impl core::marker::StructuralPartialEq for engine_app::GameTime
+impl core::marker::Freeze for engine_app::GameTime
+impl core::marker::Send for engine_app::GameTime
+impl core::marker::Sync for engine_app::GameTime
+impl core::marker::Unpin for engine_app::GameTime
+impl core::marker::UnsafeUnpin for engine_app::GameTime
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::GameTime
+impl core::panic::unwind_safe::UnwindSafe for engine_app::GameTime
 pub struct engine_app::InputActions<A>
 impl<A: core::marker::Copy + core::cmp::Eq> engine_app::InputActions<A>
 pub fn engine_app::InputActions<A>::begin_step(&mut self)
@@ -462,10 +642,12 @@ pub struct engine_app::Simulation
 impl engine_app::Simulation
 pub fn engine_app::Simulation::advance(&mut self, core::time::Duration) -> u32
 pub fn engine_app::Simulation::finish_recording(&mut self) -> core::option::Option<engine_app::InputRecording>
+pub fn engine_app::Simulation::game_time(&self) -> engine_app::GameTime
 pub fn engine_app::Simulation::interpolation_alpha(&self) -> f32
 pub fn engine_app::Simulation::queue_input(&mut self, impl core::iter::traits::collect::IntoIterator<Item = engine_platform::input::InputEvent>)
 pub fn engine_app::Simulation::replay(&mut self, &engine_app::InputRecording) -> core::result::Result<(), engine_app::ReplayError>
 pub fn engine_app::Simulation::resources(&self) -> &engine_ecs::resources::Resources
+pub fn engine_app::Simulation::set_paused(&mut self, bool)
 pub fn engine_app::Simulation::start_recording(&mut self) -> bool
 pub fn engine_app::Simulation::world(&self) -> &engine_ecs::world::World
 pub fn engine_app::Simulation::world_mut(&mut self) -> &mut engine_ecs::world::World
@@ -483,8 +665,10 @@ impl engine_app::StepContext
 pub fn engine_app::StepContext::actions<A: 'static>(&self) -> core::option::Option<&engine_app::InputActions<A>>
 pub fn engine_app::StepContext::actions_mut<A: 'static>(&mut self) -> core::option::Option<&mut engine_app::InputActions<A>>
 pub fn engine_app::StepContext::delta(&self) -> core::time::Duration
+pub fn engine_app::StepContext::game_time(&self) -> engine_app::GameTime
 pub fn engine_app::StepContext::index(&self) -> u64
 pub fn engine_app::StepContext::input(&self) -> &[engine_platform::input::InputEvent]
+pub fn engine_app::StepContext::is_paused(&self) -> bool
 pub fn engine_app::StepContext::resources(&self) -> &engine_ecs::resources::Resources
 pub fn engine_app::StepContext::resources_mut(&mut self) -> &mut engine_ecs::resources::Resources
 impl engine_app::StepContext

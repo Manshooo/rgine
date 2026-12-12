@@ -10,8 +10,11 @@ use engine_core::glam::Vec3;
 use crate::{App, Plugin, StepContext};
 
 impl StepContext {
-    /// Steps the installed physics world and records its CPU work during frame capture.
+    /// Steps the installed physics world on advancing game ticks and records CPU work.
     pub fn step_physics(&mut self, world: &engine_ecs::World, commands: &mut engine_ecs::Commands) {
+        if self.is_paused() {
+            return;
+        }
         let start = self.profile.as_ref().map(|_| std::time::Instant::now());
         let delta = self.delta();
         self.resources_mut()
@@ -24,7 +27,7 @@ impl StepContext {
     }
 }
 
-/// Runs physics after the regular update stage, once per fixed step.
+/// Runs physics after the regular update stage, once per advancing game tick.
 ///
 /// Add the plugin after registering any extra pre-physics stages and before
 /// registering post-physics stages. Later stages can read the latest contacts

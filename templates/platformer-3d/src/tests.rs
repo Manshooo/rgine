@@ -285,6 +285,7 @@ fn pausing_mid_jump_freezes_player_and_resume_uses_the_same_world() {
     game.walk_to(-2.35);
     game.tap(KeyCode::Space);
     let frozen = game.position();
+    let time = game.simulation.game_time();
     assert!(!game.grounded());
     game.tap(KeyCode::Escape);
     assert!(game.paused());
@@ -295,8 +296,10 @@ fn pausing_mid_jump_freezes_player_and_resume_uses_the_same_world() {
     assert_eq!(game.position(), frozen);
     assert_eq!(game.coins(), 1);
     game.tap(KeyCode::Tab);
+    assert_eq!(game.simulation.game_time(), time);
     game.tap(KeyCode::Space);
     assert!(!game.paused());
+    assert_eq!(game.simulation.game_time().tick, time.tick + 1);
     assert_eq!(
         game.position().x,
         frozen.x,
