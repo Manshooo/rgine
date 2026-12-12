@@ -10,6 +10,7 @@ const VARIANT_LIMIT: usize = 8;
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub(crate) enum ShaderVariantKey {
     Primitive(BindingMode),
+    InstancedBindless,
     DirectionalShadow,
     Skybox,
 }
@@ -17,11 +18,13 @@ pub(crate) enum ShaderVariantKey {
 pub(crate) const SHADER_VARIANTS: &[ShaderVariantKey] = &[
     ShaderVariantKey::Primitive(BindingMode::Classic),
     ShaderVariantKey::Primitive(BindingMode::Bindless),
+    ShaderVariantKey::InstancedBindless,
     ShaderVariantKey::DirectionalShadow,
     ShaderVariantKey::Skybox,
 ];
 
-const _: () = enforce_budget(SHADER_VARIANTS.len());
+const VARIANT_COUNT: usize = SHADER_VARIANTS.len() + crate::resources::StorageArrayKind::ALL.len();
+const _: () = enforce_budget(VARIANT_COUNT);
 
 const fn enforce_budget(count: usize) {
     assert!(count <= VARIANT_LIMIT, "shader variant budget exceeded");
@@ -121,7 +124,9 @@ impl ShaderVariantKey {
         use ShaderFile::*;
         match self {
             Self::Primitive(BindingMode::Classic) => &[Object, Primitive, Classic],
-            Self::Primitive(BindingMode::Bindless) => &[Object, Primitive, Bindless],
+            Self::Primitive(BindingMode::Bindless) | Self::InstancedBindless => {
+                &[Object, Primitive, Bindless]
+            }
             Self::DirectionalShadow => &[Object, Shadow],
             Self::Skybox => &[Skybox],
         }
@@ -139,8 +144,24 @@ impl ShaderVariantKey {
             return None;
         }
         let mut source = String::new();
-        if self == Self::Primitive(BindingMode::Bindless) {
+        if matches!(
+            self,
+            Self::Primitive(BindingMode::Bindless) | Self::InstancedBindless
+        ) {
             source.push_str("enable wgpu_binding_array;\n");
+        }
+        if self == Self::InstancedBindless {
+            use crate::resources::{INSTANCE_STRIDE, MAX_INSTANCES};
+            source.push_str(&format!(
+                "struct Instance {{ @size({INSTANCE_STRIDE}) data: Object }}\n\
+                 @group(0) @binding(0) var<uniform> instances: array<Instance, {MAX_INSTANCES}>;\n\
+                 fn object_at(i: u32) -> Object {{ return instances[i].data; }}\n"
+            ));
+        } else if self != Self::Skybox {
+            source.push_str(
+                "@group(0) @binding(0) var<uniform> single_object: Object;\n\
+                 fn object_at(i: u32) -> Object { return single_object; }\n",
+            );
         }
         for &file in self.files() {
             source.push_str(&sources.files[file as usize]);
@@ -158,12 +179,12 @@ mod tests {
 
     #[test]
     fn reports_shader_variants() {
-        println!(
-            "Shader variants: {} / {VARIANT_LIMIT}",
-            SHADER_VARIANTS.len()
-        );
+        println!("Shader variants: {} / {VARIANT_LIMIT}", VARIANT_COUNT);
         for key in SHADER_VARIANTS {
             println!("  {key:?}");
+        }
+        for key in crate::resources::StorageArrayKind::ALL {
+            println!("  FillStorage({key:?})");
         }
         let unique: HashSet<_> = SHADER_VARIANTS.iter().collect();
         assert_eq!(unique.len(), SHADER_VARIANTS.len());

@@ -14,5 +14,3 @@ struct Object {
     upper_light: vec3<f32>,
     lower_light: vec3<f32>,
 }
-
-@group(0) @binding(0) var<uniform> object: Object;

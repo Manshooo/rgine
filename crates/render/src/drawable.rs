@@ -10,7 +10,7 @@ use crate::canvas::{Canvas, CanvasRenderer, Rect, Viewport};
 use crate::graph::{CompiledGraph, GraphError, RenderGraph};
 use crate::profile::gpu::GpuProfiler;
 use crate::profile::{GpuSample, Graphics as CaptureGraphics, PassProfile, RenderSample, Span};
-use crate::resources::{BindingMode, ResourceError, ResourceTable};
+use crate::resources::{BindingMode, ResourceError, ResourceTable, StorageArrayKind};
 use crate::scene::{
     DirectionalLight, HemisphereLight, MeshRegistry, SCENE_COLOR_FORMATS, Scene, SceneRenderer,
 };
@@ -57,12 +57,13 @@ pub struct BenchmarkGraphics {
     pub pipelines: Vec<String>,
 }
 
-/// The GPU state for one live window surface.
-///
-/// Drop this when the platform invalidates its source.
+/// Device-scoped state with a detachable native surface.
+/// Call [`Self::detach_surface`] synchronously on native invalidation.
 pub struct Drawable {
     surface: Option<wgpu::Surface<'static>>,
-    source: SurfaceSource,
+    source: Option<SurfaceSource>,
+    gpu_timing: bool,
+    storage: Vec<StorageArrayKind>,
     instance: wgpu::Instance,
     adapter: wgpu::Adapter,
     resources: ResourceTable,
@@ -89,17 +90,27 @@ impl Drawable {
     /// Initializes the GPU backend for a live surface. Call outside native
     /// lifecycle callbacks, since adapter and device creation can block.
     pub fn new(source: SurfaceSource, size: [u32; 2]) -> Result<Self, RenderError> {
-        Self::open(source, size, false, false)
+        Self::open(source, size, false, false, &[])
     }
 
     /// Requests timestamp queries when the selected adapter supports them.
     pub fn new_with_gpu_timing(source: SurfaceSource, size: [u32; 2]) -> Result<Self, RenderError> {
-        Self::open(source, size, false, true)
+        Self::open(source, size, false, true, &[])
     }
 
     /// Opens a drawable that requires Immediate presentation, DX12 and classic bindings.
     pub fn new_for_benchmark(source: SurfaceSource, size: [u32; 2]) -> Result<Self, RenderError> {
-        Self::open(source, size, true, false)
+        Self::open(source, size, true, false, &[])
+    }
+
+    /// Requests the listed compute storage array kinds independently. Check
+    /// ResourceTable::supports_storage_array before scheduling a pass.
+    pub fn new_with_storage_arrays(
+        source: SurfaceSource,
+        size: [u32; 2],
+        kinds: &[StorageArrayKind],
+    ) -> Result<Self, RenderError> {
+        Self::open(source, size, false, false, kinds)
     }
 
     fn open(
@@ -107,6 +118,7 @@ impl Drawable {
         size: [u32; 2],
         immediate: bool,
         gpu_timing: bool,
+        storage: &[StorageArrayKind],
     ) -> Result<Self, RenderError> {
         let frame_graph = clear_graph().map_err(|error| RenderError(error.to_string()))?;
         let backend::Graphics {
@@ -114,7 +126,7 @@ impl Drawable {
             instance,
             adapter,
             resources,
-        } = backend::open(&source, gpu_timing)?;
+        } = backend::open(&source, gpu_timing, storage)?;
         let gpu_profiler = if gpu_timing {
             GpuProfiler::new(&resources.device, &resources.queue)
         } else {
@@ -135,11 +147,14 @@ impl Drawable {
             adapter = %info.name,
             backend = ?info.backend,
             binding_mode = ?resources.binding_mode(),
+            non_uniform_materials = resources.non_uniform_materials(),
             "graphics device ready"
         );
         Ok(Self {
             surface: Some(surface),
-            source,
+            source: Some(source),
+            gpu_timing,
+            storage: storage.to_vec(),
             instance,
             adapter,
             resources,
@@ -215,7 +230,7 @@ impl Drawable {
 
     /// Returns the current drawable extent and native display scale for canvas layout.
     pub fn canvas_viewport(&self) -> Result<Viewport, RenderError> {
-        Viewport::new(self.size, self.source.scale_factor() as f32).ok_or_else(|| {
+        Viewport::new(self.size, self.source()?.scale_factor() as f32).ok_or_else(|| {
             RenderError("drawable size or display scale is invalid for canvas layout".into())
         })
     }
@@ -301,12 +316,63 @@ impl Drawable {
         }
     }
 
+    fn source(&self) -> Result<&SurfaceSource, RenderError> {
+        self.source
+            .as_ref()
+            .ok_or_else(|| RenderError("native surface is detached".into()))
+    }
+
+    /// Synchronously releases the surface and all window references, keeping the device.
+    pub fn detach_surface(&mut self) {
+        self.surface = None;
+        self.source = None;
+        self.size = [0, 0];
+        self.surface_format = None;
+        self.present_mode = None;
+        self.last_present = None;
+    }
+
+    /// Attaches a new window. Returns true if the resource table and its handles survived.
+    /// An incompatible surface or lost device starts a fresh table. Scene meshes are
+    /// uploaded from their registry on the next draw.
+    pub fn attach_surface(
+        &mut self,
+        source: SurfaceSource,
+        size: [u32; 2],
+    ) -> Result<bool, RenderError> {
+        self.detach_surface();
+        if !self.device_lost()
+            && let Ok(surface) = create_surface(&self.instance, &source)
+            && self.adapter.is_surface_supported(&surface)
+            && surface
+                .get_capabilities(&self.adapter)
+                .formats
+                .iter()
+                .any(|f| SCENE_COLOR_FORMATS.contains(f))
+        {
+            self.surface = Some(surface);
+            self.source = Some(source);
+            self.size = size;
+            tracing::info!("reattached surface to retained graphics device");
+            return Ok(true);
+        }
+        let mut replacement =
+            Self::open(source, size, self.immediate, self.gpu_timing, &self.storage)?;
+        replacement.scene.copy_settings(&self.scene);
+        *self = replacement;
+        tracing::info!("rebuilt graphics device for replacement surface");
+        Ok(false)
+    }
+
+    /// Reports loss of this drawable's device, including explicit destruction.
+    pub fn device_lost(&self) -> bool {
+        self.resources.device_lost()
+    }
+
     /// Replaces the surface while its native source is still valid.
     pub fn recreate(&mut self) -> Result<(), RenderError> {
-        self.surface_format = None;
-        drop(self.surface.take());
-        self.surface = Some(create_surface(&self.instance, &self.source)?);
-        Ok(())
+        self.attach_surface(self.source()?.clone(), self.size)
+            .map(|_| ())
     }
 
     fn configure_if_needed(&mut self) -> Result<wgpu::TextureFormat, RenderError> {
@@ -440,6 +506,10 @@ impl Drawable {
         scene: Option<SceneFrame<'_>>,
         canvas: Option<&Canvas>,
     ) -> Result<DrawOutcome, RenderError> {
+        if self.source.is_some() && self.device_lost() {
+            self.recreate()?;
+            return Ok(DrawOutcome::Retry);
+        }
         let mut capture = self.capture.take();
         let result = self.present_inner(
             clear,
@@ -448,6 +518,10 @@ impl Drawable {
             capture.as_mut().map(|(_, sample)| sample),
         );
         self.capture = capture;
+        if self.device_lost() && self.source.is_some() {
+            self.recreate()?;
+            return Ok(DrawOutcome::Retry);
+        }
         result
     }
 
@@ -509,11 +583,12 @@ impl Drawable {
 
         let start = profile.as_ref().map(|_| Instant::now());
         let size = [frame.texture.width(), frame.texture.height()];
+        let source = self.source.as_ref().expect("attached surface");
         let scene = scene.and_then(|scene| {
             let region = match scene.bounds {
-                Some(bounds) => Some(
-                    Viewport::new(size, self.source.scale_factor() as f32)?.pixel_rect(bounds)?,
-                ),
+                Some(bounds) => {
+                    Some(Viewport::new(size, source.scale_factor() as f32)?.pixel_rect(bounds)?)
+                }
                 None => None,
             };
             Some((scene, region))
@@ -594,7 +669,7 @@ impl Drawable {
         let start = profile.as_ref().map(|_| Instant::now());
         self.resources.queue.submit([buffer]);
         add_span(&mut profile, start, "queue submit");
-        self.source.pre_present_notify();
+        source.pre_present_notify();
         let start = profile.as_ref().map(|_| Instant::now());
         self.resources.queue.present(frame);
         if let Some(profile) = &mut profile {

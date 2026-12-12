@@ -154,6 +154,7 @@ pub use engine_app::scene::Mesh
 pub use engine_app::scene::MeshKey
 pub use engine_app::scene::MeshRegistry
 pub use engine_app::scene::PbrMaterial
+pub use engine_app::scene::SpecularEnvironment
 pub struct engine_app::scene::Camera
 pub engine_app::scene::Camera::far: f32
 pub engine_app::scene::Camera::near: f32

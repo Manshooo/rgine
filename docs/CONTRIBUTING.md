@@ -216,6 +216,36 @@ The command validates the manifest and authored scene and prefab files before wr
 
 Run the command against a migrated project to verify that it is up to date. This returns success without creating a copy. See [ADR 0021](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0021-authored-scene-migration.md) for the supported scene versions.
 
+## Verify material indexing
+
+On a GPU with non-uniform sampled texture and sampler indexing, run
+`cargo test --locked -p engine-render --lib --all-features -- --ignored classic_and_bindless_draw_the_same_materials validates_scene_pipeline_catalogue_on_native_backend --nocapture`.
+On Windows, set `WGPU_BACKEND` to `vulkan` or `dx12` to select the backend.
+The readback compares classic, draw-uniform bindless and instanced bindless
+images. The two cubes should take two opaque draws in each of the first two
+configurations and one in the third. The fixture also checks nearest and
+linear filtering on the same texture and splitting a run beyond 32 instances.
+
+## Verify surface recovery, storage arrays and specular reflections
+
+Run `cargo run --locked -p engine-render --example surface_cycle` on a desktop.
+It opens two windows in sequence and checks the original buffer handle and
+pipeline count after the second presentation. For Android, put the platformer
+in the background and resume it without killing its process. Verify that the
+scene and overlay both return.
+
+On Vulkan with both non-uniform storage array features, run
+`cargo test --locked -p engine-render --lib --all-features -- --include-ignored --test-threads=1`.
+The storage fixture reads back the last word and texel in each of four array
+slots. On devices without both storage profiles, add
+`--skip reads_back_independently_indexed_buffers_and_textures`.
+
+Run `cargo run --locked -p engine-app --example procedural_scene -- --reflections`
+to view the high-contrast studio panels on the two rightmost spheres.
+Compare the sharp reflection on the smooth metal with the broader reflection
+on the rough metal. Repeat with `RGINE_FORCE_CLASSIC=1`. The regular scene
+and the benchmark leave the reflection map unbound.
+
 ## Draw a screen-space canvas
 
 ```sh

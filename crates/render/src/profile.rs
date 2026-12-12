@@ -40,9 +40,13 @@ pub struct PassWork {
 
 impl PassWork {
     pub(crate) fn draw(&mut self, triangles: u32) {
+        self.draw_instances(triangles, 1);
+    }
+
+    pub(crate) fn draw_instances(&mut self, triangles: u32, instances: u32) {
         self.draw_calls += 1;
-        self.instances += 1;
-        self.triangles += u64::from(triangles);
+        self.instances += u64::from(instances);
+        self.triangles += u64::from(triangles) * u64::from(instances);
     }
 
     pub(crate) fn binding(&mut self, changed: bool) {

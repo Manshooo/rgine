@@ -563,6 +563,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for engine_platform::InputEvent
 impl core::panic::unwind_safe::UnwindSafe for engine_platform::InputEvent
 pub struct engine_platform::SurfaceSource(_)
 impl engine_platform::SurfaceSource
+pub fn engine_platform::SurfaceSource::display_connection(&self) -> impl raw_window_handle::borrowed::HasDisplayHandle + core::fmt::Debug + core::marker::Send + core::marker::Sync + use<>
 pub fn engine_platform::SurfaceSource::pre_present_notify(&self)
 pub fn engine_platform::SurfaceSource::scale_factor(&self) -> f64
 impl core::clone::Clone for engine_platform::SurfaceSource

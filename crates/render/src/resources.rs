@@ -1,18 +1,28 @@
 //! Device-scoped GPU resources and classic bind groups.
 
 mod binding;
+mod environment;
+pub(crate) use environment::EnvironmentHandle;
+pub use environment::SpecularEnvironment;
 mod sampled;
 mod slots;
+mod storage;
+pub use storage::StorageArrayKind;
 
 use std::collections::HashMap;
 use std::fmt;
 use std::num::NonZeroU64;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, AtomicU64, Ordering},
+};
 
 use slots::{SlotKey, Slots};
 
 pub use binding::BindingMode;
-pub(crate) use binding::{BINDLESS_SAMPLERS, BINDLESS_TEXTURES};
+pub(crate) use binding::{
+    BINDLESS_SAMPLERS, BINDLESS_TEXTURES, INSTANCE_BYTES, INSTANCE_STRIDE, MAX_INSTANCES,
+};
 pub use sampled::{
     CompareFunction, SampledBinding, SampledGroupHandle, SamplerAddressMode, SamplerDescriptor,
     SamplerFilter, SamplerHandle, SamplerKind, TextureDescriptor, TextureFormat, TextureHandle,
@@ -113,6 +123,7 @@ struct UniformGroup {
 ///
 /// Update this table after submitting the previous frame and before encoding the next.
 pub struct ResourceTable {
+    lost: Arc<AtomicBool>,
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
     id: u64,
@@ -121,6 +132,8 @@ pub struct ResourceTable {
     groups: Slots<UniformGroup>,
     layouts: HashMap<usize, wgpu::BindGroupLayout>,
     sampled: sampled::SampledResources,
+    environments: environment::Environments,
+    storage: HashMap<StorageArrayKind, wgpu::ComputePipeline>,
     bindless: Option<sampled::BindlessTable>,
     pub(crate) profile_uploads: Option<crate::profile::Uploads>,
 }
@@ -137,7 +150,11 @@ impl ResourceTable {
                 Err(current) => id = current,
             }
         }
+        let lost = Arc::new(AtomicBool::new(false));
+        let signal = lost.clone();
+        device.set_device_lost_callback(move |_, _| signal.store(true, Ordering::Release));
         Self {
+            lost,
             limits: device.limits(),
             device,
             queue,
@@ -146,9 +163,15 @@ impl ResourceTable {
             groups: Slots::default(),
             layouts: HashMap::new(),
             sampled: sampled::SampledResources::default(),
+            environments: Default::default(),
+            storage: HashMap::new(),
             bindless: None,
             profile_uploads: None,
         }
+    }
+
+    pub(crate) fn device_lost(&self) -> bool {
+        self.lost.load(Ordering::Acquire)
     }
 
     /// Returns the sampled-resource binding mode selected for this device.
@@ -420,11 +443,16 @@ impl ResourceTable {
     }
 
     fn make_buffer(&self, descriptor: BufferDescriptor) -> wgpu::Buffer {
-        let role = match descriptor.kind {
+        let mut role = match descriptor.kind {
             BufferKind::Vertex => wgpu::BufferUsages::VERTEX,
             BufferKind::Index => wgpu::BufferUsages::INDEX,
             BufferKind::Uniform => wgpu::BufferUsages::UNIFORM,
         };
+        if descriptor.kind != BufferKind::Uniform
+            && self.supports_storage_array(StorageArrayKind::Buffers)
+        {
+            role |= wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC;
+        }
         self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("resource table buffer"),
             size: descriptor.size,

@@ -561,7 +561,26 @@ impl ResourceTable {
             .ok_or(ResourceError::StaleHandle)
     }
 
+    pub(super) fn storage_texture(
+        &self,
+        handle: TextureHandle,
+    ) -> Result<(&wgpu::Texture, &wgpu::TextureView), ResourceError> {
+        let texture = self.texture(handle)?;
+        if texture.descriptor != TextureDescriptor::sampled_rgba8(texture.descriptor.size) {
+            return Err(ResourceError::InvalidDescriptor(
+                "storage textures require a single RGBA8Unorm 2D level".into(),
+            ));
+        }
+        Ok((&texture.raw, &texture.view))
+    }
+
     fn make_texture(&self, descriptor: TextureDescriptor) -> Texture {
+        let mut usage = wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST;
+        if descriptor == TextureDescriptor::sampled_rgba8(descriptor.size)
+            && self.supports_storage_array(super::StorageArrayKind::Textures)
+        {
+            usage |= wgpu::TextureUsages::STORAGE_BINDING | wgpu::TextureUsages::COPY_SRC;
+        }
         let [width, height] = descriptor.size;
         let raw = self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("resource table texture"),
@@ -574,7 +593,7 @@ impl ResourceTable {
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format: descriptor.format.gpu(),
-            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            usage,
             view_formats: &[],
         });
         let range = descriptor.view;

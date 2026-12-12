@@ -1,6 +1,7 @@
 //! CPU scene data and stable mesh keys used by the renderer.
 
 mod gpu;
+pub use crate::resources::SpecularEnvironment;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -23,6 +24,8 @@ pub struct MeshRegistry {
     id: u64,
     meshes: Vec<Mesh>,
     textures: Vec<Texture>,
+    environment: Option<SpecularEnvironment>,
+    environment_revision: u64,
 }
 
 impl Default for MeshRegistry {
@@ -31,11 +34,19 @@ impl Default for MeshRegistry {
             id: NEXT_REGISTRY.fetch_add(1, Ordering::Relaxed),
             meshes: Vec::new(),
             textures: Vec::new(),
+            environment: None,
+            environment_revision: 0,
         }
     }
 }
 
 impl MeshRegistry {
+    /// Sets the scene's prefiltered reflection map or restores default ambient lighting.
+    pub fn set_specular_environment(&mut self, environment: Option<SpecularEnvironment>) {
+        self.environment = environment;
+        self.environment_revision += 1;
+    }
+
     /// Register the meshes of a static glTF prop and return its opaque instances.
     pub fn register_prop(&mut self, prop: &Prop) -> std::io::Result<Vec<SceneObject>> {
         self.register(prop, None)
@@ -149,6 +160,7 @@ enum MaterialTexture {
     Imported { registry: u64, index: usize },
 }
 
+#[derive(PartialEq)]
 struct Vertex {
     position: Vec3,
     normal: Vec3,

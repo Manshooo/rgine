@@ -7,7 +7,7 @@ use engine_app::ecs::{Component, World};
 use engine_app::platform::{Input, KeyCode, PhysicalKey, WindowDesc};
 use engine_app::scene::{
     Camera, DirectionalLight, HemisphereLight, Mesh, MeshRegistry, PbrMaterial, Renderable,
-    Transform,
+    SpecularEnvironment, Transform,
 };
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -18,8 +18,9 @@ struct OptionalBox;
 fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
     engine_app::core::init_logging();
     let mut args = std::env::args_os().skip(1);
-    let report_path = if args
-        .next()
+    let mode = args.next();
+    let report_path = if mode
+        .as_ref()
         .is_some_and(|arg| arg == "--render-v1-benchmark")
     {
         let path = args
@@ -33,6 +34,19 @@ fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
         None
     };
     let mut meshes = MeshRegistry::default();
+    if mode.as_ref().is_some_and(|arg| arg == "--reflections") {
+        let environment = SpecularEnvironment::from_radiance(64, |dir| {
+            // Bright narrow studio panels make changes in reflection width visible.
+            if dir.z > 0.0 && (dir.x.abs() - 0.32).abs() < 0.09 && dir.y.abs() < 0.65 {
+                Vec3::new(4.0, 3.8, 3.6)
+            } else if dir.y > 0.8 {
+                Vec3::new(0.5, 0.7, 1.1)
+            } else {
+                Vec3::splat(0.025)
+            }
+        })?;
+        meshes.set_specular_environment(Some(environment));
+    }
     let cube = meshes.insert(Mesh::cube());
     let plane = meshes.insert(
         Mesh::plane()

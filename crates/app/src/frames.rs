@@ -53,11 +53,6 @@ impl std::error::Error for RenderError {
     }
 }
 
-enum Surface {
-    Pending(SurfaceSource),
-    Ready(Box<Drawable>),
-}
-
 struct SceneFrames {
     meshes: MeshRegistry,
     snapshot: Scene,
@@ -77,7 +72,8 @@ struct CanvasFrames {
 }
 
 pub(crate) struct Frames {
-    surface: Option<Surface>,
+    pending: Option<SurfaceSource>,
+    drawable: Option<Box<Drawable>>,
     color: [f64; 4],
     scene: Option<SceneFrames>,
     canvas: Option<CanvasFrames>,
@@ -92,7 +88,8 @@ pub(crate) struct Frames {
 impl Frames {
     pub(crate) fn new(color: [f64; 4]) -> Self {
         Self {
-            surface: None,
+            pending: None,
+            drawable: None,
             color,
             scene: None,
             canvas: None,
@@ -119,7 +116,7 @@ impl Frames {
     }
 
     pub(crate) fn collect_gpu_timings(&mut self, capture: &mut FrameCapture, finish: bool) {
-        if let Some(Surface::Ready(drawable)) = &mut self.surface {
+        if let Some(drawable) = &mut self.drawable {
             capture.record_gpu(drawable.collect_gpu_timings(finish));
         }
     }
@@ -132,12 +129,10 @@ impl Frames {
 
     #[cfg(feature = "hot-reload")]
     pub(crate) fn poll_scene_shaders(&mut self) -> bool {
-        if self.occluded || self.size.contains(&0) {
+        if self.pending.is_some() || self.occluded || self.size.contains(&0) {
             return false;
         }
-        if let (Some(Surface::Ready(drawable)), Some(reload)) =
-            (&mut self.surface, &mut self.shader_reload)
-        {
+        if let (Some(drawable), Some(reload)) = (&mut self.drawable, &mut self.shader_reload) {
             reload.poll(drawable)
         } else {
             false
@@ -223,13 +218,22 @@ impl Frames {
     }
 
     pub(crate) fn attach(&mut self, source: SurfaceSource, size: [u32; 2]) {
-        self.surface = Some(Surface::Pending(source));
+        self.detach_window();
+        self.pending = Some(source);
         self.size = size;
         self.occluded = false;
     }
 
+    fn detach_window(&mut self) {
+        self.pending = None;
+        self.size = [0, 0];
+        if let Some(drawable) = &mut self.drawable {
+            drawable.detach_surface();
+        }
+    }
+
     pub(crate) fn detach(&mut self) {
-        self.surface = None;
+        self.detach_window();
         if let Some(benchmark) = &mut self.benchmark {
             benchmark.interrupted = true;
         }
@@ -290,45 +294,51 @@ impl Frames {
         if self.occluded || self.size.contains(&0) {
             return Ok(DrawOutcome::Idle);
         }
-        if let Some(Surface::Pending(source)) = self
-            .surface
-            .take_if(|surface| matches!(surface, Surface::Pending(_)))
-        {
+        if let Some(source) = self.pending.take() {
             let start = Instant::now();
-            let mut drawable = if self.is_benchmark() {
-                Drawable::new_for_benchmark(source, self.size)
-            } else if self.gpu_timing {
-                Drawable::new_with_gpu_timing(source, self.size)
-            } else {
-                Drawable::new(source, self.size)
-            }
-            .map_err(RenderError::Graphics)?;
-            let startup = start.elapsed();
-            begin_capture(&mut drawable, capture.as_deref());
-            if let Some(scene) = &self.scene {
-                drawable.set_directional_light(scene.light);
-                drawable.set_hemisphere_light(scene.hemisphere_light);
-                drawable.set_skybox_enabled(scene.skybox_enabled);
-                let prepare = Instant::now();
+            if let Some(drawable) = &mut self.drawable {
                 drawable
-                    .prepare_scene_pipelines()
+                    .attach_surface(source, self.size)
                     .map_err(RenderError::Graphics)?;
-                #[cfg(feature = "hot-reload")]
-                if let Some(reload) = &mut self.shader_reload {
-                    reload.attach(&mut drawable);
+            } else {
+                let mut drawable = if self.is_benchmark() {
+                    Drawable::new_for_benchmark(source, self.size)
+                } else if self.gpu_timing {
+                    Drawable::new_with_gpu_timing(source, self.size)
+                } else {
+                    Drawable::new(source, self.size)
                 }
-                if let Some(benchmark) = &mut self.benchmark {
-                    benchmark.prepare(&drawable, scene, startup, prepare.elapsed())?;
+                .map_err(RenderError::Graphics)?;
+                let startup = start.elapsed();
+                begin_capture(&mut drawable, capture.as_deref());
+                if let Some(scene) = &self.scene {
+                    drawable.set_directional_light(scene.light);
+                    drawable.set_hemisphere_light(scene.hemisphere_light);
+                    drawable.set_skybox_enabled(scene.skybox_enabled);
+                    let prepare = Instant::now();
+                    drawable
+                        .prepare_scene_pipelines()
+                        .map_err(RenderError::Graphics)?;
+                    #[cfg(feature = "hot-reload")]
+                    if let Some(reload) = &mut self.shader_reload {
+                        reload.attach(&mut drawable);
+                    }
+                    if let Some(benchmark) = &mut self.benchmark {
+                        benchmark.prepare(&drawable, scene, startup, prepare.elapsed())?;
+                    }
                 }
+                if let Some(capture) = &mut capture {
+                    capture.spans.push("initialize drawable", start);
+                }
+                self.drawable = Some(Box::new(drawable));
             }
-            if let Some(capture) = &mut capture {
-                capture.spans.push("initialize drawable", start);
-            }
-            self.surface = Some(Surface::Ready(Box::new(drawable)));
         }
         let interpolating = self.is_interpolating();
-        if let Some(Surface::Ready(drawable)) = &mut self.surface {
+        if let Some(drawable) = &mut self.drawable {
             drawable.resize(self.size);
+            if drawable.device_lost() {
+                drawable.recreate().map_err(RenderError::Graphics)?;
+            }
             begin_capture(drawable, capture.as_deref());
             let end_of_orbit =
                 if let (Some(benchmark), Some(scene)) = (&self.benchmark, &mut self.scene) {

@@ -491,6 +491,27 @@ impl core::marker::Unpin for engine_render::resources::SamplerKind
 impl core::marker::UnsafeUnpin for engine_render::resources::SamplerKind
 impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SamplerKind
 impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SamplerKind
+pub enum engine_render::resources::StorageArrayKind
+pub engine_render::resources::StorageArrayKind::Buffers
+pub engine_render::resources::StorageArrayKind::Textures
+impl core::clone::Clone for engine_render::resources::StorageArrayKind
+pub fn engine_render::resources::StorageArrayKind::clone(&self) -> engine_render::resources::StorageArrayKind
+impl core::cmp::Eq for engine_render::resources::StorageArrayKind
+impl core::cmp::PartialEq for engine_render::resources::StorageArrayKind
+pub fn engine_render::resources::StorageArrayKind::eq(&self, &engine_render::resources::StorageArrayKind) -> bool
+impl core::fmt::Debug for engine_render::resources::StorageArrayKind
+pub fn engine_render::resources::StorageArrayKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_render::resources::StorageArrayKind
+pub fn engine_render::resources::StorageArrayKind::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_render::resources::StorageArrayKind
+impl core::marker::StructuralPartialEq for engine_render::resources::StorageArrayKind
+impl core::marker::Freeze for engine_render::resources::StorageArrayKind
+impl core::marker::Send for engine_render::resources::StorageArrayKind
+impl core::marker::Sync for engine_render::resources::StorageArrayKind
+impl core::marker::Unpin for engine_render::resources::StorageArrayKind
+impl core::marker::UnsafeUnpin for engine_render::resources::StorageArrayKind
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::StorageArrayKind
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::StorageArrayKind
 pub enum engine_render::resources::TextureFormat
 pub engine_render::resources::TextureFormat::Depth16Unorm
 pub engine_render::resources::TextureFormat::R32Float
@@ -620,6 +641,10 @@ pub fn engine_render::resources::ResourceTable::sampler_descriptor(&self, engine
 pub fn engine_render::resources::ResourceTable::texture_descriptor(&self, engine_render::resources::TextureHandle) -> core::result::Result<engine_render::resources::TextureDescriptor, engine_render::resources::ResourceError>
 pub fn engine_render::resources::ResourceTable::write_texture(&mut self, engine_render::resources::TextureHandle, u32, u32, &[u8]) -> core::result::Result<(), engine_render::resources::ResourceError>
 pub fn engine_render::resources::ResourceTable::write_texture_region(&mut self, engine_render::resources::TextureHandle, u32, u32, [u32; 2], [u32; 2], &[u8]) -> core::result::Result<(), engine_render::resources::ResourceError>
+impl engine_render::resources::ResourceTable
+pub fn engine_render::resources::ResourceTable::fill_storage_buffers(&self, [engine_render::resources::BufferHandle; 4], [u32; 4]) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::fill_storage_textures(&self, [engine_render::resources::TextureHandle; 4], [[u8; 4]; 4]) -> core::result::Result<(), engine_render::resources::ResourceError>
+pub fn engine_render::resources::ResourceTable::supports_storage_array(&self, engine_render::resources::StorageArrayKind) -> bool
 impl core::marker::Freeze for engine_render::resources::ResourceTable
 impl core::marker::Send for engine_render::resources::ResourceTable
 impl core::marker::Sync for engine_render::resources::ResourceTable
@@ -706,6 +731,17 @@ impl core::marker::Unpin for engine_render::resources::SamplerHandle
 impl core::marker::UnsafeUnpin for engine_render::resources::SamplerHandle
 impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SamplerHandle
 impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SamplerHandle
+pub struct engine_render::resources::SpecularEnvironment
+impl engine_render::resources::SpecularEnvironment
+pub fn engine_render::resources::SpecularEnvironment::from_faces(u32, alloc::vec::Vec<[alloc::vec::Vec<[f32; 3]>; 6]>) -> core::result::Result<Self, engine_render::resources::ResourceError>
+pub fn engine_render::resources::SpecularEnvironment::from_radiance(u32, impl core::ops::function::Fn(glam::f32::vec3::Vec3) -> glam::f32::vec3::Vec3) -> core::result::Result<Self, engine_render::resources::ResourceError>
+impl core::marker::Freeze for engine_render::resources::SpecularEnvironment
+impl core::marker::Send for engine_render::resources::SpecularEnvironment
+impl core::marker::Sync for engine_render::resources::SpecularEnvironment
+impl core::marker::Unpin for engine_render::resources::SpecularEnvironment
+impl core::marker::UnsafeUnpin for engine_render::resources::SpecularEnvironment
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SpecularEnvironment
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SpecularEnvironment
 pub struct engine_render::resources::TextureDescriptor
 pub engine_render::resources::TextureDescriptor::array_layers: u32
 pub engine_render::resources::TextureDescriptor::format: engine_render::resources::TextureFormat
@@ -892,6 +928,7 @@ impl engine_render::scene::MeshRegistry
 pub fn engine_render::scene::MeshRegistry::insert(&mut self, engine_render::scene::Mesh) -> engine_render::scene::MeshKey
 pub fn engine_render::scene::MeshRegistry::register_prop(&mut self, &engine_asset::gltf_prop::Prop) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>
 pub fn engine_render::scene::MeshRegistry::register_textured_prop(&mut self, &engine_asset::gltf_prop::Prop, engine_asset::ktx2::Texture) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>
+pub fn engine_render::scene::MeshRegistry::set_specular_environment(&mut self, core::option::Option<engine_render::resources::SpecularEnvironment>)
 impl core::default::Default for engine_render::scene::MeshRegistry
 pub fn engine_render::scene::MeshRegistry::default() -> Self
 impl core::marker::Freeze for engine_render::scene::MeshRegistry
@@ -979,6 +1016,17 @@ impl core::marker::Unpin for engine_render::scene::SceneObject
 impl core::marker::UnsafeUnpin for engine_render::scene::SceneObject
 impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::SceneObject
 impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::SceneObject
+pub struct engine_render::scene::SpecularEnvironment
+impl engine_render::resources::SpecularEnvironment
+pub fn engine_render::resources::SpecularEnvironment::from_faces(u32, alloc::vec::Vec<[alloc::vec::Vec<[f32; 3]>; 6]>) -> core::result::Result<Self, engine_render::resources::ResourceError>
+pub fn engine_render::resources::SpecularEnvironment::from_radiance(u32, impl core::ops::function::Fn(glam::f32::vec3::Vec3) -> glam::f32::vec3::Vec3) -> core::result::Result<Self, engine_render::resources::ResourceError>
+impl core::marker::Freeze for engine_render::resources::SpecularEnvironment
+impl core::marker::Send for engine_render::resources::SpecularEnvironment
+impl core::marker::Sync for engine_render::resources::SpecularEnvironment
+impl core::marker::Unpin for engine_render::resources::SpecularEnvironment
+impl core::marker::UnsafeUnpin for engine_render::resources::SpecularEnvironment
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::SpecularEnvironment
+impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::SpecularEnvironment
 pub enum engine_render::DrawOutcome
 pub engine_render::DrawOutcome::Idle
 pub engine_render::DrawOutcome::Presented
@@ -1015,12 +1063,15 @@ impl core::panic::unwind_safe::RefUnwindSafe for engine_render::BenchmarkGraphic
 impl core::panic::unwind_safe::UnwindSafe for engine_render::BenchmarkGraphics
 pub struct engine_render::Drawable
 impl engine_render::Drawable
+pub fn engine_render::Drawable::attach_surface(&mut self, engine_platform::window::SurfaceSource, [u32; 2]) -> core::result::Result<bool, engine_render::RenderError>
 pub fn engine_render::Drawable::begin_frame_capture(&mut self)
 pub fn engine_render::Drawable::begin_gpu_frame_capture(&mut self, usize)
 pub fn engine_render::Drawable::benchmark_graphics(&self) -> core::option::Option<engine_render::BenchmarkGraphics>
 pub fn engine_render::Drawable::canvas_viewport(&self) -> core::result::Result<engine_render::canvas::Viewport, engine_render::RenderError>
 pub fn engine_render::Drawable::capture_graphics(&self) -> core::option::Option<engine_render::profile::Graphics>
 pub fn engine_render::Drawable::collect_gpu_timings(&mut self, bool) -> alloc::vec::Vec<(usize, engine_render::profile::GpuSample)>
+pub fn engine_render::Drawable::detach_surface(&mut self)
+pub fn engine_render::Drawable::device_lost(&self) -> bool
 pub fn engine_render::Drawable::drain(&self) -> core::result::Result<core::time::Duration, engine_render::RenderError>
 pub fn engine_render::Drawable::draw(&mut self, [f64; 4]) -> core::result::Result<engine_render::DrawOutcome, engine_render::RenderError>
 pub fn engine_render::Drawable::draw_scene(&mut self, [f64; 4], &engine_render::scene::MeshRegistry, &engine_render::scene::Scene) -> core::result::Result<engine_render::DrawOutcome, engine_render::RenderError>
@@ -1032,6 +1083,7 @@ pub fn engine_render::Drawable::last_benchmark_present(&self) -> core::option::O
 pub fn engine_render::Drawable::new(engine_platform::window::SurfaceSource, [u32; 2]) -> core::result::Result<Self, engine_render::RenderError>
 pub fn engine_render::Drawable::new_for_benchmark(engine_platform::window::SurfaceSource, [u32; 2]) -> core::result::Result<Self, engine_render::RenderError>
 pub fn engine_render::Drawable::new_with_gpu_timing(engine_platform::window::SurfaceSource, [u32; 2]) -> core::result::Result<Self, engine_render::RenderError>
+pub fn engine_render::Drawable::new_with_storage_arrays(engine_platform::window::SurfaceSource, [u32; 2], &[engine_render::resources::StorageArrayKind]) -> core::result::Result<Self, engine_render::RenderError>
 pub fn engine_render::Drawable::prepare_scene_pipelines(&mut self) -> core::result::Result<(), engine_render::RenderError>
 pub fn engine_render::Drawable::recreate(&mut self) -> core::result::Result<(), engine_render::RenderError>
 pub fn engine_render::Drawable::reload_scene_shaders(&mut self, &engine_render::SceneShaderSources) -> core::result::Result<bool, engine_render::RenderError>
