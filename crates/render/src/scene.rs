@@ -149,6 +149,7 @@ enum MaterialTexture {
     Imported { registry: u64, index: usize },
 }
 
+#[derive(PartialEq)]
 struct Vertex {
     position: Vec3,
     normal: Vec3,

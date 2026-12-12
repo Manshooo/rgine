@@ -3,5 +3,5 @@
 
 @fragment
 fn fragment(input: VertexOutput) -> @location(0) vec4<f32> {
-    return lit_color(input, textureSample(material_texture, material_sampler, input.uv));
+    return lit_color(object_at(input.instance), input, textureSample(material_texture, material_sampler, input.uv));
 }

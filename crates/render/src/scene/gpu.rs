@@ -1,4 +1,5 @@
 use std::collections::{HashMap, hash_map::Entry};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
 use std::time::Instant;
 
@@ -14,9 +15,9 @@ use crate::graph::{CompiledGraph, RenderGraph};
 use crate::profile::PassProfile;
 use crate::resources::{
     BINDLESS_SAMPLERS, BINDLESS_TEXTURES, BindingMode, BufferDescriptor, BufferHandle, BufferKind,
-    ResourceError, ResourceTable, SampledBinding, SampledGroupHandle, SamplerDescriptor,
-    SamplerFilter, SamplerHandle, TextureDescriptor, TextureFormat, TextureHandle, UniformBinding,
-    UniformGroupHandle, checked_gpu,
+    INSTANCE_BYTES, INSTANCE_STRIDE, MAX_INSTANCES, ResourceError, ResourceTable, SampledBinding,
+    SampledGroupHandle, SamplerDescriptor, SamplerFilter, SamplerHandle, TextureDescriptor,
+    TextureFormat, TextureHandle, UniformBinding, UniformGroupHandle, checked_gpu,
 };
 use crate::shaders::{SceneShaderSources, ShaderVariantKey};
 
@@ -68,6 +69,13 @@ impl ScenePipelineKey {
         }
     }
 
+    fn instanced(format: wgpu::TextureFormat) -> Self {
+        let mut key = Self::new(format, BindingMode::Bindless);
+        key.shader = ShaderVariantKey::InstancedBindless;
+        key.layout.uniform_bytes = NonZeroU64::new(INSTANCE_BYTES).unwrap();
+        key
+    }
+
     const DIRECTIONAL_SHADOW: Self = Self {
         color_format: None,
         shader: ShaderVariantKey::DirectionalShadow,
@@ -90,12 +98,20 @@ impl ScenePipelineKey {
         }
     }
 
+    fn opaque(format: wgpu::TextureFormat, table: &ResourceTable) -> Self {
+        if table.non_uniform_materials() {
+            Self::instanced(format)
+        } else {
+            Self::new(format, table.binding_mode())
+        }
+    }
+
     fn for_config(
         format: wgpu::TextureFormat,
-        binding_mode: BindingMode,
+        opaque: Self,
         skybox: bool,
     ) -> impl Iterator<Item = Self> {
-        [Self::new(format, binding_mode), Self::DIRECTIONAL_SHADOW]
+        [opaque, Self::DIRECTIONAL_SHADOW]
             .into_iter()
             .chain(skybox.then(|| Self::skybox(format)))
     }
@@ -117,7 +133,8 @@ impl ScenePipelines {
         skybox: bool,
     ) -> Result<(), RenderError> {
         let mode = table.binding_mode();
-        let keys = || ScenePipelineKey::for_config(format, mode, skybox);
+        let opaque = ScenePipelineKey::opaque(format, table);
+        let keys = || ScenePipelineKey::for_config(format, opaque, skybox);
         if keys().all(|key| self.entries.contains_key(&key)) {
             return Ok(());
         }
@@ -187,23 +204,23 @@ fn build_scene_pipeline(
 ) -> Result<wgpu::RenderPipeline, RenderError> {
     let device = table.device.clone();
     let uniforms = table.uniform_layout(1)?.clone();
-    if let ShaderVariantKey::Primitive(mode) = key.shader {
-        let sampled = match mode {
-            BindingMode::Classic => table.sampled_layout(
-                TextureDescriptor::sampled_rgba8([1, 1]).view,
-                wgpu::SamplerBindingType::Filtering,
-            )?,
-            BindingMode::Bindless => table.bindless_layout()?,
-        };
-        create_pipeline(
-            &device,
-            key,
-            &[Some(&uniforms), Some(sampled), Some(shadow)],
-            sources,
-        )
-    } else {
-        create_pipeline(&device, key, &[Some(&uniforms)], sources)
-    }
+    let sampled = match key.shader {
+        ShaderVariantKey::Primitive(BindingMode::Classic) => table.sampled_layout(
+            TextureDescriptor::sampled_rgba8([1, 1]).view,
+            wgpu::SamplerBindingType::Filtering,
+        )?,
+        ShaderVariantKey::Primitive(BindingMode::Bindless)
+        | ShaderVariantKey::InstancedBindless => table.bindless_layout()?,
+        ShaderVariantKey::DirectionalShadow | ShaderVariantKey::Skybox => {
+            return create_pipeline(&device, key, &[Some(&uniforms)], sources);
+        }
+    };
+    create_pipeline(
+        &device,
+        key,
+        &[Some(&uniforms), Some(sampled), Some(shadow)],
+        sources,
+    )
 }
 
 #[derive(Default)]
@@ -217,6 +234,7 @@ pub(crate) struct SceneRenderer {
     region: Option<[u32; 4]>,
     registry: Option<u64>,
     meshes: HashMap<MeshKey, GpuMesh>,
+    geometry: HashMap<u64, MeshKey>,
     materials: HashMap<MaterialTexture, (MaterialBinding, Option<TextureHandle>)>,
     imported_sampler: Option<SamplerHandle>,
     uniforms: Option<ObjectUniforms>,
@@ -275,6 +293,7 @@ impl SceneRenderer {
                     self.materials.insert(surface, material);
                 }
             }
+            self.geometry.clear();
             self.registry = Some(meshes.id);
         }
         if self
@@ -363,7 +382,14 @@ impl SceneRenderer {
                         .0
                 }
             };
-            entry.insert(GpuMesh::upload(table, mesh, binding)?);
+            entry.insert(GpuMesh::upload(
+                table,
+                mesh,
+                binding,
+                object.mesh,
+                meshes,
+                &mut self.geometry,
+            )?);
         }
         let mode = table.binding_mode();
         if mode == BindingMode::Bindless {
@@ -465,7 +491,8 @@ impl SceneRenderer {
             if has_draws {
                 set_region(&mut render, self.region);
                 let uniforms = self.uniforms.as_ref().expect("object bindings prepared");
-                let key = ScenePipelineKey::new(format, table.binding_mode());
+                let key = ScenePipelineKey::opaque(format, table);
+                let instanced = key.shader == ShaderVariantKey::InstancedBindless;
                 let pipeline = &self.pipelines.entries[&key];
                 render.set_pipeline(pipeline);
                 render.set_bind_group(2, &target.shadow.group, &[]);
@@ -480,19 +507,31 @@ impl SceneRenderer {
                     }
                 }
                 let mut previous_material = None;
-                for (object, group) in scene.objects.iter().zip(&uniforms.groups) {
-                    let mesh = &self.meshes[&object.mesh];
-                    render.set_bind_group(0, table.gpu_uniform_group(*group)?, &[]);
+                let mut first = 0;
+                while first < scene.objects.len() {
+                    let mesh = &self.meshes[&scene.objects[first].mesh];
+                    let mut count = 1;
+                    if instanced {
+                        while count < MAX_INSTANCES
+                            && first + count < scene.objects.len()
+                            && self.meshes[&scene.objects[first + count].mesh].geometry
+                                == mesh.geometry
+                        {
+                            count += 1;
+                        }
+                    }
+                    render.set_bind_group(0, table.gpu_uniform_group(uniforms.groups[first])?, &[]);
                     if let MaterialBinding::Classic(group) = mesh.binding {
                         render.set_bind_group(1, &table.sampled_group(group)?.raw, &[]);
                     }
-                    mesh.draw(table, &mut render)?;
+                    mesh.draw(table, &mut render, count as u32)?;
+                    first += count;
                     if let Some(work) = &mut work {
                         work.binding(true);
                         if let MaterialBinding::Classic(group) = mesh.binding {
                             work.binding(previous_material.replace(group) != Some(group));
                         }
-                        work.draw(mesh.index_count / 3);
+                        work.draw_instances(mesh.index_count / 3, count as u32);
                     }
                 }
             }
@@ -531,7 +570,7 @@ impl SceneRenderer {
         for (object, group) in scene.objects.iter().zip(&uniforms.groups) {
             render.set_bind_group(0, table.gpu_uniform_group(*group)?, &[]);
             let mesh = &self.meshes[&object.mesh];
-            mesh.draw(table, &mut render)?;
+            mesh.draw(table, &mut render, 1)?;
             if let Some(work) = &mut work {
                 work.binding(true);
                 work.draw(mesh.index_count / 3);
@@ -684,6 +723,7 @@ impl SceneTargets {
 }
 
 struct GpuMesh {
+    geometry: MeshKey,
     vertices: BufferHandle,
     indices: BufferHandle,
     index_count: u32,
@@ -698,13 +738,14 @@ impl GpuMesh {
         &self,
         table: &ResourceTable,
         render: &mut wgpu::RenderPass<'_>,
+        instances: u32,
     ) -> Result<(), ResourceError> {
         render.set_vertex_buffer(0, table.gpu_buffer(self.vertices)?.slice(..));
         render.set_index_buffer(
             table.gpu_buffer(self.indices)?.slice(..),
             wgpu::IndexFormat::Uint32,
         );
-        render.draw_indexed(0..self.index_count, 0, 0..1);
+        render.draw_indexed(0..self.index_count, 0, 0..instances);
         Ok(())
     }
 
@@ -712,6 +753,9 @@ impl GpuMesh {
         table: &mut ResourceTable,
         mesh: &Mesh,
         binding: MaterialBinding,
+        key: MeshKey,
+        registry: &MeshRegistry,
+        geometry_keys: &mut HashMap<u64, MeshKey>,
     ) -> Result<Self, RenderError> {
         let mut bounds_min = Vec3::splat(f32::INFINITY);
         let mut bounds_max = Vec3::splat(f32::NEG_INFINITY);
@@ -736,9 +780,24 @@ impl GpuMesh {
             .copied()
             .flat_map(u32::to_le_bytes)
             .collect();
+        let mut geometry = key;
+        if table.non_uniform_materials() {
+            // Compare geometry only on upload. A hash collision must never merge meshes.
+            let mut hash = DefaultHasher::new();
+            vertex_bytes.hash(&mut hash);
+            index_bytes.hash(&mut hash);
+            let candidate = *geometry_keys.entry(hash.finish()).or_insert(key);
+            if candidate != key {
+                let other = registry.get(candidate).expect("current registry geometry");
+                if mesh.indices == other.indices && mesh.vertices == other.vertices {
+                    geometry = candidate;
+                }
+            }
+        }
         let vertices = upload_buffer(table, BufferKind::Vertex, &vertex_bytes)?;
         match upload_buffer(table, BufferKind::Index, &index_bytes) {
             Ok(indices) => Ok(Self {
+                geometry,
                 vertices,
                 indices,
                 index_count: mesh.indices.len() as u32,
@@ -852,6 +911,7 @@ fn upload_buffer(
 struct ObjectUniforms {
     buffer: BufferHandle,
     stride: u64,
+    binding_size: NonZeroU64,
     bytes: Vec<u8>,
     groups: Vec<UniformGroupHandle>,
 }
@@ -867,14 +927,22 @@ struct SceneUniforms {
 impl ObjectUniforms {
     fn new(table: &mut ResourceTable, objects: usize) -> Result<Self, RenderError> {
         let alignment = table.uniform_offset_alignment();
-        let stride = UNIFORM_SIZE.get().div_ceil(alignment) * alignment;
+        let (stride, binding_size) = if table.non_uniform_materials() {
+            (INSTANCE_STRIDE, NonZeroU64::new(INSTANCE_BYTES).unwrap())
+        } else {
+            (
+                UNIFORM_SIZE.get().div_ceil(alignment) * alignment,
+                UNIFORM_SIZE,
+            )
+        };
         let buffer = table.create_buffer(BufferDescriptor {
             kind: BufferKind::Uniform,
-            size: scene_uniform_size(stride, objects)?,
+            size: scene_uniform_size(stride, objects, binding_size)?,
         })?;
         Ok(Self {
             buffer,
             stride,
+            binding_size,
             bytes: Vec::new(),
             groups: Vec::new(),
         })
@@ -887,8 +955,8 @@ impl ObjectUniforms {
         objects: &[SceneObject],
         material: impl Fn(&SceneObject) -> (Option<PbrMaterial>, [u32; 2]),
     ) -> Result<(), RenderError> {
-        let size = scene_uniform_size(self.stride, objects.len())?;
-        let len = usize::try_from(size)
+        let size = scene_uniform_size(self.stride, objects.len(), self.binding_size)?;
+        let len = usize::try_from(self.stride * objects.len() as u64)
             .map_err(|_| RenderError("scene uniform data exceeds addressable memory".into()))?;
         let current = table.buffer_descriptor(self.buffer)?;
         if size > current.size {
@@ -898,7 +966,7 @@ impl ObjectUniforms {
             let group = table.create_uniform_group(&[UniformBinding {
                 buffer: self.buffer,
                 offset: self.stride * self.groups.len() as u64,
-                size: UNIFORM_SIZE,
+                size: self.binding_size,
             }])?;
             self.groups.push(group);
         }
@@ -958,9 +1026,16 @@ impl ObjectUniforms {
     }
 }
 
-fn scene_uniform_size(stride: u64, objects: usize) -> Result<u64, RenderError> {
+fn scene_uniform_size(
+    stride: u64,
+    objects: usize,
+    binding_size: NonZeroU64,
+) -> Result<u64, RenderError> {
+    // Every group can start an instanced draw. Reserve the last window's
+    // tail without uploading it. Shadows read only its first object.
     stride
         .checked_mul(objects as u64)
+        .and_then(|size| size.checked_add(binding_size.get().saturating_sub(stride)))
         .ok_or_else(|| RenderError("scene uniform buffer capacity overflow".into()))
 }
 
@@ -975,7 +1050,7 @@ fn create_pipeline(
         .wgsl(sources)
         .ok_or_else(|| RenderError(format!("shader variant {:?} is not registered", key.shader)))?;
     let (label, mesh) = match key.shader {
-        ShaderVariantKey::Primitive(_) => (
+        ShaderVariantKey::Primitive(_) | ShaderVariantKey::InstancedBindless => (
             "opaque primitives",
             Some((
                 VERTEX_ATTRIBUTES.as_slice(),

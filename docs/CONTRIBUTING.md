@@ -216,6 +216,16 @@ The command validates the manifest and authored scene and prefab files before wr
 
 Run the command against a migrated project to verify that it is up to date. This returns success without creating a copy. See [ADR 0021](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0021-authored-scene-migration.md) for the supported scene versions.
 
+## Verify material indexing
+
+On a GPU with non-uniform sampled texture and sampler indexing, run
+`cargo test --locked -p engine-render --lib --all-features -- --ignored classic_and_bindless_draw_the_same_materials validates_scene_pipeline_catalogue_on_native_backend --nocapture`.
+On Windows, set `WGPU_BACKEND` to `vulkan` or `dx12` to select the backend.
+The readback compares classic, draw-uniform bindless and instanced bindless
+images. The two cubes should take two opaque draws in each of the first two
+configurations and one in the third. The fixture also checks nearest and
+linear filtering on the same texture and splitting a run beyond 32 instances.
+
 ## Draw a screen-space canvas
 
 ```sh

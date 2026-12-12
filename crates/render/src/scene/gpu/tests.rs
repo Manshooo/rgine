@@ -22,7 +22,7 @@ fn validates_scene_pipeline_catalogue() {
 }
 
 #[test]
-#[ignore = "requires a native GPU adapter with draw-uniform bindless support"]
+#[ignore = "requires a native GPU adapter with non-uniform bindless support"]
 fn validates_scene_pipeline_catalogue_on_native_backend() {
     validate_catalogue(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
 }
@@ -30,17 +30,32 @@ fn validates_scene_pipeline_catalogue_on_native_backend() {
 fn validate_catalogue(descriptor: wgpu::InstanceDescriptor) {
     let instance = wgpu::Instance::new(descriptor);
     let mut covered = HashSet::new();
-    for mode in [BindingMode::Classic, BindingMode::Bindless] {
+    for (mode, instanced) in [
+        (BindingMode::Classic, false),
+        (BindingMode::Bindless, false),
+        (BindingMode::Bindless, true),
+    ] {
         let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
-        let mut table =
-            ResourceTable::request(&adapter, mode == BindingMode::Classic, false).unwrap();
+        let mut table = if mode == BindingMode::Bindless && !instanced {
+            ResourceTable::request_draw_uniform(&adapter).unwrap()
+        } else {
+            ResourceTable::request(&adapter, mode == BindingMode::Classic, false).unwrap()
+        };
         assert_eq!(table.binding_mode(), mode);
+        assert_eq!(table.non_uniform_materials(), instanced);
         let mut renderer = SceneRenderer::default();
         for &format in SCENE_COLOR_FORMATS {
             renderer.skybox_enabled = false;
             renderer.prepare_pipelines(&mut table, format).unwrap();
             let keys = &renderer.pipelines.entries;
-            assert!(keys.contains_key(&ScenePipelineKey::new(format, mode)));
+            assert_eq!(
+                keys.contains_key(&ScenePipelineKey::new(format, mode)),
+                !instanced
+            );
+            assert_eq!(
+                keys.contains_key(&ScenePipelineKey::instanced(format)),
+                instanced
+            );
             assert!(keys.contains_key(&ScenePipelineKey::DIRECTIONAL_SHADOW));
             assert!(!keys.contains_key(&ScenePipelineKey::skybox(format)));
 
@@ -59,7 +74,7 @@ fn validate_catalogue(descriptor: wgpu::InstanceDescriptor) {
             assert_eq!(renderer.pipeline_creations(), prepared);
         }
         println!(
-            "{:?} {mode:?}: {prepared} scene pipelines prepared",
+            "{:?} {mode:?} instanced={instanced}: {prepared} scene pipelines prepared",
             adapter.get_info().backend
         );
         covered.extend(
@@ -98,6 +113,10 @@ fn scene_pipeline_keys_include_binding_mode_and_layout() {
     let format = wgpu::TextureFormat::Rgba8Unorm;
     let classic = ScenePipelineKey::new(format, BindingMode::Classic);
     let bindless = ScenePipelineKey::new(format, BindingMode::Bindless);
+    let instanced = ScenePipelineKey::instanced(format);
+    assert_ne!(instanced.shader, bindless.shader);
+    assert_ne!(instanced.layout, bindless.layout);
+    assert_eq!(instanced.layout.uniform_bytes.get(), INSTANCE_BYTES);
     assert_ne!(classic, bindless);
     assert_ne!(classic.shader, bindless.shader);
     let sources = SceneShaderSources::default();
@@ -166,7 +185,7 @@ fn shader_reload_publishes_pipeline_replacements_together() {
 }
 
 #[test]
-#[ignore = "requires a GPU with the draw-uniform bindless profile"]
+#[ignore = "requires a GPU with the non-uniform bindless profile"]
 fn classic_and_bindless_draw_the_same_materials() {
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
@@ -185,16 +204,14 @@ fn classic_and_bindless_draw_the_same_materials() {
         limits.max_binding_array_sampler_elements_per_shader_stage
     );
     assert_eq!(automatic.binding_mode(), BindingMode::Bindless);
-    assert_eq!(
-        automatic.device.features(),
-        wgpu::Features::TEXTURE_BINDING_ARRAY
-    );
+    assert!(automatic.non_uniform_materials());
     let mut classic = ResourceTable::request(&select_adapter(), true, false).unwrap();
     assert_eq!(classic.binding_mode(), BindingMode::Classic);
     assert!(classic.device.features().is_empty());
 
     let mut meshes = MeshRegistry::default();
     let solid = meshes.insert(Mesh::cube());
+    let plane = meshes.insert(Mesh::plane());
     let checker = meshes.insert(
         Mesh::cube()
             .with_checkerboard()
@@ -221,11 +238,96 @@ fn classic_and_bindless_draw_the_same_materials() {
         ],
     };
     let mut bindless_renderer = SceneRenderer::default();
-    let bindless_image = scene_pixels(&mut bindless_renderer, &mut automatic, &meshes, &scene);
+    let render = |renderer: &mut SceneRenderer, table: &mut ResourceTable, expected_draws| {
+        let (image, sample) =
+            scene_pixels_at_size(renderer, table, &meshes, &scene, [SIDE, SIDE], None, None);
+        let opaque = sample
+            .passes
+            .iter()
+            .find(|pass| pass.name == "opaque scene")
+            .unwrap();
+        eprintln!("{opaque:?}");
+        assert_eq!(
+            (opaque.draw_calls, opaque.instances, opaque.triangles),
+            (expected_draws, 2, 24)
+        );
+        image
+    };
+    let bindless_image = render(&mut bindless_renderer, &mut automatic, 1);
     assert_eq!(bindless_renderer.meshes[&solid].binding.indices(), [0, 0]);
     assert_eq!(bindless_renderer.meshes[&checker].binding.indices(), [1, 1]);
+    let mut uniform = ResourceTable::request_draw_uniform(&select_adapter()).unwrap();
+    assert_eq!(uniform.binding_mode(), BindingMode::Bindless);
+    assert!(!uniform.non_uniform_materials());
+    let uniform_image = render(&mut SceneRenderer::default(), &mut uniform, 2);
     let mut classic_renderer = SceneRenderer::default();
-    let classic_image = scene_pixels(&mut classic_renderer, &mut classic, &meshes, &scene);
+    let classic_image = render(&mut classic_renderer, &mut classic, 2);
+    // Make sampler selection observable independently of texture selection.
+    // Both instances read the same black/white edge with different filters.
+    let texture = automatic
+        .create_texture(TextureDescriptor::sampled_rgba8([2, 1]))
+        .unwrap();
+    automatic
+        .write_texture(texture, 0, 0, &[0, 0, 0, 255, 255, 255, 255, 255])
+        .unwrap();
+    let mut edge = |filter| {
+        let sampler = automatic
+            .create_sampler(SamplerDescriptor {
+                filter,
+                ..SamplerDescriptor::NEAREST_CLAMP
+            })
+            .unwrap();
+        MaterialBinding::bind(&mut automatic, SampledBinding { texture, sampler }).unwrap()
+    };
+    let nearest = edge(SamplerFilter::Nearest);
+    let linear = edge(SamplerFilter::Linear);
+    let mut filtered = |left, right| {
+        bindless_renderer.meshes.get_mut(&solid).unwrap().binding = left;
+        bindless_renderer.meshes.get_mut(&checker).unwrap().binding = right;
+        render(&mut bindless_renderer, &mut automatic, 1)
+    };
+    let sharp = filtered(nearest, nearest);
+    let smooth = filtered(linear, linear);
+    let mixed = filtered(nearest, linear);
+    for (x, expected) in [(17, &sharp), (46, &smooth)] {
+        assert_ne!(pixel(&sharp, x, 28), pixel(&smooth, x, 28));
+        assert_eq!(pixel(&mixed, x, 28), pixel(expected, x, 28));
+    }
+
+    // Grow the buffer, split a full run, then restart after unrelated geometry.
+    let mut hidden = scene.objects[0];
+    // Keep the extra geometry inside the cube so shadow bounds stay fixed.
+    hidden.transform *= Mat4::from_scale(Vec3::splat(0.1));
+    let mut objects = vec![hidden; MAX_INSTANCES + 1];
+    objects.push(SceneObject {
+        mesh: plane,
+        ..hidden
+    });
+    objects.extend_from_slice(&scene.objects);
+    let expanded = Scene {
+        camera: scene.camera,
+        objects,
+    };
+    let (image, sample) = scene_pixels_at_size(
+        &mut bindless_renderer,
+        &mut automatic,
+        &meshes,
+        &expanded,
+        [SIDE, SIDE],
+        None,
+        None,
+    );
+    assert!(image == mixed, "batch split changed visible pixels");
+    let work = sample
+        .passes
+        .iter()
+        .find(|pass| pass.name == "opaque scene")
+        .unwrap();
+    assert_eq!(
+        (work.draw_calls, work.instances),
+        (4, expanded.objects.len() as u64)
+    );
+
     let solid = pixel(&classic_image, 17, 28);
     let red_a = pixel(&classic_image, 42, 28);
     let red_b = pixel(&classic_image, 53, 28);
@@ -235,10 +337,10 @@ fn classic_and_bindless_draw_the_same_materials() {
         "{red_a:?}, {red_b:?}"
     );
     assert!(
-        bindless_image
+        [bindless_image, uniform_image].iter().all(|image| image
             .iter()
             .zip(&classic_image)
-            .all(|(bindless, classic)| bindless.abs_diff(*classic) <= 1),
+            .all(|(bindless, classic)| bindless.abs_diff(*classic) <= 1)),
         "classic and bindless images differ by more than one 8-bit color step"
     );
     eprintln!(
@@ -307,7 +409,7 @@ fn directional_shadow_darkens_the_receiver_and_follows_the_occluder() {
 }
 
 #[test]
-#[ignore = "requires a native GPU adapter with draw-uniform bindless support"]
+#[ignore = "requires a native GPU adapter with non-uniform bindless support"]
 fn dielectric_sphere_shows_floor_bounce_without_direct_light() {
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
@@ -754,7 +856,7 @@ fn scene_pixels_at_size(
     [width, height]: [u32; 2],
     region: Option<[u32; 4]>,
     overlay: Option<(&mut CanvasRenderer, &Canvas, Viewport)>,
-) -> (Vec<u8>, usize) {
+) -> (Vec<u8>, RenderSample) {
     let row = width * 4;
     let format = wgpu::TextureFormat::Rgba8Unorm;
     renderer.prepare_pipelines(table, format).unwrap();
@@ -860,7 +962,7 @@ fn scene_pixels_at_size(
             draws > 0
         );
     }
-    (slice.get_mapped_range().unwrap().to_vec(), draws)
+    (slice.get_mapped_range().unwrap().to_vec(), sample)
 }
 
 #[test]
@@ -940,7 +1042,7 @@ fn canvas_batches_preserve_order_clipping_and_scale_over_a_3d_scene() {
             None,
             None,
         );
-        let (image, draws) = scene_pixels_at_size(
+        let (image, sample) = scene_pixels_at_size(
             &mut scene_renderer,
             &mut table,
             &meshes,
@@ -949,7 +1051,15 @@ fn canvas_batches_preserve_order_clipping_and_scale_over_a_3d_scene() {
             None,
             Some((&mut canvas_renderer, &canvas, viewport)),
         );
-        assert_eq!(draws, 6);
+        assert_eq!(
+            sample
+                .passes
+                .iter()
+                .find(|pass| pass.name == "screen-space canvas")
+                .unwrap()
+                .draw_calls,
+            6
+        );
         let sample = |pixels: &[u8], x, y| pixel_at_width(pixels, size[0], x * scale, y * scale);
         let centre_y = size[1] / scale / 2;
         let under = sample(&base, 32, centre_y);

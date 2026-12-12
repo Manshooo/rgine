@@ -50,10 +50,25 @@ The rules below apply to the public surface of `platform`, `render`, `physics`, 
 ## Shader variants
 
 Render v1 counts each registered WGSL program and binding mode combination as
-one shader variant. The procedural opaque program has two variants in
-declaration order, classic and draw-uniform bindless. Solid colors and
-checkerboards use the same programs with different draw data. Attachment
-formats and layout signatures belong to pipeline keys.
+one shader variant. The opaque program supports classic bindings, draw-uniform
+bindless indexing and per-instance bindless indexing. All three share lighting
+and material inputs. Attachment formats and layout signatures belong to
+pipeline keys.
+
+The [sampled resource table](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0017-render-resource-table.md)
+uses bindless indexing when the device supports texture binding arrays with
+room for 128 textures and 16 samplers. With
+`SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING`
+the opaque pass groups up to 32 consecutive objects with identical vertex and
+index data. It preserves scene order and uses a flat instance index to select
+each object's texture, sampler and material. A 16 KiB uniform binding starts
+at the first object's 512-byte slot. The buffer reserves space for the final
+binding even when the last draw has fewer instances. Shadows use the first
+object of each binding and still issue one draw per object.
+
+Devices with only draw-uniform indexing draw one object at a time. Devices
+without the array features or limits use classic bindings, as does
+`RGINE_FORCE_CLASSIC=1`.
 
 The renderer's internal `SHADER_VARIANTS` list enumerates the supported keys
 for shader creation and pipeline catalogue validation. Register each supported
@@ -62,9 +77,9 @@ global cap is eight variants and the renderer fails to compile if the list
 exceeds it. The shader tests print the registered count and keys and check that the budget
 rejects a fixture one past the cap.
 
-The catalogue covers the scene's six drawable color formats and both sampled
-binding profiles. The directional shadow key is color independent, and skybox
-keys are shared by both binding profiles. The renderer tests create these pipelines with the
+The catalogue covers six drawable color formats across three opaque variants.
+The directional shadow key is color independent, and all variants share skybox
+keys. The renderer tests create these pipelines with the
 runtime layouts and descriptors on the test-only wgpu Noop backend, which runs
 wgpu validation without a native graphics driver. Drawables prepare the keys for
 their selected configuration and retain them for the lifetime of the device.

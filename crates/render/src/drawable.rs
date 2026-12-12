@@ -135,6 +135,7 @@ impl Drawable {
             adapter = %info.name,
             backend = ?info.backend,
             binding_mode = ?resources.binding_mode(),
+            non_uniform_materials = resources.non_uniform_materials(),
             "graphics device ready"
         );
         Ok(Self {

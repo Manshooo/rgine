@@ -6,15 +6,19 @@ struct VertexOutput {
     @location(0) normal: vec3<f32>,
     @location(1) uv: vec2<f32>,
     @location(2) world_position: vec3<f32>,
+    @location(3) @interpolate(flat) instance: u32,
 }
 
 @vertex
 fn vertex(
+    @builtin(instance_index) instance: u32,
     @location(0) position: vec3<f32>,
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
 ) -> VertexOutput {
+    let object = object_at(instance);
     var output: VertexOutput;
+    output.instance = instance;
     output.position = object.clip_from_local * vec4<f32>(position, 1.0);
     output.normal = object.normal_from_local * normal;
     output.uv = uv;
@@ -22,7 +26,7 @@ fn vertex(
     return output;
 }
 
-fn shadow_visibility(world_position: vec3<f32>) -> f32 {
+fn shadow_visibility(object: Object, world_position: vec3<f32>) -> f32 {
     let clip = object.shadow_clip_from_world * vec4<f32>(world_position, 1.0);
     let uv = clip.xy * vec2<f32>(0.5, -0.5) + 0.5;
     if any(uv < vec2<f32>(0.0)) || any(uv > vec2<f32>(1.0)) || clip.z < 0.0 || clip.z > 1.0 {
@@ -31,7 +35,7 @@ fn shadow_visibility(world_position: vec3<f32>) -> f32 {
     return textureSampleCompareLevel(shadow_depth, shadow_sampler, uv, clip.z - 0.0001);
 }
 
-fn lit_color(input: VertexOutput, texel: vec4<f32>) -> vec4<f32> {
+fn lit_color(object: Object, input: VertexOutput, texel: vec4<f32>) -> vec4<f32> {
     let normal = normalize(input.normal);
     let light = object.direction_to_light;
     let n_dot_l = max(dot(normal, light), 0.0);
@@ -69,6 +73,6 @@ fn lit_color(input: VertexOutput, texel: vec4<f32>) -> vec4<f32> {
     let diffuse = (vec3<f32>(1.0) - fresnel) * (1.0 - metallic) * base.rgb / pi;
     let specular = fresnel * distribution * visibility;
     let direct = (diffuse + specular) * object.light_intensity * n_dot_l
-        * shadow_visibility(input.world_position);
+        * shadow_visibility(object, input.world_position);
     return vec4<f32>(ambient + direct, base.a);
 }

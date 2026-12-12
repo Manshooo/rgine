@@ -8,9 +8,15 @@ pub(crate) const BINDLESS_SAMPLERS: u32 = 16;
 pub enum BindingMode {
     /// Bind an individual texture view and sampler per material.
     Classic,
-    /// Index shared texture and sampler arrays with draw-uniform indices.
+    /// Index shared texture and sampler arrays, per instance when supported.
     Bindless,
 }
+
+const NON_UNIFORM: wgpu::Features =
+    wgpu::Features::SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING;
+pub(crate) const INSTANCE_STRIDE: u64 = 512;
+pub(crate) const MAX_INSTANCES: usize = 32;
+pub(crate) const INSTANCE_BYTES: u64 = INSTANCE_STRIDE * MAX_INSTANCES as u64;
 
 fn device_descriptor(
     features: wgpu::Features,
@@ -32,18 +38,37 @@ fn device_descriptor(
     {
         return (BindingMode::Classic, descriptor);
     }
-    descriptor.required_features = required_features;
+    // A single uniform window covers a whole instanced draw. The default
+    // limits already cover its size and alignment on the bindless profile.
+    descriptor.required_features = required_features | (features & NON_UNIFORM);
     descriptor.required_limits = required_limits;
     (BindingMode::Bindless, descriptor)
 }
 
 impl ResourceTable {
+    pub(crate) fn non_uniform_materials(&self) -> bool {
+        self.binding_mode() == BindingMode::Bindless && self.device.features().contains(NON_UNIFORM)
+    }
+
     pub(crate) fn request(
         adapter: &wgpu::Adapter,
         force_classic: bool,
         gpu_timing: bool,
     ) -> Result<Self, ResourceError> {
-        let features = adapter.features();
+        Self::request_with_features(adapter, adapter.features(), force_classic, gpu_timing)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn request_draw_uniform(adapter: &wgpu::Adapter) -> Result<Self, ResourceError> {
+        Self::request_with_features(adapter, adapter.features() - NON_UNIFORM, false, false)
+    }
+
+    fn request_with_features(
+        adapter: &wgpu::Adapter,
+        features: wgpu::Features,
+        force_classic: bool,
+        gpu_timing: bool,
+    ) -> Result<Self, ResourceError> {
         let (mode, mut descriptor) = device_descriptor(features, &adapter.limits(), force_classic);
         if gpu_timing {
             descriptor.required_features |= features & wgpu::Features::TIMESTAMP_QUERY;
@@ -81,13 +106,38 @@ mod tests {
     }
 
     #[test]
+    fn non_uniform_indexing_requires_both_features_and_the_full_layout() {
+        let limits = wgpu::Limits {
+            max_binding_array_elements_per_shader_stage: 144,
+            max_binding_array_sampler_elements_per_shader_stage: 16,
+            ..Default::default()
+        };
+        let features = wgpu::Features::TEXTURE_BINDING_ARRAY | NON_UNIFORM;
+        let (mode, descriptor) = device_descriptor(features, &limits, false);
+        assert_eq!(mode, BindingMode::Bindless);
+        assert_eq!(descriptor.required_features, features);
+        assert!(descriptor.required_limits.max_uniform_buffer_binding_size >= INSTANCE_BYTES);
+        assert!(
+            INSTANCE_STRIDE.is_multiple_of(u64::from(
+                descriptor
+                    .required_limits
+                    .min_uniform_buffer_offset_alignment
+            ))
+        );
+        assert_eq!(
+            device_descriptor(NON_UNIFORM, &limits, false).0,
+            BindingMode::Classic
+        );
+    }
+
+    #[test]
     fn selects_classic_when_forced_or_any_requirement_is_missing() {
         let exact = wgpu::Limits {
             max_binding_array_elements_per_shader_stage: 144,
             max_binding_array_sampler_elements_per_shader_stage: 16,
             ..Default::default()
         };
-        let feature = wgpu::Features::TEXTURE_BINDING_ARRAY;
+        let feature = wgpu::Features::TEXTURE_BINDING_ARRAY | NON_UNIFORM;
         for (features, limits, force_classic) in [
             (feature, exact.clone(), true),
             (wgpu::Features::empty(), exact.clone(), false),

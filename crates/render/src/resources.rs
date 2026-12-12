@@ -12,7 +12,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use slots::{SlotKey, Slots};
 
 pub use binding::BindingMode;
-pub(crate) use binding::{BINDLESS_SAMPLERS, BINDLESS_TEXTURES};
+pub(crate) use binding::{
+    BINDLESS_SAMPLERS, BINDLESS_TEXTURES, INSTANCE_BYTES, INSTANCE_STRIDE, MAX_INSTANCES,
+};
 pub use sampled::{
     CompareFunction, SampledBinding, SampledGroupHandle, SamplerAddressMode, SamplerDescriptor,
     SamplerFilter, SamplerHandle, SamplerKind, TextureDescriptor, TextureFormat, TextureHandle,
