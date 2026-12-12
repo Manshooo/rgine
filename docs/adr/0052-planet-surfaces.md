@@ -52,6 +52,10 @@ as a point and reserves static footprints only.
 
 ## Reproduction
 
+Run `cargo test --locked -p engine-app --test surface` on the current tree.
+The interactive prototype moved to Arcanists. The following commands describe
+the original measurements on [rgine 552e084](https://github.com/Manshooo/rgine/tree/552e0847c157ab67476b50a4c77354fb866fe679).
+
 ```console
 cargo test --locked -p engine-app --test surface --example planet_surface -- --nocapture
 cargo run --locked -p engine-app --example planet_surface -- --replay
@@ -64,7 +68,7 @@ links back. A walk along the equator returns to its starting cell in
 1,000 steps across 10 seams. The moving agent detours around a new
 three-cell reservation on this grid and reaches an off-center work point.
 
-The [example](../../crates/app/examples/planet_surface/main.rs) rendered
+The [example](https://github.com/Manshooo/rgine/blob/552e0847c157ab67476b50a4c77354fb866fe679/crates/app/examples/planet_surface/main.rs) rendered
 240 frames locally on Windows at 1280 × 720. Each body gets 120 fixed
 steps at approximately 60 Hz. Times below are zero-based within each pass.
 At step 10 pick the marked seam on the moving body. Ease the camera over

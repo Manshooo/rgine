@@ -7,8 +7,8 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
-- Games can generate closed planetary grids, pick cells on moving bodies, reserve footprints and route agents around changing obstacles. The `planet_surface` example follows a landing from orbit across two bodies (#141–145).
-- Games can switch regions between detailed and interval updates, process ordered completions and restore a running world from a versioned checkpoint. The headless `two_colonies` example saves during a delivery and resumes on the same game tick (#138–140).
+- Games can generate closed planetary grids, pick cells on moving bodies, reserve footprints and route agents around changing obstacles (#141–145).
+- Games can switch regions between detailed and interval updates, process ordered completions and restore a running world from a versioned checkpoint (#138–140).
 - Games can convert double-precision poses between moving frames and extract camera-relative scene transforms. The two-body precision fixture measures every conversion leg (#134, #135).
 - Generated and compiled objects can keep stable runtime IDs across view changes (#136). Fixed-step games can pause gameplay and physics while continuing to process menu input. The platformer uses the shared game clock (#137).
 - PBR scenes can use prefiltered HDR cubemaps for specular reflections. Try `procedural_scene --reflections` to compare smooth and rough metal (#70).
@@ -118,6 +118,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 - `master-protect` requires the `boundaries`, `msrv` and `deny` checks. `cargo xtask check-deps` ran on every pull request but could not block one, so the boundaries it exists to enforce were advisory; the same would have been true of the two new checks.
 
 ### Removed
+- The `two_colonies` and `planet_surface` example targets moved to the separate Arcanists project. Run `cargo test --locked -p engine-app --test regions --test surface` for the engine checks.
 - `engine_ecs::VERSION`. It was the placeholder a bootstrap crate carries to have a public item at all; ADR 0010 enumerates the phase 1 surface of this crate and it is not on the list.
 - `winit` from `crates/app/Cargo.toml`. The workspace now names the windowing backend in `crates/platform` only.
 - `engine_platform::window::run_empty_window`. Opening a window is loop policy and belongs to `app`.

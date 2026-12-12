@@ -1,6 +1,10 @@
-use engine_app::core::glam::DVec3;
+use engine_app::GameTime;
+use engine_app::core::glam::{DQuat, DVec3};
+use engine_app::reference::{FrameId, FrameSnapshot, Pose};
 use engine_app::runtime::{RuntimeId, RuntimeObjects};
-use engine_app::surface::{CellId, PlacementError, Route, RouteResult, Surface};
+use engine_app::surface::{
+    CellId, Landing, LandingAction, PlacementError, Route, RouteResult, Surface,
+};
 
 fn ids<const N: usize>() -> [RuntimeId; N] {
     let mut objects = RuntimeObjects::new(42);
@@ -32,7 +36,7 @@ fn equator(surface: &Surface) -> Vec<CellId> {
 }
 
 #[test]
-fn kilima_is_closed_across_all_twenty_patches() {
+fn reference_grid_is_closed_across_all_twenty_patches() {
     let [body] = ids();
     let s = Surface::generate(body, 42, 200, 160.).unwrap();
     let ring = equator(&s);
@@ -64,6 +68,54 @@ fn kilima_is_closed_across_all_twenty_patches() {
         ring.len(),
         seams
     );
+}
+
+#[test]
+fn confirmation_requires_a_fresh_valid_pick_on_the_focused_body() {
+    use LandingAction::*;
+    let [a, b, owner] = ids();
+    let mut landing = Landing::default();
+    for body in [a, b] {
+        let mut grid = Surface::generate(body, 42, 12, 10.).unwrap();
+        let pick = |angle: f64, ray| {
+            let origin = DVec3::new(1e9 + angle, 0., 0.);
+            let rotation = DQuat::from_rotation_y(angle);
+            let frames =
+                FrameSnapshot::new(GameTime::default(), 42, [(body.frame(), origin, rotation)])
+                    .unwrap();
+            let eye = Pose {
+                frame: FrameId::root(42),
+                position: origin + rotation * DVec3::Z * 20.,
+                orientation: rotation,
+            };
+            grid.pick(&frames, eye, ray)
+        };
+        let hit = pick(0., DVec3::NEG_Z);
+        let id = hit.unwrap();
+        let moved = pick(1.2, DVec3::NEG_Z);
+        assert_eq!(hit, moved);
+        let miss = pick(1.2, DVec3::X);
+        assert_eq!(miss, None);
+        assert_eq!(landing.update(&grid, Confirm, hit, |_| true), None);
+        assert_eq!(landing.region(), None);
+        landing.update(&grid, Focus, hit, |_| true);
+        landing.update(&grid, Hover, moved, |_| true);
+        landing.update(&grid, Consumed, miss, |_| unreachable!());
+        assert_eq!(landing.highlight(), hit);
+        assert_eq!(landing.update(&grid, Confirm, miss, |_| true), None);
+        let other = grid.neighbors(id).next();
+        landing.update(&grid, Hover, hit, |_| true);
+        assert_eq!(landing.update(&grid, Confirm, other, |_| true), None);
+        landing.update(&grid, Hover, hit, |_| true);
+        assert_eq!(landing.update(&grid, Confirm, moved, |_| false), None);
+        landing.update(&grid, Hover, hit, |_| true);
+        grid.reserve(owner, &[id]).unwrap();
+        assert_eq!(landing.update(&grid, Confirm, moved, |_| true), None);
+        grid.release(owner);
+        landing.update(&grid, Hover, hit, |_| true);
+        assert_eq!(landing.update(&grid, Confirm, moved, |_| true), hit);
+        landing.update(&grid, Hover, hit, |_| true);
+    }
 }
 
 #[test]

@@ -131,12 +131,9 @@ keeps advancing on desktop focus loss and freezes on explicit pause.
 
 ## Post-MVP 2
 
-The [two-colony example](crates/app/examples/two_colonies/main.rs) switches
-views mid-cycle and matches 660 units in 60 seconds against detailed ticks.
-Ten minutes away from A take three interval updates, including delivery
-and construction. The objective awards 50 credits once. A separate launch
-restores the in-flight save on B at tick 6,013. The [checkpoint tests](crates/app/examples/two_colonies/tests.rs)
-compare the resumed and uninterrupted game states and exercise failed loads.
+The [region tests](crates/app/tests/regions.rs) compare detailed and interval
+updates, switch active regions and restore paused or in-flight checkpoints.
+They verify event order after a restart and preserve the live state on failure.
 See [ADR 0051](docs/adr/0051-region-simulation-and-checkpoints.md)
 and [Post-MVP 2](https://github.com/Manshooo/rgine/milestone/11).
 
@@ -144,8 +141,8 @@ and [Post-MVP 2](https://github.com/Manshooo/rgine/milestone/11).
 
 The [surface tests](crates/app/tests/surface.rs) walk 1,000 equatorial edges
 across ten seams on a 400,002-cell planet, check reciprocal adjacency and
-reroute an agent around a three-cell obstruction. The [planet_surface
-example](crates/app/examples/planet_surface/main.rs) tracks a moving body,
-previews and reserves three cells, then repeats on a second body.
+reroute an agent around a three-cell obstruction. They also check picking
+on moving bodies and rejection of stale or occupied landing previews.
+Arcanists maintains its gameplay, windowed replay and save scenarios separately.
 See [ADR 0052](docs/adr/0052-planet-surfaces.md) for replay commands and
 geometry counts for [Post-MVP 3](https://github.com/Manshooo/rgine/milestone/12).
