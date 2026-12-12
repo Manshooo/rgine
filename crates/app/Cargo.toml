@@ -31,6 +31,10 @@ engine-ui = { workspace = true, features = ["canvas"] }
 serde_json.workspace = true
 
 [[example]]
+name = "planet_surface"
+test = true
+
+[[example]]
 name = "two_colonies"
 test = true
 

@@ -1,7 +1,7 @@
 # Project status
 **Date**: 2026-12-12
-**Milestone**: Post-MVP 2 - Distant simulation and runtime saves
-**Version**: 0.1.3-dev
+**Milestone**: Post-MVP 3 - Planet surfaces and navigation
+**Version**: 0.1.4-dev
 
 ## Phase 0 exit
 Both criteria hold:
@@ -139,3 +139,13 @@ restores the in-flight save on B at tick 6,013. The [checkpoint tests](crates/ap
 compare the resumed and uninterrupted game states and exercise failed loads.
 See [ADR 0051](docs/adr/0051-region-simulation-and-checkpoints.md)
 and [Post-MVP 2](https://github.com/Manshooo/rgine/milestone/11).
+
+## Post-MVP 3
+
+The [surface tests](crates/app/tests/surface.rs) walk 1,000 equatorial edges
+across ten seams on a 400,002-cell planet, check reciprocal adjacency and
+reroute an agent around a three-cell obstruction. The [planet_surface
+example](crates/app/examples/planet_surface/main.rs) tracks a moving body,
+previews and reserves three cells, then repeats on a second body.
+See [ADR 0052](docs/adr/0052-planet-surfaces.md) for replay commands and
+geometry counts for [Post-MVP 3](https://github.com/Manshooo/rgine/milestone/12).

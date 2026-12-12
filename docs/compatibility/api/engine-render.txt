@@ -894,6 +894,7 @@ pub fn engine_render::scene::Mesh::cube() -> Self
 pub fn engine_render::scene::Mesh::cylinder() -> Self
 pub fn engine_render::scene::Mesh::plane() -> Self
 pub fn engine_render::scene::Mesh::plane_batch(impl core::iter::traits::collect::IntoIterator<Item = (glam::f32::vec3::Vec3, [f32; 2])>) -> core::option::Option<Self>
+pub fn engine_render::scene::Mesh::polygon_batch<P: core::iter::traits::collect::IntoIterator<Item = glam::f32::vec3::Vec3>>(impl core::iter::traits::collect::IntoIterator<Item = (glam::f32::vec3::Vec3, P)>) -> core::option::Option<Self>
 pub fn engine_render::scene::Mesh::sphere() -> Self
 pub fn engine_render::scene::Mesh::with_checkerboard(self) -> Self
 pub fn engine_render::scene::Mesh::with_pbr_material(self, engine_render::scene::PbrMaterial) -> Self
