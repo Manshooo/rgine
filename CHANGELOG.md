@@ -7,6 +7,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- Games can generate closed planetary grids, pick cells on moving bodies, reserve footprints and route agents around changing obstacles. The `planet_surface` example follows a landing from orbit across two bodies (#141–145).
 - Games can switch regions between detailed and interval updates, process ordered completions and restore a running world from a versioned checkpoint. The headless `two_colonies` example saves during a delivery and resumes on the same game tick (#138–140).
 - Games can convert double-precision poses between moving frames and extract camera-relative scene transforms. The two-body precision fixture measures every conversion leg (#134, #135).
 - Generated and compiled objects can keep stable runtime IDs across view changes (#136). Fixed-step games can pause gameplay and physics while continuing to process menu input. The platformer uses the shared game clock (#137).

@@ -30,6 +30,7 @@ mod replay;
 pub mod runtime;
 pub mod scene;
 mod simulation;
+pub mod surface;
 
 use std::time::{Duration, Instant};
 

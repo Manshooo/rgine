@@ -8,7 +8,7 @@ repository.workspace = true
 
 [dependencies]
 engine-asset.workspace = true
-engine-cli = { path = "../../crates/engine-cli", version = "0.1.3" }
+engine-cli = { path = "../../crates/engine-cli", version = "0.1.4" }
 engine-core = { workspace = true, features = ["editor-metadata"] }
 engine-ecs.workspace = true
 engine-platform.workspace = true

@@ -400,6 +400,151 @@ impl core::marker::Unpin for engine_app::scene::Transform
 impl core::marker::UnsafeUnpin for engine_app::scene::Transform
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Transform
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Transform
+pub mod engine_app::surface
+pub enum engine_app::surface::LandingAction
+pub engine_app::surface::LandingAction::Confirm
+pub engine_app::surface::LandingAction::Consumed
+pub engine_app::surface::LandingAction::Focus
+pub engine_app::surface::LandingAction::Hover
+impl core::clone::Clone for engine_app::surface::LandingAction
+pub fn engine_app::surface::LandingAction::clone(&self) -> engine_app::surface::LandingAction
+impl core::cmp::Eq for engine_app::surface::LandingAction
+impl core::cmp::PartialEq for engine_app::surface::LandingAction
+pub fn engine_app::surface::LandingAction::eq(&self, &engine_app::surface::LandingAction) -> bool
+impl core::fmt::Debug for engine_app::surface::LandingAction
+pub fn engine_app::surface::LandingAction::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::surface::LandingAction
+impl core::marker::StructuralPartialEq for engine_app::surface::LandingAction
+impl core::marker::Freeze for engine_app::surface::LandingAction
+impl core::marker::Send for engine_app::surface::LandingAction
+impl core::marker::Sync for engine_app::surface::LandingAction
+impl core::marker::Unpin for engine_app::surface::LandingAction
+impl core::marker::UnsafeUnpin for engine_app::surface::LandingAction
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::surface::LandingAction
+impl core::panic::unwind_safe::UnwindSafe for engine_app::surface::LandingAction
+pub enum engine_app::surface::PlacementError
+pub engine_app::surface::PlacementError::AlreadyPlaced(engine_app::runtime::RuntimeId)
+pub engine_app::surface::PlacementError::Duplicate(engine_app::surface::CellId)
+pub engine_app::surface::PlacementError::Empty
+pub engine_app::surface::PlacementError::Invalid(engine_app::surface::CellId)
+pub engine_app::surface::PlacementError::Occupied(engine_app::surface::CellId, engine_app::runtime::RuntimeId)
+impl core::clone::Clone for engine_app::surface::PlacementError
+pub fn engine_app::surface::PlacementError::clone(&self) -> engine_app::surface::PlacementError
+impl core::cmp::Eq for engine_app::surface::PlacementError
+impl core::cmp::PartialEq for engine_app::surface::PlacementError
+pub fn engine_app::surface::PlacementError::eq(&self, &engine_app::surface::PlacementError) -> bool
+impl core::fmt::Debug for engine_app::surface::PlacementError
+pub fn engine_app::surface::PlacementError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::surface::PlacementError
+impl core::marker::StructuralPartialEq for engine_app::surface::PlacementError
+impl core::marker::Freeze for engine_app::surface::PlacementError
+impl core::marker::Send for engine_app::surface::PlacementError
+impl core::marker::Sync for engine_app::surface::PlacementError
+impl core::marker::Unpin for engine_app::surface::PlacementError
+impl core::marker::UnsafeUnpin for engine_app::surface::PlacementError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::surface::PlacementError
+impl core::panic::unwind_safe::UnwindSafe for engine_app::surface::PlacementError
+pub enum engine_app::surface::RouteResult
+pub engine_app::surface::RouteResult::Cancelled
+pub engine_app::surface::RouteResult::Reached
+pub engine_app::surface::RouteResult::Unreachable
+impl core::clone::Clone for engine_app::surface::RouteResult
+pub fn engine_app::surface::RouteResult::clone(&self) -> engine_app::surface::RouteResult
+impl core::cmp::Eq for engine_app::surface::RouteResult
+impl core::cmp::PartialEq for engine_app::surface::RouteResult
+pub fn engine_app::surface::RouteResult::eq(&self, &engine_app::surface::RouteResult) -> bool
+impl core::fmt::Debug for engine_app::surface::RouteResult
+pub fn engine_app::surface::RouteResult::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::surface::RouteResult
+impl core::marker::StructuralPartialEq for engine_app::surface::RouteResult
+impl core::marker::Freeze for engine_app::surface::RouteResult
+impl core::marker::Send for engine_app::surface::RouteResult
+impl core::marker::Sync for engine_app::surface::RouteResult
+impl core::marker::Unpin for engine_app::surface::RouteResult
+impl core::marker::UnsafeUnpin for engine_app::surface::RouteResult
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::surface::RouteResult
+impl core::panic::unwind_safe::UnwindSafe for engine_app::surface::RouteResult
+pub struct engine_app::surface::CellId
+pub engine_app::surface::CellId::body: engine_app::runtime::RuntimeId
+pub engine_app::surface::CellId::index: u32
+impl core::clone::Clone for engine_app::surface::CellId
+pub fn engine_app::surface::CellId::clone(&self) -> engine_app::surface::CellId
+impl core::cmp::Eq for engine_app::surface::CellId
+impl core::cmp::Ord for engine_app::surface::CellId
+pub fn engine_app::surface::CellId::cmp(&self, &engine_app::surface::CellId) -> core::cmp::Ordering
+impl core::cmp::PartialEq for engine_app::surface::CellId
+pub fn engine_app::surface::CellId::eq(&self, &engine_app::surface::CellId) -> bool
+impl core::cmp::PartialOrd for engine_app::surface::CellId
+pub fn engine_app::surface::CellId::partial_cmp(&self, &engine_app::surface::CellId) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for engine_app::surface::CellId
+pub fn engine_app::surface::CellId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for engine_app::surface::CellId
+pub fn engine_app::surface::CellId::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for engine_app::surface::CellId
+impl core::marker::StructuralPartialEq for engine_app::surface::CellId
+impl core::marker::Freeze for engine_app::surface::CellId
+impl core::marker::Send for engine_app::surface::CellId
+impl core::marker::Sync for engine_app::surface::CellId
+impl core::marker::Unpin for engine_app::surface::CellId
+impl core::marker::UnsafeUnpin for engine_app::surface::CellId
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::surface::CellId
+impl core::panic::unwind_safe::UnwindSafe for engine_app::surface::CellId
+pub struct engine_app::surface::Landing
+impl engine_app::surface::Landing
+pub fn engine_app::surface::Landing::highlight(&self) -> core::option::Option<engine_app::surface::CellId>
+pub fn engine_app::surface::Landing::region(&self) -> core::option::Option<engine_app::surface::CellId>
+pub fn engine_app::surface::Landing::update(&mut self, &engine_app::surface::Surface, engine_app::surface::LandingAction, core::option::Option<engine_app::surface::CellId>, impl core::ops::function::FnOnce(engine_app::surface::CellId) -> bool) -> core::option::Option<engine_app::surface::CellId>
+impl core::default::Default for engine_app::surface::Landing
+pub fn engine_app::surface::Landing::default() -> engine_app::surface::Landing
+impl core::fmt::Debug for engine_app::surface::Landing
+pub fn engine_app::surface::Landing::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_app::surface::Landing
+impl core::marker::Send for engine_app::surface::Landing
+impl core::marker::Sync for engine_app::surface::Landing
+impl core::marker::Unpin for engine_app::surface::Landing
+impl core::marker::UnsafeUnpin for engine_app::surface::Landing
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::surface::Landing
+impl core::panic::unwind_safe::UnwindSafe for engine_app::surface::Landing
+pub struct engine_app::surface::Route
+impl engine_app::surface::Route
+pub fn engine_app::surface::Route::advance(&mut self, &engine_app::surface::Surface, f64) -> core::option::Option<engine_app::surface::RouteResult>
+pub fn engine_app::surface::Route::cancel(&mut self) -> core::option::Option<engine_app::surface::RouteResult>
+pub fn engine_app::surface::Route::new(&engine_app::surface::Surface, glam::f64::dvec3::DVec3) -> core::option::Option<Self>
+pub fn engine_app::surface::Route::order(&mut self, glam::f64::dvec3::DVec3) -> core::option::Option<engine_app::surface::RouteResult>
+pub fn engine_app::surface::Route::position(&self) -> glam::f64::dvec3::DVec3
+impl core::marker::Freeze for engine_app::surface::Route
+impl core::marker::Send for engine_app::surface::Route
+impl core::marker::Sync for engine_app::surface::Route
+impl core::marker::Unpin for engine_app::surface::Route
+impl core::marker::UnsafeUnpin for engine_app::surface::Route
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::surface::Route
+impl core::panic::unwind_safe::UnwindSafe for engine_app::surface::Route
+pub struct engine_app::surface::Surface
+impl engine_app::surface::Surface
+pub const engine_app::surface::Surface::VERSION: u32
+pub fn engine_app::surface::Surface::cells(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = engine_app::surface::CellId> + '_
+pub fn engine_app::surface::Surface::center(&self, engine_app::surface::CellId) -> core::option::Option<glam::f64::dvec3::DVec3>
+pub fn engine_app::surface::Surface::corners(&self, engine_app::surface::CellId) -> core::option::Option<alloc::vec::Vec<glam::f64::dvec3::DVec3>>
+pub fn engine_app::surface::Surface::footprint(&self, engine_app::runtime::RuntimeId) -> core::option::Option<&[engine_app::surface::CellId]>
+pub fn engine_app::surface::Surface::generate(engine_app::runtime::RuntimeId, u64, u16, f64) -> core::option::Option<Self>
+pub fn engine_app::surface::Surface::locate(&self, glam::f64::dvec3::DVec3) -> core::option::Option<engine_app::surface::CellId>
+pub fn engine_app::surface::Surface::neighbors(&self, engine_app::surface::CellId) -> impl core::iter::traits::iterator::Iterator<Item = engine_app::surface::CellId> + '_
+pub fn engine_app::surface::Surface::occupant(&self, engine_app::surface::CellId) -> core::option::Option<engine_app::runtime::RuntimeId>
+pub fn engine_app::surface::Surface::patch(&self, engine_app::surface::CellId) -> core::option::Option<u8>
+pub fn engine_app::surface::Surface::release(&mut self, engine_app::runtime::RuntimeId) -> bool
+pub fn engine_app::surface::Surface::reserve(&mut self, engine_app::runtime::RuntimeId, &[engine_app::surface::CellId]) -> core::result::Result<(), engine_app::surface::PlacementError>
+pub fn engine_app::surface::Surface::validate(&self, &[engine_app::surface::CellId]) -> core::result::Result<(), engine_app::surface::PlacementError>
+impl engine_app::surface::Surface
+pub fn engine_app::surface::Surface::path(&self, engine_app::surface::CellId, engine_app::surface::CellId) -> core::option::Option<alloc::vec::Vec<engine_app::surface::CellId>>
+impl engine_app::surface::Surface
+pub fn engine_app::surface::Surface::pick(&self, &engine_app::reference::FrameSnapshot, engine_app::reference::Pose, glam::f64::dvec3::DVec3) -> core::option::Option<engine_app::surface::CellId>
+impl core::marker::Freeze for engine_app::surface::Surface
+impl core::marker::Send for engine_app::surface::Surface
+impl core::marker::Sync for engine_app::surface::Surface
+impl core::marker::Unpin for engine_app::surface::Surface
+impl core::marker::UnsafeUnpin for engine_app::surface::Surface
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::surface::Surface
+impl core::panic::unwind_safe::UnwindSafe for engine_app::surface::Surface
 #[non_exhaustive] pub enum engine_app::ActionBinding
 pub engine_app::ActionBinding::Key(engine_platform::input::PhysicalKey)
 pub engine_app::ActionBinding::MouseButton(engine_platform::input::MouseButton)

@@ -256,6 +256,43 @@ pub struct Mesh {
 }
 
 impl Mesh {
+    /// Batch convex, counterclockwise polygons as flat-shaded triangle fans.
+    /// Each entry supplies an outward normal and an open ring of positions.
+    /// Rejects empty batches, short rings, invalid normals and non-finite points.
+    pub fn polygon_batch<P: IntoIterator<Item = Vec3>>(
+        polygons: impl IntoIterator<Item = (Vec3, P)>,
+    ) -> Option<Self> {
+        let mut vertices = Vec::new();
+        let mut indices = Vec::new();
+        for (normal, points) in polygons {
+            let normal = normal.try_normalize()?;
+            let base = u32::try_from(vertices.len()).ok()?;
+            for position in points {
+                if !position.is_finite() {
+                    return None;
+                }
+                vertices.push(Vertex {
+                    position,
+                    normal,
+                    uv: [0.; 2],
+                });
+            }
+            let end = u32::try_from(vertices.len()).ok()?;
+            if end - base < 3 {
+                return None;
+            }
+            for i in base + 2..end {
+                indices.extend([base, i - 1, i]);
+            }
+        }
+        (!indices.is_empty()).then_some(Self {
+            vertices,
+            indices,
+            surface: MaterialTexture::Solid,
+            material: None,
+        })
+    }
+
     /// A unit cube centered at the origin with flat face normals.
     pub fn cube() -> Self {
         let mut mesh = Self {
@@ -515,6 +552,16 @@ pub struct Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn polygon_fans_do_not_bridge_rings() {
+        let ring = [Vec3::ZERO, Vec3::X, Vec3::X + Vec3::Y, Vec3::Y];
+        let mesh = Mesh::polygon_batch([(Vec3::Z, ring); 2]).unwrap();
+        assert_eq!(mesh.indices, [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+        assert!(Mesh::polygon_batch([(Vec3::ZERO, ring)]).is_none());
+        assert!(Mesh::polygon_batch([(Vec3::Y, [Vec3::X; 2])]).is_none());
+        assert!(Mesh::polygon_batch([(Vec3::Y, [Vec3::NAN; 3])]).is_none());
+    }
 
     #[test]
     fn perspective_tracks_the_drawable_aspect_and_uses_wgpu_depth() {
