@@ -24,6 +24,86 @@ impl Region<u8> for Tank {
 }
 
 #[test]
+fn handoffs_and_restarts_preserve_event_order_across_interval_boundaries() {
+    let run = |steps: &[u32], restart: Option<u64>| {
+        let step = Duration::from_nanos(16_666_667);
+        let mut sim = App::new().into_simulation();
+        let mut regions = Regions::new(42, Tank(12));
+        let a = regions.active();
+        let b = regions.add(Tank(20));
+        regions.schedule(a, 4, 1).unwrap();
+        let mut history = Vec::new();
+        for &count in steps {
+            sim.advance(step * count);
+            let now = sim.game_time();
+            regions
+                .advance_to(now, |world, id, event| {
+                    history.push((world.tick(), id, event));
+                    if event == 1 {
+                        world.schedule(id, world.tick() + 3, 2).unwrap();
+                    }
+                })
+                .unwrap();
+            let target = if (2..8).contains(&now.tick) { b } else { a };
+            regions.switch_to(target, now).unwrap();
+            if restart == Some(now.tick) {
+                let bytes = sim.checkpoint(1, &regions, &history).unwrap();
+                sim = App::new().into_simulation();
+                regions = Regions::new(99, Tank(0));
+                history.clear();
+                sim.restore_checkpoint(&bytes, 1, &mut regions, &mut history, |_, _| Ok(()))
+                    .unwrap();
+                assert_eq!(sim.game_time(), now);
+                assert_eq!(regions.active(), target);
+            }
+        }
+        assert_eq!(history, [(4, a, 1), (7, a, 2), (12, a, 0)]);
+        assert_eq!(regions.get(b).unwrap().0, 8);
+        sim.checkpoint(1, &regions, &history).unwrap()
+    };
+    let expected = run(&[1; 12], None);
+    assert_eq!(run(&[2, 6, 4], None), expected);
+    for tick in [2, 4, 7, 8, 12] {
+        assert_eq!(run(&[2, 2, 3, 1, 4], Some(tick)), expected);
+    }
+}
+
+#[test]
+fn only_a_valid_restore_resets_wall_time_and_applies_pause() {
+    let mut source = App::new().into_simulation();
+    source.set_paused(true);
+    let snapshot = source
+        .checkpoint(1, &Regions::<_, u8>::new(42, Tank(7)), &77_u32)
+        .unwrap();
+    let mut sim = App::new().into_simulation();
+    let mut regions = Regions::<_, u8>::new(99, Tank(5));
+    let mut shared = 1_u32;
+    sim.advance(Duration::from_millis(25));
+    regions
+        .advance_to(sim.game_time(), |_, _, _| unreachable!())
+        .unwrap();
+    let original = sim.checkpoint(1, &regions, &shared).unwrap();
+    let fraction = sim.interpolation_alpha();
+    assert!(fraction > 0.);
+    for bytes in [&snapshot[..snapshot.len() / 2], &snapshot] {
+        let result = sim.restore_checkpoint(bytes, 1, &mut regions, &mut shared, |_, _| {
+            Err(std::io::Error::other("rejected payload"))
+        });
+        assert!(result.is_err());
+        assert_eq!(sim.checkpoint(1, &regions, &shared).unwrap(), original);
+        assert_eq!(sim.interpolation_alpha(), fraction);
+    }
+    sim.restore_checkpoint(&snapshot, 1, &mut regions, &mut shared, |_, _| Ok(()))
+        .unwrap();
+    assert_eq!(sim.interpolation_alpha(), 0.);
+    sim.advance(Duration::from_millis(20));
+    assert_eq!(sim.checkpoint(1, &regions, &shared).unwrap(), snapshot);
+    sim.set_paused(false);
+    sim.advance(Duration::from_millis(17));
+    assert_eq!(sim.game_time().tick, 1);
+}
+
+#[test]
 fn predictions_split_intervals_and_invalidate_later_forecasts() {
     let mut sim = App::new().into_simulation();
     let mut regions = Regions::new(42, Tank(6));

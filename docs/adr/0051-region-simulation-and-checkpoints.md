@@ -73,6 +73,10 @@ the current run.
 
 ## Verification
 
+Run `cargo test --locked -p engine-app --test regions` on the current tree.
+The game scenario moved to Arcanists. The following commands describe the
+original measurements on [rgine 552e084](https://github.com/Manshooo/rgine/tree/552e0847c157ab67476b50a4c77354fb866fe679).
+
 ```sh
 cargo test --locked -p engine-app --test regions --example two_colonies
 cargo run --locked -p engine-app --example two_colonies
@@ -80,11 +84,11 @@ cargo run --locked -p engine-app --example two_colonies -- save
 cargo run --locked -p engine-app --example two_colonies -- resume
 ```
 
-The [example](../../crates/app/examples/two_colonies/main.rs) uses a 10 ms
+The [example](https://github.com/Manshooo/rgine/blob/552e0847c157ab67476b50a4c77354fb866fe679/crates/app/examples/two_colonies/main.rs) uses a 10 ms
 tick. With enough input and storage its two robots produce 300 and 360 units
 in 60 seconds. Switching at tick 13 leaves 65 and 78 hundredths of a cycle.
 During the next 5,987 ticks A needs one interval update, while B runs
-11,974 individual robot updates. The [tests](../../crates/app/examples/two_colonies/tests.rs)
+11,974 individual robot updates. The [tests](https://github.com/Manshooo/rgine/blob/552e0847c157ab67476b50a4c77354fb866fe679/crates/app/examples/two_colonies/tests.rs)
 also compare against an independent tick loop with depleted inputs and full
 storage.
 
