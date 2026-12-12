@@ -1,4 +1,4 @@
-use super::{ResourceError, ResourceTable};
+use super::{ResourceError, ResourceTable, StorageArrayKind};
 
 pub(crate) const BINDLESS_TEXTURES: u32 = 128;
 pub(crate) const BINDLESS_SAMPLERS: u32 = 16;
@@ -24,6 +24,12 @@ fn device_descriptor(
     force_classic: bool,
 ) -> (BindingMode, wgpu::DeviceDescriptor<'static>) {
     let mut descriptor = wgpu::DeviceDescriptor::default();
+    // Mobile Vulkan implementations may expose only the 16 KiB portable minimum.
+    descriptor.required_limits.max_uniform_buffer_binding_size =
+        limits.max_uniform_buffer_binding_size.clamp(
+            INSTANCE_BYTES,
+            descriptor.required_limits.max_uniform_buffer_binding_size,
+        );
     // wgpu counts both arrays toward the general array limit. Keep the same
     // ordinary limits as the classic device, including its pipeline limits.
     let required_limits = wgpu::Limits {
@@ -50,17 +56,33 @@ impl ResourceTable {
         self.binding_mode() == BindingMode::Bindless && self.device.features().contains(NON_UNIFORM)
     }
 
+    #[cfg(test)]
     pub(crate) fn request(
         adapter: &wgpu::Adapter,
         force_classic: bool,
         gpu_timing: bool,
     ) -> Result<Self, ResourceError> {
-        Self::request_with_features(adapter, adapter.features(), force_classic, gpu_timing)
+        Self::request_with_storage(adapter, force_classic, gpu_timing, &[])
+    }
+
+    pub(crate) fn request_with_storage(
+        adapter: &wgpu::Adapter,
+        force_classic: bool,
+        gpu_timing: bool,
+        kinds: &[StorageArrayKind],
+    ) -> Result<Self, ResourceError> {
+        Self::request_with_features(
+            adapter,
+            adapter.features(),
+            force_classic,
+            gpu_timing,
+            kinds,
+        )
     }
 
     #[cfg(test)]
     pub(crate) fn request_draw_uniform(adapter: &wgpu::Adapter) -> Result<Self, ResourceError> {
-        Self::request_with_features(adapter, adapter.features() - NON_UNIFORM, false, false)
+        Self::request_with_features(adapter, adapter.features() - NON_UNIFORM, false, false, &[])
     }
 
     fn request_with_features(
@@ -68,8 +90,10 @@ impl ResourceTable {
         features: wgpu::Features,
         force_classic: bool,
         gpu_timing: bool,
+        kinds: &[StorageArrayKind],
     ) -> Result<Self, ResourceError> {
         let (mode, mut descriptor) = device_descriptor(features, &adapter.limits(), force_classic);
+        let storage = super::storage::select(kinds, features, &adapter.limits(), &mut descriptor);
         if gpu_timing {
             descriptor.required_features |= features & wgpu::Features::TIMESTAMP_QUERY;
         }
@@ -83,6 +107,7 @@ impl ResourceTable {
         if mode == BindingMode::Bindless {
             table.enable_bindless()?;
         }
+        table.prepare_storage(&storage)?;
         Ok(table)
     }
 }
@@ -90,6 +115,28 @@ impl ResourceTable {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mobile_uniform_limit_still_fits_a_full_instanced_draw() {
+        let limits = wgpu::Limits {
+            max_uniform_buffer_binding_size: 16384,
+            max_binding_array_elements_per_shader_stage: 144,
+            max_binding_array_sampler_elements_per_shader_stage: 16,
+            ..Default::default()
+        };
+        for force in [true, false] {
+            let (mode, descriptor) = device_descriptor(
+                wgpu::Features::TEXTURE_BINDING_ARRAY | NON_UNIFORM,
+                &limits,
+                force,
+            );
+            assert_eq!(mode == BindingMode::Classic, force);
+            assert_eq!(
+                descriptor.required_limits.max_uniform_buffer_binding_size,
+                INSTANCE_BYTES
+            );
+        }
+    }
 
     #[test]
     fn requests_the_exact_draw_uniform_array_profile() {

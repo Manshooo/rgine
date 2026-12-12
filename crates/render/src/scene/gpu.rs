@@ -204,6 +204,7 @@ fn build_scene_pipeline(
 ) -> Result<wgpu::RenderPipeline, RenderError> {
     let device = table.device.clone();
     let uniforms = table.uniform_layout(1)?.clone();
+    let environment = table.environment_layout()?.clone();
     let sampled = match key.shader {
         ShaderVariantKey::Primitive(BindingMode::Classic) => table.sampled_layout(
             TextureDescriptor::sampled_rgba8([1, 1]).view,
@@ -218,7 +219,12 @@ fn build_scene_pipeline(
     create_pipeline(
         &device,
         key,
-        &[Some(&uniforms), Some(sampled), Some(shadow)],
+        &[
+            Some(&uniforms),
+            Some(sampled),
+            Some(shadow),
+            Some(&environment),
+        ],
         sources,
     )
 }
@@ -233,6 +239,7 @@ pub(crate) struct SceneRenderer {
     target: Option<SceneTargets>,
     region: Option<[u32; 4]>,
     registry: Option<u64>,
+    environment: Option<(u64, crate::resources::EnvironmentHandle)>,
     meshes: HashMap<MeshKey, GpuMesh>,
     geometry: HashMap<u64, MeshKey>,
     materials: HashMap<MaterialTexture, (MaterialBinding, Option<TextureHandle>)>,
@@ -241,6 +248,13 @@ pub(crate) struct SceneRenderer {
 }
 
 impl SceneRenderer {
+    pub(crate) fn copy_settings(&mut self, previous: &Self) {
+        self.light = previous.light;
+        self.hemisphere_light = previous.hemisphere_light;
+        self.skybox_enabled = previous.skybox_enabled;
+        self.pipelines.sources = previous.pipelines.sources.clone();
+    }
+
     #[cfg(feature = "shader-reload")]
     pub(crate) fn reload_shaders(
         &mut self,
@@ -281,6 +295,19 @@ impl SceneRenderer {
         size: [u32; 2],
         region: Option<[u32; 4]>,
     ) -> Result<(), RenderError> {
+        if self.registry != Some(meshes.id)
+            || self
+                .environment
+                .is_none_or(|(revision, _)| revision != meshes.environment_revision)
+        {
+            let handle = table.create_environment(meshes.environment.as_ref())?;
+            if let Some((_, old)) = self
+                .environment
+                .replace((meshes.environment_revision, handle))
+            {
+                table.release_environment(old)?;
+            }
+        }
         if self.registry != Some(meshes.id) {
             for (_, mesh) in self.meshes.drain() {
                 table.release_buffer(mesh.vertices)?;
@@ -496,11 +523,14 @@ impl SceneRenderer {
                 let pipeline = &self.pipelines.entries[&key];
                 render.set_pipeline(pipeline);
                 render.set_bind_group(2, &target.shadow.group, &[]);
+                let (_, environment) = self.environment.expect("environment prepared");
+                render.set_bind_group(3, table.environment_group(environment)?, &[]);
                 if table.binding_mode() == BindingMode::Bindless {
                     render.set_bind_group(1, table.bindless_group()?, &[]);
                 }
                 if let Some(work) = &mut work {
                     work.pipeline_changes = 1;
+                    work.binding(true);
                     work.binding(true);
                     if table.binding_mode() == BindingMode::Bindless {
                         work.binding(true);

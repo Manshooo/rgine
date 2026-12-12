@@ -7,6 +7,9 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- PBR scenes can use prefiltered HDR cubemaps for specular reflections. Try `procedural_scene --reflections` to compare smooth and rough metal (#70).
+- Compute passes can fill four storage buffers or four storage textures in one dispatch on supported adapters (#58).
+- Compatible window replacements now retain the graphics device, resource handles and pipelines across suspend and resume. A lost device rebuilds scene resources from CPU data (#57).
 - On GPUs with non-uniform texture and sampler indexing, the opaque pass draws up to 32 consecutive instances of identical geometry together, even when their materials differ (#56).
 - New 3D Platformer projects can run their development build using the editor's Play and Stop controls (ADR 0047).
 - The project editor can place linked prefabs, edit rendering, physics, UI, input and audio settings, and run build and profiling tools. Its console shows Play diagnostics and tool results.

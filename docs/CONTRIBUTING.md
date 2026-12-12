@@ -226,6 +226,26 @@ images. The two cubes should take two opaque draws in each of the first two
 configurations and one in the third. The fixture also checks nearest and
 linear filtering on the same texture and splitting a run beyond 32 instances.
 
+## Verify surface recovery, storage arrays and specular reflections
+
+Run `cargo run --locked -p engine-render --example surface_cycle` on a desktop.
+It opens two windows in sequence and checks the original buffer handle and
+pipeline count after the second presentation. For Android, put the platformer
+in the background and resume it without killing its process. Verify that the
+scene and overlay both return.
+
+On Vulkan with both non-uniform storage array features, run
+`cargo test --locked -p engine-render --lib --all-features -- --include-ignored --test-threads=1`.
+The storage fixture reads back the last word and texel in each of four array
+slots. On devices without both storage profiles, add
+`--skip reads_back_independently_indexed_buffers_and_textures`.
+
+Run `cargo run --locked -p engine-app --example procedural_scene -- --reflections`
+to view the high-contrast studio panels on the two rightmost spheres.
+Compare the sharp reflection on the smooth metal with the broader reflection
+on the rough metal. Repeat with `RGINE_FORCE_CLASSIC=1`. The regular scene
+and the benchmark leave the reflection map unbound.
+
 ## Draw a screen-space canvas
 
 ```sh

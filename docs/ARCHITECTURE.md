@@ -70,8 +70,10 @@ Devices with only draw-uniform indexing draw one object at a time. Devices
 without the array features or limits use classic bindings, as does
 `RGINE_FORCE_CLASSIC=1`.
 
-The renderer's internal `SHADER_VARIANTS` list enumerates the supported keys
-for shader creation and pipeline catalogue validation. Register each supported
+The renderer's `SHADER_VARIANTS` list covers scene programs. Two compute
+programs keyed by `StorageArrayKind::ALL` share the same budget. See
+[ADR 0049](adr/0049-render-device-and-materials.md) for the compute layouts,
+device lifetime and HDR environment contract. Register each supported
 combination explicitly so a new axis only contributes valid combinations. The
 global cap is eight variants and the renderer fails to compile if the list
 exceeds it. The shader tests print the registered count and keys and check that the budget

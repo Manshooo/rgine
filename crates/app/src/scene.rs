@@ -6,6 +6,7 @@ use engine_render::scene::{Scene, SceneCamera, SceneObject};
 
 pub use engine_render::scene::{
     DirectionalLight, HemisphereLight, Mesh, MeshKey, MeshRegistry, PbrMaterial,
+    SpecularEnvironment,
 };
 
 /// A world-space transform for a camera or a renderable object.

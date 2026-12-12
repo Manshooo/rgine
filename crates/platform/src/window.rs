@@ -12,11 +12,19 @@ pub(crate) trait SurfaceHandles: HasDisplayHandle + HasWindowHandle + Send + Syn
     fn scale_factor(&self) -> f64;
 }
 
+trait DisplayConnection: HasDisplayHandle + fmt::Debug + Send + Sync {}
+impl<T: HasDisplayHandle + fmt::Debug + Send + Sync> DisplayConnection for T {}
+
 /// Owned native handle source for a renderer's surface.
 ///
 /// The renderer must drop all copies and surfaces using them on invalidation.
 #[derive(Clone)]
-pub struct SurfaceSource(Arc<dyn SurfaceHandles>);
+pub struct SurfaceSource(Arc<NativeSurface>);
+
+struct NativeSurface {
+    window: Arc<dyn SurfaceHandles>,
+    display: Arc<dyn DisplayConnection>,
+}
 
 impl fmt::Debug for SurfaceSource {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -27,30 +35,41 @@ impl fmt::Debug for SurfaceSource {
 }
 
 impl SurfaceSource {
-    pub(crate) fn new(window: Arc<dyn SurfaceHandles>) -> Self {
-        Self(window)
+    pub(crate) fn new(
+        window: Arc<dyn SurfaceHandles>,
+        display: impl HasDisplayHandle + fmt::Debug + Send + Sync + 'static,
+    ) -> Self {
+        Self(Arc::new(NativeSurface {
+            window,
+            display: Arc::new(display),
+        }))
+    }
+
+    /// Returns the event loop's display connection without retaining the native window.
+    pub fn display_connection(&self) -> impl HasDisplayHandle + fmt::Debug + Send + Sync + use<> {
+        self.0.display.clone()
     }
 
     /// Notifies the platform just before a frame is presented.
     pub fn pre_present_notify(&self) {
-        self.0.pre_present_notify();
+        self.0.window.pre_present_notify();
     }
 
     /// Returns the current physical pixels per logical unit for this window.
     pub fn scale_factor(&self) -> f64 {
-        self.0.scale_factor()
+        self.0.window.scale_factor()
     }
 }
 
 impl HasDisplayHandle for SurfaceSource {
     fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
-        self.0.display_handle()
+        self.0.window.display_handle()
     }
 }
 
 impl HasWindowHandle for SurfaceSource {
     fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
-        self.0.window_handle()
+        self.0.window.window_handle()
     }
 }
 

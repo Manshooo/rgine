@@ -516,6 +516,78 @@ fn skybox_responds_to_rotation_and_remains_behind_opaque_geometry() {
 }
 
 #[test]
+fn rejects_incomplete_or_non_finite_environment_faces() {
+    use crate::scene::SpecularEnvironment as Map;
+    let base = std::array::from_fn(|_| vec![[2.0; 3]; 4]);
+    let last = std::array::from_fn(|_| vec![[1.0; 3]]);
+    assert!(Map::from_faces(2, vec![base.clone()]).is_err());
+    let mut broken = base.clone();
+    broken[5].pop();
+    assert!(Map::from_faces(2, vec![broken, last.clone()]).is_err());
+    let mut broken = base.clone();
+    broken[0][1][2] = f32::NAN;
+    assert!(Map::from_faces(2, vec![broken, last.clone()]).is_err());
+    assert!(Map::from_faces(2, vec![base, last]).is_ok());
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter with sampled arrays"]
+fn specular_environment_broadens_reflections_and_restores_default_lighting() {
+    use crate::scene::SpecularEnvironment;
+    let instance =
+        wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
+    let mut meshes = MeshRegistry::default();
+    let smooth = meshes.insert(Mesh::sphere().with_pbr_material(PbrMaterial::new(1., 0.)));
+    let rough = meshes.insert(Mesh::sphere().with_pbr_material(PbrMaterial::new(1., 0.55)));
+    let mut scene = Scene {
+        camera: Some(SceneCamera {
+            view: Mat4::IDENTITY,
+            vertical_fov: 1.,
+            near: 0.1,
+            far: 20.,
+        }),
+        objects: vec![SceneObject {
+            mesh: smooth,
+            transform: Mat4::from_translation(Vec3::new(0., 0., -2.5)),
+            color: [0.4, 0.4, 0.4, 1.],
+        }],
+    };
+    for mode in [BindingMode::Classic, BindingMode::Bindless] {
+        let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
+        let mut table =
+            ResourceTable::request(&adapter, mode == BindingMode::Classic, false).unwrap();
+        assert_eq!(table.binding_mode(), mode);
+        let mut renderer = SceneRenderer {
+            light: DirectionalLight::new(Vec3::Z, 0.).unwrap(),
+            ..Default::default()
+        };
+        scene.objects[0].mesh = smooth;
+        let default = scene_pixels(&mut renderer, &mut table, &meshes, &scene);
+        assert_eq!(pixel(&default, 32, 32), [10, 10, 10, 255]);
+        let map = SpecularEnvironment::from_radiance(32, |dir| {
+            if dir.z > 0.96 {
+                Vec3::new(2., 1., 0.5)
+            } else {
+                Vec3::ZERO
+            }
+        })
+        .unwrap();
+        meshes.set_specular_environment(Some(map));
+        let sharp = scene_pixels(&mut renderer, &mut table, &meshes, &scene);
+        scene.objects[0].mesh = rough;
+        let broad = scene_pixels(&mut renderer, &mut table, &meshes, &scene);
+        let sample = |image: &[u8]| [pixel(image, 32, 32)[0], pixel(image, 35, 32)[0]];
+        let [peak, edge] = sample(&sharp);
+        let [rough_peak, rough_edge] = sample(&broad);
+        eprintln!("{mode:?} reflection peak/edge: {peak}/{edge} -> {rough_peak}/{rough_edge}");
+        assert!(peak > 180 && rough_peak < peak && rough_edge > edge + 3);
+        meshes.set_specular_environment(None);
+        scene.objects[0].mesh = smooth;
+        assert!(default == scene_pixels(&mut renderer, &mut table, &meshes, &scene));
+    }
+}
+
+#[test]
 #[ignore = "requires a native GPU adapter"]
 fn metallic_and_roughness_change_direct_lighting() {
     let instance =
@@ -630,6 +702,10 @@ fn scene_depth_and_stable_meshes_survive_a_new_device() {
     );
     assert_eq!(renderer.meshes[&cube].vertices, old_handle);
 
+    assert!(!table.device_lost());
+    table.device.destroy();
+    let _ = table.device.poll(wgpu::PollType::Poll);
+    assert!(table.device_lost());
     drop(renderer);
     drop(table);
     let mut new_table = open_device();

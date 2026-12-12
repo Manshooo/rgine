@@ -2,7 +2,7 @@ use engine_platform::SurfaceSource;
 use wgpu::{Backend, Backends, Instance, InstanceDescriptor};
 
 use super::{RenderError, create_surface};
-use crate::resources::ResourceTable;
+use crate::resources::{ResourceTable, StorageArrayKind};
 
 // Filtering by the compiled features gives DX12 first on Windows, Metal first
 // on Apple platforms and Vulkan first on Linux and Android.
@@ -15,11 +15,15 @@ pub(super) struct Graphics {
     pub resources: ResourceTable,
 }
 
-pub(super) fn open(source: &SurfaceSource, gpu_timing: bool) -> Result<Graphics, RenderError> {
+pub(super) fn open(
+    source: &SurfaceSource,
+    gpu_timing: bool,
+    storage: &[StorageArrayKind],
+) -> Result<Graphics, RenderError> {
     try_backends(
         Instance::enabled_backend_features(),
         Backends::from_env(),
-        |backend| open_with_backend(source, backend, gpu_timing),
+        |backend| open_with_backend(source, backend, gpu_timing, storage),
     )
 }
 
@@ -27,8 +31,10 @@ fn open_with_backend(
     source: &SurfaceSource,
     backend: Backend,
     gpu_timing: bool,
+    storage: &[StorageArrayKind],
 ) -> Result<Graphics, RenderError> {
-    let descriptor = InstanceDescriptor::new_with_display_handle_from_env(Box::new(source.clone()));
+    let descriptor =
+        InstanceDescriptor::new_with_display_handle_from_env(Box::new(source.display_connection()));
     let instance = open_instance(descriptor, backend);
     let surface = create_surface(&instance, source)?;
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
@@ -45,10 +51,11 @@ fn open_with_backend(
             "adapter offers no usable surface configuration".into(),
         ));
     }
-    let resources = ResourceTable::request(
+    let resources = ResourceTable::request_with_storage(
         &adapter,
         std::env::var_os("RGINE_FORCE_CLASSIC").is_some_and(|value| value == "1"),
         gpu_timing,
+        storage,
     )?;
     Ok(Graphics {
         surface,

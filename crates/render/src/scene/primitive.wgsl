@@ -1,5 +1,16 @@
 @group(2) @binding(0) var shadow_depth: texture_depth_2d;
 @group(2) @binding(1) var shadow_sampler: sampler_comparison;
+@group(3) @binding(0) var environment: texture_cube<f32>;
+@group(3) @binding(1) var environment_sampler: sampler;
+
+// Analytic approximation to the integrated GGX split-sum BRDF (Karis).
+fn environment_brdf(f0: vec3<f32>, roughness: f32, n_dot_v: f32) -> vec3<f32> {
+    let r = roughness * vec4<f32>(-1.0, -0.0275, -0.572, 0.022)
+        + vec4<f32>(1.0, 0.0425, 1.04, -0.04);
+    let a = min(r.x * r.x, exp2(-9.28 * n_dot_v)) * r.x + r.y;
+    let ab = vec2<f32>(-1.04, 1.04) * a + r.zw;
+    return max(f0 * ab.x + ab.y, vec3<f32>(0.0));
+}
 
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
@@ -47,9 +58,17 @@ fn lit_color(object: Object, input: VertexOutput, texel: vec4<f32>) -> vec4<f32>
     let metallic = object.metallic;
     let upper_weight = clamp(normal.y * 0.5 + 0.5, 0.0, 1.0);
     let hemisphere = mix(object.lower_light, object.upper_light, upper_weight);
-    let ambient = base.rgb * mix(hemisphere, vec3<f32>(0.10), metallic);
+    var ambient = base.rgb * mix(hemisphere, vec3<f32>(0.10), metallic);
     let view = normalize(object.eye - input.world_position);
     let n_dot_v = max(dot(normal, view), 0.0);
+    let f0 = mix(vec3<f32>(0.04), base.rgb, metallic);
+    let levels = textureNumLevels(environment);
+    if levels > 1u {
+        let lod = object.roughness * f32(levels - 1u);
+        let radiance = textureSampleLevel(environment, environment_sampler, reflect(-view, normal), lod);
+        ambient = base.rgb * hemisphere * (1.0 - metallic)
+            + radiance.rgb * environment_brdf(f0, object.roughness, n_dot_v);
+    }
     if n_dot_l <= 0.0 || n_dot_v <= 0.0 {
         return vec4<f32>(ambient, base.a);
     }
@@ -68,7 +87,6 @@ fn lit_color(object: Object, input: VertexOutput, texel: vec4<f32>) -> vec4<f32>
     let lambda_l = n_dot_v * sqrt(n_dot_l * n_dot_l * (1.0 - alpha_squared) + alpha_squared);
     let visibility = 0.5 / max(lambda_v + lambda_l, 1e-5);
 
-    let f0 = mix(vec3<f32>(0.04), base.rgb, metallic);
     let fresnel = f0 + (vec3<f32>(1.0) - f0) * pow(1.0 - v_dot_h, 5.0);
     let diffuse = (vec3<f32>(1.0) - fresnel) * (1.0 - metallic) * base.rgb / pi;
     let specular = fresnel * distribution * visibility;

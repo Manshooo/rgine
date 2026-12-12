@@ -156,7 +156,7 @@ fn main() -> ExitCode {
             }
         };
     }
-    println!("rgine engine-cli 0.1.0 - bootstrap");
+    println!("rgine engine-cli {} - bootstrap", env!("CARGO_PKG_VERSION"));
     println!("Commands: new, build, merge, migrate, package, prepare-sdk");
     ExitCode::SUCCESS
 }

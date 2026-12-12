@@ -92,7 +92,7 @@ impl<A: PlatformApp> Driver<A> {
         let size = created.inner_size();
         self.app.surface_event(SurfaceEvent::Available(
             window,
-            SurfaceSource::new(created.clone()),
+            SurfaceSource::new(created.clone(), event_loop.owned_display_handle()),
             [size.width, size.height],
         ));
         self.handles.insert(created.id(), window);

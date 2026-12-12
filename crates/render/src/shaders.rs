@@ -23,7 +23,8 @@ pub(crate) const SHADER_VARIANTS: &[ShaderVariantKey] = &[
     ShaderVariantKey::Skybox,
 ];
 
-const _: () = enforce_budget(SHADER_VARIANTS.len());
+const VARIANT_COUNT: usize = SHADER_VARIANTS.len() + crate::resources::StorageArrayKind::ALL.len();
+const _: () = enforce_budget(VARIANT_COUNT);
 
 const fn enforce_budget(count: usize) {
     assert!(count <= VARIANT_LIMIT, "shader variant budget exceeded");
@@ -178,12 +179,12 @@ mod tests {
 
     #[test]
     fn reports_shader_variants() {
-        println!(
-            "Shader variants: {} / {VARIANT_LIMIT}",
-            SHADER_VARIANTS.len()
-        );
+        println!("Shader variants: {} / {VARIANT_LIMIT}", VARIANT_COUNT);
         for key in SHADER_VARIANTS {
             println!("  {key:?}");
+        }
+        for key in crate::resources::StorageArrayKind::ALL {
+            println!("  FillStorage({key:?})");
         }
         let unique: HashSet<_> = SHADER_VARIANTS.iter().collect();
         assert_eq!(unique.len(), SHADER_VARIANTS.len());
