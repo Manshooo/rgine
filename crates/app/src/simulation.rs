@@ -141,6 +141,23 @@ pub struct Simulation {
 }
 
 impl Simulation {
+    pub(crate) fn tick_duration(&self) -> Duration {
+        self.fixed_step.duration
+    }
+
+    pub(crate) fn restore_time(&mut self, time: GameTime, paused: bool) -> std::io::Result<()> {
+        if self.recording.is_some() || !self.pending_input.is_empty() {
+            return Err(std::io::Error::other(
+                "cannot restore during recording or with pending input",
+            ));
+        }
+        self.context.game_time = time;
+        self.context.paused = paused;
+        self.set_paused(paused);
+        self.clock = Clock::new();
+        Ok(())
+    }
+
     /// Last completed game tick, initially zero.
     #[must_use]
     pub fn game_time(&self) -> GameTime {
