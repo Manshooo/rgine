@@ -61,3 +61,45 @@ fn fixed_steps_and_plugin_state_reproduce_without_a_window() {
     assert_eq!(run(&[6, 14, 45, 5]), expected);
     assert_eq!(run(&[10, 10, 10, 10, 10]).1, expected.1);
 }
+
+#[test]
+fn detailed_and_batched_updates_share_game_intervals_across_pause_and_overload() {
+    fn run(frames: &[u64]) -> Vec<(u64, Duration)> {
+        let mut app = App::new().with_fixed_step(FixedStep::new(
+            Duration::from_millis(10),
+            NonZeroU32::new(3).unwrap(),
+        ));
+        app.insert_resource(Duration::ZERO);
+        app.add_game_system(|_, _, step, _| {
+            let delta = step.delta();
+            *step.resources_mut().get_mut::<Duration>().unwrap() += delta;
+        });
+        let mut sim = app.into_simulation();
+        let mut intervals = Vec::new();
+        let mut distant = Duration::ZERO;
+        for paused in [false, true, false] {
+            sim.set_paused(paused);
+            for &ms in frames {
+                let start = sim.game_time();
+                sim.advance(Duration::from_millis(ms));
+                let end = sim.game_time();
+                distant += end.elapsed - start.elapsed;
+                assert_eq!(sim.resources().get::<Duration>(), Some(&distant));
+                if paused {
+                    assert_eq!(start, end);
+                }
+            }
+            intervals.push((sim.game_time().tick, distant));
+        }
+        intervals
+    }
+    // The 96 ms frame drops six whole steps and carries 6 ms into the next frame.
+    let expected = vec![
+        (4, Duration::from_millis(40)),
+        (4, Duration::from_millis(40)),
+        (8, Duration::from_millis(80)),
+    ];
+    for frames in [&[96, 4][..], &[20, 20], &[5; 8]] {
+        assert_eq!(run(frames), expected);
+    }
+}

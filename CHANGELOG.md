@@ -7,6 +7,8 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- Games can convert double-precision poses between moving frames and extract camera-relative scene transforms. The two-body precision fixture measures every conversion leg (#134, #135).
+- Generated and compiled objects can keep stable runtime IDs across view changes (#136). Fixed-step games can pause gameplay and physics while continuing to process menu input. The platformer uses the shared game clock (#137).
 - PBR scenes can use prefiltered HDR cubemaps for specular reflections. Try `procedural_scene --reflections` to compare smooth and rough metal (#70).
 - Compute passes can fill four storage buffers or four storage textures in one dispatch on supported adapters (#58).
 - Compatible window replacements now retain the graphics device, resource handles and pipelines across suspend and resume. A lost device rebuilds scene resources from CPU data (#57).

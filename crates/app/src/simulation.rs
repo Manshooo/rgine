@@ -43,12 +43,29 @@ impl Default for FixedStep {
     }
 }
 
+/// End of the current game interval, measured from tick zero.
+/// Both counters advance only on unpaused fixed steps.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct GameTime {
+    /// Number of simulation ticks since the start of the game.
+    pub tick: u64,
+    /// Exact sum of their fixed durations.
+    pub elapsed: Duration,
+}
+
+/// Set this resource during input routing to pause or resume on this step.
+/// Changes from scheduled systems take effect on the next step.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct GamePaused(pub bool);
+
 /// Fixed-step timing and resources available to each app system.
 #[derive(Default)]
 pub struct StepContext {
     resources: Resources,
     delta: Duration,
     index: u64,
+    game_time: GameTime,
+    paused: bool,
     input: Vec<InputEvent>,
     actions: Option<Box<dyn Any + Send + Sync>>,
     pub(crate) profile: Option<Spans>,
@@ -61,10 +78,22 @@ impl StepContext {
         self.delta
     }
 
-    /// The current step number, starting at one.
+    /// The current input/replay step number, starting at one, including pauses.
     #[must_use]
     pub fn index(&self) -> u64 {
         self.index
+    }
+
+    /// Shared by all systems, including updates that aggregate several ticks.
+    #[must_use]
+    pub fn game_time(&self) -> GameTime {
+        self.game_time
+    }
+
+    /// Whether game time is frozen for this entire step.
+    #[must_use]
+    pub fn is_paused(&self) -> bool {
+        self.paused
     }
 
     /// The ordered input batch assigned to this step.
@@ -112,6 +141,17 @@ pub struct Simulation {
 }
 
 impl Simulation {
+    /// Last completed game tick, initially zero.
+    #[must_use]
+    pub fn game_time(&self) -> GameTime {
+        self.context.game_time()
+    }
+
+    /// Set the pause state before the next step. Input processing continues.
+    pub fn set_paused(&mut self, paused: bool) {
+        self.context.resources.insert(GamePaused(paused));
+    }
+
     pub(crate) fn set_input_actions<A: Copy + Eq + Send + Sync + 'static>(
         &mut self,
         actions: InputActions<A>,
@@ -188,6 +228,17 @@ impl Simulation {
             if let Some((profile, start)) = self.context.profile.as_mut().zip(start) {
                 profile.push("route input actions", start);
             }
+        }
+        // Sample once after routing so every stage sees the same interval,
+        // including during replay and multiple steps in one render frame.
+        self.context.paused = self
+            .context
+            .resources
+            .get::<GamePaused>()
+            .is_some_and(|p| p.0);
+        if !self.context.paused {
+            self.context.game_time.tick += 1;
+            self.context.game_time.elapsed += self.context.delta;
         }
         self.schedule.run(&mut self.world, &mut self.context);
         if let Some((profile, start)) = profile.zip(start) {

@@ -7,7 +7,7 @@ use engine_app::physics::{
 };
 use engine_app::platform::{Input, KeyCode, PhysicalKey, WindowDesc};
 use engine_app::scene::{Camera, Mesh, MeshRegistry, Renderable, Transform};
-use engine_app::{ActionBinding, App, InputActions, InputContext, StepContext};
+use engine_app::{ActionBinding, App, GamePaused, InputActions, InputContext, StepContext};
 use engine_ecs::{Commands, Component, Entity, World};
 use engine_ui::input::InputResult;
 
@@ -27,7 +27,6 @@ enum Action {
 
 #[derive(Default)]
 struct Menu {
-    paused: bool,
     restart: bool,
 }
 
@@ -120,6 +119,7 @@ impl Game {
         *app.world_mut() = world;
         app.insert_resource(physics);
         app.insert_resource(Menu::default());
+        app.insert_resource(GamePaused::default());
         app.insert_resource(CoinPickups::default());
         let tuning_bytes = match tuning_path {
             Some(path) => pak
@@ -139,7 +139,7 @@ impl Game {
         let schedule = app.schedule_mut();
         let physics = schedule.add_stage();
         schedule.add_system(physics, move |world, commands, step, _| {
-            if step.resources().get::<Menu>().unwrap().paused {
+            if step.is_paused() {
                 world
                     .query::<&mut PhysicsInterpolation>()
                     .get_mut(player)
@@ -179,8 +179,8 @@ fn install_input(app: &mut App, interaction: Rc<RefCell<Interaction>>) {
     );
     app.set_input_actions(actions, move |event, actions, resources| {
         let mut interaction = interaction.borrow_mut();
-        let menu = resources.get_mut::<Menu>().unwrap();
-        let response = interaction.route(event, menu.paused);
+        let was_paused = resources.get::<GamePaused>().unwrap().0;
+        let response = interaction.route(event, was_paused);
         let toggle = matches!(
             event.input,
             Input::Key {
@@ -189,20 +189,20 @@ fn install_input(app: &mut App, interaction: Rc<RefCell<Interaction>>) {
                 repeat: false,
             }
         );
-        let next = match response {
-            InputResult::Action(MenuAction::Pause) => Some(true),
-            InputResult::Action(MenuAction::Resume) => Some(false),
+        let paused = match response {
+            InputResult::Action(MenuAction::Pause) => true,
+            InputResult::Action(MenuAction::Resume) => false,
             InputResult::Action(MenuAction::Restart) => {
-                menu.restart = true;
-                Some(false)
+                resources.get_mut::<Menu>().unwrap().restart = true;
+                false
             }
-            _ if toggle => Some(!menu.paused),
-            _ => None,
+            _ if toggle => !was_paused,
+            _ => was_paused,
         };
-        if let Some(paused) = next.filter(|&paused| paused != menu.paused) {
+        if paused != was_paused {
             #[cfg(debug_assertions)]
             eprintln!("platformer: paused={paused}");
-            menu.paused = paused;
+            resources.insert(GamePaused(paused));
             interaction.reset();
             if paused {
                 actions.push_context(InputContext::default().modal());
@@ -210,7 +210,7 @@ fn install_input(app: &mut App, interaction: Rc<RefCell<Interaction>>) {
                 actions.pop_context();
             }
         }
-        if !menu.paused
+        if !paused
             && !response.consumed()
             && let Some(button) = interaction.touch_button(event)
         {
@@ -250,7 +250,7 @@ fn update(
     let restart = std::mem::take(&mut menu.restart);
     let mut runs = world.query::<&mut Run>();
     let run = runs.get_mut(player).unwrap();
-    run.paused = menu.paused;
+    run.paused = step.is_paused();
     if restart {
         restore_coins(world, commands);
         if let Some(checkpoint) = run.checkpoint.take() {
@@ -329,7 +329,7 @@ fn after_physics(
     player: Entity,
     camera: Entity,
 ) -> usize {
-    if step.resources().get::<Menu>().unwrap().paused {
+    if step.is_paused() {
         return 0;
     }
     let position = world.get::<PhysicsPose>(player).unwrap().translation;

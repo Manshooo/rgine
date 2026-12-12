@@ -15,7 +15,7 @@ pub use frames::BenchmarkReport;
 pub use frames::RenderError;
 pub use input_actions::{ActionBinding, ActionEvent, ActionState, InputActions, InputContext};
 pub use replay::{InputRecording, ReplayError};
-pub use simulation::{FixedStep, Simulation, StepContext};
+pub use simulation::{FixedStep, GamePaused, GameTime, Simulation, StepContext};
 
 pub mod capture;
 mod frames;
@@ -25,7 +25,9 @@ pub mod hot_reload;
 mod input_actions;
 #[cfg(feature = "physics")]
 pub mod physics;
+pub mod reference;
 mod replay;
+pub mod runtime;
 pub mod scene;
 mod simulation;
 
@@ -120,6 +122,19 @@ impl App {
         system: impl FnMut(&World, &mut engine_ecs::Commands, &mut StepContext, Tick) + 'static,
     ) {
         self.simulation.schedule.add_system(self.update, system);
+    }
+
+    /// Runs once per advancing game tick. Use [`Self::add_system`] for
+    /// input, menus and other work that must also run while paused.
+    pub fn add_game_system(
+        &mut self,
+        mut system: impl FnMut(&World, &mut engine_ecs::Commands, &mut StepContext, Tick) + 'static,
+    ) {
+        self.add_system(move |world, commands, step, tick| {
+            if !step.is_paused() {
+                system(world, commands, step, tick);
+            }
+        });
     }
 
     /// Configures additional stages and their systems.
@@ -388,6 +403,10 @@ impl Runner<'_> {
     }
     fn update(&mut self, events: &[Event], commands: &mut Commands) {
         let elapsed = self.simulation.clock.sample_elapsed();
+        self.update_elapsed(events, commands, elapsed);
+    }
+
+    fn update_elapsed(&mut self, events: &[Event], commands: &mut Commands, elapsed: Duration) {
         let replaying = self
             .session
             .as_ref()
@@ -534,7 +553,11 @@ impl Runner<'_> {
             extract(
                 frames,
                 &self.simulation,
-                self.simulation.interpolation_alpha(),
+                if self.simulation.context.is_paused() {
+                    1.0
+                } else {
+                    self.simulation.interpolation_alpha()
+                },
                 pending(&mut self.session),
             )
         } else {
@@ -693,6 +716,78 @@ mod tests {
             commands.drain().as_slice(),
             [Command::CreateWindow { .. }]
         ));
+    }
+
+    #[test]
+    fn desktop_focus_loss_keeps_game_time_running_and_pause_replays() {
+        use engine_platform::{Input, InputTimestamp, KeyCode, PhysicalKey};
+        let step = Duration::from_millis(10);
+        let make_app = || {
+            let mut app =
+                App::new().with_fixed_step(FixedStep::new(step, std::num::NonZeroU32::MIN));
+            app.set_input_actions(InputActions::<()>::default(), |event, _, resources| {
+                if matches!(
+                    event.input,
+                    Input::Key {
+                        key: PhysicalKey::Code(KeyCode::KeyP),
+                        pressed: true,
+                        repeat: false
+                    }
+                ) {
+                    let paused = resources.get::<GamePaused>().is_some_and(|p| p.0);
+                    resources.insert(GamePaused(!paused));
+                }
+                false
+            });
+            app.insert_resource([Duration::ZERO; 2]);
+            app.add_game_system(|_, _, step, _| {
+                let delta = step.delta();
+                step.resources_mut().get_mut::<[Duration; 2]>().unwrap()[0] += delta;
+            });
+            app.add_game_system(|_, _, step, _| {
+                let elapsed = step.game_time().elapsed;
+                step.resources_mut().get_mut::<[Duration; 2]>().unwrap()[1] = elapsed;
+            });
+            app
+        };
+        let mut runner = Runner::new(make_app());
+        let mut commands = Commands::default();
+        runner.update_elapsed(&[Event::Resumed], &mut commands, Duration::ZERO);
+        let window = runner.open[0];
+        let event = |input| {
+            Event::Input(InputEvent {
+                window,
+                timestamp: InputTimestamp::Received(Duration::ZERO),
+                input,
+            })
+        };
+        let pause = event(Input::Key {
+            key: PhysicalKey::Code(KeyCode::KeyP),
+            pressed: true,
+            repeat: false,
+        });
+        runner.simulation.start_recording();
+        // winit translates Focused(false) to Cancelled and Focused(true) to no input.
+        for (events, tick) in [
+            (vec![], 1),
+            (vec![event(Input::Cancelled)], 2),
+            (vec![], 3),
+            (vec![pause.clone()], 3),
+            (vec![event(Input::Cancelled)], 3),
+            (vec![pause], 4),
+        ] {
+            runner.update_elapsed(&events, &mut commands, step);
+            assert_eq!(runner.simulation.game_time().tick, u64::from(tick));
+            assert_eq!(
+                runner.simulation.resources().get::<[Duration; 2]>(),
+                Some(&[step * tick; 2])
+            );
+        }
+        let recording = runner.simulation.finish_recording().unwrap();
+        let mut replay = make_app().into_simulation();
+        replay.replay(&recording).unwrap();
+        assert_eq!(recording.step_count(), 6);
+        assert_eq!(replay.game_time(), runner.simulation.game_time());
     }
 
     #[test]
