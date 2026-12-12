@@ -1,6 +1,19 @@
 pub mod engine_asset
 pub use engine_asset::AssetGuid
 pub mod engine_asset::gltf_prop
+pub struct engine_asset::gltf_prop::AnimatedProp
+impl engine_asset::gltf_prop::AnimatedProp
+pub fn engine_asset::gltf_prop::AnimatedProp::duration(&self, usize) -> core::option::Option<core::time::Duration>
+pub fn engine_asset::gltf_prop::AnimatedProp::open(&std::path::Path) -> std::io::error::Result<Self>
+pub fn engine_asset::gltf_prop::AnimatedProp::prop(&self) -> &engine_asset::gltf_prop::Prop
+pub fn engine_asset::gltf_prop::AnimatedProp::sample(&self, usize, core::time::Duration, &mut alloc::vec::Vec<glam::f32::sse2::mat4::Mat4>) -> core::option::Option<()>
+impl core::marker::Freeze for engine_asset::gltf_prop::AnimatedProp
+impl core::marker::Send for engine_asset::gltf_prop::AnimatedProp
+impl core::marker::Sync for engine_asset::gltf_prop::AnimatedProp
+impl core::marker::Unpin for engine_asset::gltf_prop::AnimatedProp
+impl core::marker::UnsafeUnpin for engine_asset::gltf_prop::AnimatedProp
+impl core::panic::unwind_safe::RefUnwindSafe for engine_asset::gltf_prop::AnimatedProp
+impl core::panic::unwind_safe::UnwindSafe for engine_asset::gltf_prop::AnimatedProp
 pub struct engine_asset::gltf_prop::Instance
 pub engine_asset::gltf_prop::Instance::mesh: usize
 pub engine_asset::gltf_prop::Instance::transform: [f32; 16]

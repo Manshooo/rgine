@@ -49,8 +49,11 @@ pub trait Plugin {
     fn build(&self, app: &mut App);
 }
 
+type ExitCondition = Box<dyn FnMut(&Simulation) -> bool>;
+
 pub struct App {
     simulation: Simulation,
+    exit_condition: Option<ExitCondition>,
     update: StageId,
     window: WindowDesc,
     directional_light: scene::DirectionalLight,
@@ -67,6 +70,7 @@ impl Default for App {
         let update = simulation.schedule.add_stage();
         Self {
             simulation,
+            exit_condition: None,
             update,
             window: WindowDesc::new("rgine - bootstrap"),
             directional_light: scene::DirectionalLight::default(),
@@ -152,6 +156,16 @@ impl App {
     /// Describes the window opened when the application starts.
     pub fn with_window(mut self, window: WindowDesc) -> Self {
         self.window = window;
+        self
+    }
+
+    /// Stop a live window loop at a synchronized simulation boundary. The callback
+    /// can checkpoint after all catch-up steps. Replay owns its own termination.
+    pub fn with_exit_condition(
+        mut self,
+        condition: impl FnMut(&Simulation) -> bool + 'static,
+    ) -> Self {
+        self.exit_condition = Some(Box::new(condition));
         self
     }
 
@@ -381,6 +395,7 @@ impl App {
 type SceneRefresh<'a> = dyn FnMut(&mut World, &mut scene::MeshRegistry) -> bool + 'a;
 
 struct Runner<'a> {
+    exit_condition: Option<ExitCondition>,
     window: WindowDesc,
     open: Vec<WindowId>,
     simulation: Simulation,
@@ -394,6 +409,7 @@ impl Runner<'_> {
     fn new(app: App) -> Self {
         Self {
             window: app.window,
+            exit_condition: app.exit_condition,
             open: Vec::new(),
             simulation: app.simulation,
             frames: None,
@@ -544,6 +560,15 @@ impl Runner<'_> {
         let steps = self
             .simulation
             .advance_profiled(elapsed, pending(&mut self.session));
+        if steps > 0
+            && self
+                .exit_condition
+                .as_mut()
+                .is_some_and(|stop| stop(&self.simulation))
+        {
+            commands.exit();
+            return None;
+        }
         let frames = self.frames.as_mut()?;
         let refreshed = self.refresh.as_mut().is_some_and(|refresh| {
             frames.refresh_scene(self.simulation.world_mut(), &mut **refresh)

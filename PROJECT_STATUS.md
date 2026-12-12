@@ -1,7 +1,7 @@
 # Project status
-**Date**: 2026-12-12
-**Milestone**: Post-MVP 3 - Planet surfaces and navigation
-**Version**: 0.1.4-dev
+**Date**: 2026-12-13
+**Milestone**: Post-MVP 4 - Orbital transitions and two-colony validation
+**Version**: 0.1.5-dev
 
 ## Phase 0 exit
 Both criteria hold:
@@ -146,3 +146,12 @@ on moving bodies and rejection of stale or occupied landing previews.
 Arcanists maintains its gameplay, windowed replay and save scenarios separately.
 See [ADR 0052](docs/adr/0052-planet-surfaces.md) for replay commands and
 geometry counts for [Post-MVP 3](https://github.com/Manshooo/rgine/milestone/12).
+
+## Post-MVP 4
+
+The [orbital fixture](apps/orbital-fixture) plays assembly, launch and arrival
+on a moving target, then picks a landing site and resumes after a checkpoint.
+The Windows package verified one distant delivery, construction and a single
+reward. [ADR 0053](docs/adr/0053-orbital-transitions.md) records repeatable
+commands, focus and pause checks, and timings for 100 buildings and 250 agents
+per developed planet.
