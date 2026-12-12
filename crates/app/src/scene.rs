@@ -1,7 +1,9 @@
 //! ECS components read by the scene renderer after the fixed schedule completes.
 
+mod animation;
 #[cfg(test)]
 mod two_body;
+pub use animation::{AnimationPlayer, Shot, ShotSample};
 
 use crate::reference::{FrameError, FrameSnapshot, Pose};
 use engine_core::glam::{Mat4, Quat, Vec3};
@@ -172,6 +174,13 @@ pub(crate) fn extract_into(world: &World, scene: &mut Scene, alpha: f32) -> bool
                         .map_or(Mat4::IDENTITY, |m| m.0),
                 color: renderable.color,
             });
+        });
+    world
+        .query::<(&AnimationPlayer, &Transform)>()
+        .for_each(|entity, (player, transform)| {
+            scene
+                .objects
+                .extend(player.objects(transform_at(entity, transform).matrix()));
         });
     #[cfg(feature = "hot-reload")]
     world

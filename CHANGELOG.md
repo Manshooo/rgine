@@ -7,6 +7,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- Rigid glTF instances can play independent transform clips and camera shots on game time, handing control to a moving destination once. The [Windows orbital fixture](docs/adr/0053-orbital-transitions.md) checks two-region saves and measures frame, update and switch costs (#146–149).
 - Games can generate closed planetary grids, pick cells on moving bodies, reserve footprints and route agents around changing obstacles (#141–145).
 - Games can switch regions between detailed and interval updates, process ordered completions and restore a running world from a versioned checkpoint (#138–140).
 - Games can convert double-precision poses between moving frames and extract camera-relative scene transforms. The two-body precision fixture measures every conversion leg (#134, #135).

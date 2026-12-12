@@ -1,0 +1,52 @@
+{
+  "asset": {"version":"2.0"},
+  "scene": 0,
+  "scenes": [
+    {"nodes":[0]}
+  ],
+  "nodes": [
+    {"name":"Core","mesh":0,"children":[1,2]},
+    {"name":"Port","mesh":1,"scale":[0.5,0.68,0.5],"translation":[-0.6,-0.3,0]},
+    {"name":"Starboard","mesh":1,"scale":[0.5,0.68,0.5],"translation":[0.6,-0.3,0]}
+  ],
+  "meshes": [
+    {"primitives":[{"attributes":{"POSITION":0},"indices":1,"material":0}]},
+    {"primitives":[{"attributes":{"POSITION":0},"indices":1,"material":1}]}
+  ],
+  "materials": [
+    {"pbrMetallicRoughness":{"baseColorFactor":[0.85,0.9,0.95,1],"metallicFactor":0.15}},
+    {"pbrMetallicRoughness":{"baseColorFactor":[1,0.25,0.04,1],"metallicFactor":0.15}}
+  ],
+  "animations": [
+    {"name":"Dock","samplers":[{"input":2,"output":3},{"input":2,"output":4},{"input":2,"output":5},{"input":2,"output":6}],"channels":[{"sampler":0,"target":{"node":1,"path":"translation"}},{"sampler":1,"target":{"node":2,"path":"translation"}},{"sampler":2,"target":{"node":1,"path":"rotation"}},{"sampler":3,"target":{"node":2,"path":"rotation"}}]},
+    {"name":"Lift","samplers":[{"input":2,"output":7},{"input":2,"output":8}],"channels":[{"sampler":0,"target":{"node":0,"path":"translation"}},{"sampler":1,"target":{"node":0,"path":"rotation"}}]},
+    {"name":"Arrive","samplers":[{"input":2,"output":9}],"channels":[{"sampler":0,"target":{"node":0,"path":"translation"}}]}
+  ],
+  "buffers": [
+    {"uri":"data:application/octet-stream;base64,zczMvgAAgL/NzMy+zczMPgAAgL/NzMy+zczMPgAAgL/NzMw+zczMvgAAgL/NzMw+zczMvpqZGT/NzMy+zczMPpqZGT/NzMy+zczMPpqZGT/NzMw+zczMvpqZGT/NzMw+AAAAAM3MrD8AAAAAAAECAgMAAgYHBwMCAQUGBgIBAAQFBQEAAwcEBAADBggHBQgGBAgFBwgEAAAAAAAAAACAPwAAAMCamZm+AAAAAJqZGb+amZm+AAAAAAAAAECamZm+AAAAAJqZGT+amZm+AAAAAAAAAAAAAAAA8wQ1P/MENT8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAADzBDW/8wQ1PwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAADgQAAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAADtg4S+6kZ3PwAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAA==","byteLength":352}
+  ],
+  "bufferViews": [
+    {"buffer":0,"byteOffset":0,"byteLength":108},
+    {"buffer":0,"byteOffset":108,"byteLength":42},
+    {"buffer":0,"byteOffset":152,"byteLength":8},
+    {"buffer":0,"byteOffset":160,"byteLength":24},
+    {"buffer":0,"byteOffset":184,"byteLength":24},
+    {"buffer":0,"byteOffset":208,"byteLength":32},
+    {"buffer":0,"byteOffset":240,"byteLength":32},
+    {"buffer":0,"byteOffset":272,"byteLength":24},
+    {"buffer":0,"byteOffset":296,"byteLength":32},
+    {"buffer":0,"byteOffset":328,"byteLength":24}
+  ],
+  "accessors": [
+    {"bufferView":0,"componentType":5126,"count":9,"type":"VEC3","min":[-0.4,-1,-0.4],"max":[0.4,1.35,0.4]},
+    {"bufferView":1,"componentType":5121,"count":42,"type":"SCALAR"},
+    {"bufferView":2,"componentType":5126,"count":2,"type":"SCALAR","min":[0],"max":[1]},
+    {"bufferView":3,"componentType":5126,"count":2,"type":"VEC3"},
+    {"bufferView":4,"componentType":5126,"count":2,"type":"VEC3"},
+    {"bufferView":5,"componentType":5126,"count":2,"type":"VEC4"},
+    {"bufferView":6,"componentType":5126,"count":2,"type":"VEC4"},
+    {"bufferView":7,"componentType":5126,"count":2,"type":"VEC3"},
+    {"bufferView":8,"componentType":5126,"count":2,"type":"VEC4"},
+    {"bufferView":9,"componentType":5126,"count":2,"type":"VEC3"}
+  ]
+}

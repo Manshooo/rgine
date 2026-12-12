@@ -311,6 +311,24 @@ pub use engine_app::scene::MeshKey
 pub use engine_app::scene::MeshRegistry
 pub use engine_app::scene::PbrMaterial
 pub use engine_app::scene::SpecularEnvironment
+pub struct engine_app::scene::AnimationPlayer
+impl engine_app::scene::AnimationPlayer
+pub fn engine_app::scene::AnimationPlayer::matrices(&self) -> &[glam::f32::sse2::mat4::Mat4]
+pub fn engine_app::scene::AnimationPlayer::new(engine_asset::gltf_prop::animation::AnimatedProp, &mut engine_render::scene::MeshRegistry) -> std::io::error::Result<Self>
+pub fn engine_app::scene::AnimationPlayer::play(&mut self, usize, engine_app::GameTime) -> core::option::Option<()>
+pub fn engine_app::scene::AnimationPlayer::play_shots(&mut self, impl core::iter::traits::collect::IntoIterator<Item = engine_app::scene::Shot>, engine_app::GameTime) -> core::option::Option<()>
+pub fn engine_app::scene::AnimationPlayer::update(&mut self, engine_app::GameTime) -> bool
+pub fn engine_app::scene::AnimationPlayer::update_shots(&mut self, &engine_app::reference::FrameSnapshot) -> core::result::Result<core::option::Option<engine_app::scene::ShotSample>, engine_app::reference::FrameError>
+impl core::clone::Clone for engine_app::scene::AnimationPlayer
+pub fn engine_app::scene::AnimationPlayer::clone(&self) -> engine_app::scene::AnimationPlayer
+impl engine_ecs::component::Component for engine_app::scene::AnimationPlayer where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::scene::AnimationPlayer
+impl core::marker::Send for engine_app::scene::AnimationPlayer
+impl core::marker::Sync for engine_app::scene::AnimationPlayer
+impl core::marker::Unpin for engine_app::scene::AnimationPlayer
+impl core::marker::UnsafeUnpin for engine_app::scene::AnimationPlayer
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::AnimationPlayer
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::AnimationPlayer
 pub struct engine_app::scene::Camera
 pub engine_app::scene::Camera::far: f32
 pub engine_app::scene::Camera::near: f32
@@ -378,6 +396,37 @@ impl core::marker::Unpin for engine_app::scene::Renderable
 impl core::marker::UnsafeUnpin for engine_app::scene::Renderable
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Renderable
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Renderable
+pub struct engine_app::scene::Shot
+pub engine_app::scene::Shot::clip: usize
+pub engine_app::scene::Shot::from: engine_app::reference::Pose
+pub engine_app::scene::Shot::to: engine_app::reference::Pose
+impl core::clone::Clone for engine_app::scene::Shot
+pub fn engine_app::scene::Shot::clone(&self) -> engine_app::scene::Shot
+impl core::fmt::Debug for engine_app::scene::Shot
+pub fn engine_app::scene::Shot::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::Shot
+impl core::marker::Freeze for engine_app::scene::Shot
+impl core::marker::Send for engine_app::scene::Shot
+impl core::marker::Sync for engine_app::scene::Shot
+impl core::marker::Unpin for engine_app::scene::Shot
+impl core::marker::UnsafeUnpin for engine_app::scene::Shot
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Shot
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Shot
+pub struct engine_app::scene::ShotSample
+pub engine_app::scene::ShotSample::eye: engine_app::reference::Pose
+pub engine_app::scene::ShotSample::handoff: bool
+impl core::clone::Clone for engine_app::scene::ShotSample
+pub fn engine_app::scene::ShotSample::clone(&self) -> engine_app::scene::ShotSample
+impl core::fmt::Debug for engine_app::scene::ShotSample
+pub fn engine_app::scene::ShotSample::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::ShotSample
+impl core::marker::Freeze for engine_app::scene::ShotSample
+impl core::marker::Send for engine_app::scene::ShotSample
+impl core::marker::Sync for engine_app::scene::ShotSample
+impl core::marker::Unpin for engine_app::scene::ShotSample
+impl core::marker::UnsafeUnpin for engine_app::scene::ShotSample
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::ShotSample
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::ShotSample
 pub struct engine_app::scene::Transform
 pub engine_app::scene::Transform::rotation: glam::f32::sse2::quat::Quat
 pub engine_app::scene::Transform::scale: glam::f32::vec3::Vec3
@@ -674,6 +723,7 @@ pub fn engine_app::App::schedule_mut(&mut self) -> &mut engine_ecs::schedule::Sc
 pub fn engine_app::App::set_input_actions<A: core::marker::Copy + core::cmp::Eq + core::marker::Send + core::marker::Sync + 'static>(&mut self, engine_app::InputActions<A>, impl core::ops::function::FnMut(&engine_platform::input::InputEvent, &mut engine_app::InputActions<A>, &mut engine_ecs::resources::Resources) -> bool + 'static)
 pub fn engine_app::App::with_canvas(self, impl core::ops::function::FnMut(&engine_ecs::world::World, engine_render::canvas::Viewport, &mut engine_render::resources::ResourceTable, &mut engine_render::canvas::Canvas) -> core::result::Result<(), engine_render::resources::ResourceError> + 'static) -> Self
 pub fn engine_app::App::with_directional_light(self, engine_render::scene::DirectionalLight) -> Self
+pub fn engine_app::App::with_exit_condition(self, impl core::ops::function::FnMut(&engine_app::Simulation) -> bool + 'static) -> Self
 pub fn engine_app::App::with_fixed_step(self, engine_app::FixedStep) -> Self
 pub fn engine_app::App::with_hemisphere_light(self, engine_render::scene::HemisphereLight) -> Self
 pub fn engine_app::App::with_scene_shader_directory(self, std::path::PathBuf) -> Self

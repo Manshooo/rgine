@@ -1,4 +1,6 @@
-//! Cached static, opaque triangle props from glTF 2.0 or GLB.
+//! Opaque triangle props from glTF 2.0 or GLB.
+mod animation;
+pub use animation::AnimatedProp;
 use std::{
     collections::BTreeSet,
     fs, io,
@@ -69,8 +71,32 @@ fn import_from(
     path: &Path,
     cache: &ImportCache,
     settings: &ImportSettings,
-    mut read: impl FnMut(&Path) -> io::Result<Vec<u8>>,
+    read: impl FnMut(&Path) -> io::Result<Vec<u8>>,
 ) -> io::Result<PathBuf> {
+    let Source {
+        source,
+        model,
+        buffers,
+    } = read_source(path, read)?;
+    let inputs: Vec<_> = std::iter::once(source.as_slice())
+        .chain(buffers.iter().map(Vec::as_slice))
+        .collect();
+    cache.import_with_inputs("rgine.static-gltf/1", &inputs, settings, |out| {
+        let prop = convert(&model, &buffers, |_, _| {})?;
+        serde_json::to_writer(out, &prop).map_err(io::Error::other)
+    })
+}
+
+struct Source {
+    source: Vec<u8>,
+    model: gltf::Gltf,
+    buffers: Vec<Vec<u8>>,
+}
+
+fn read_source(
+    path: &Path,
+    mut read: impl FnMut(&Path) -> io::Result<Vec<u8>>,
+) -> io::Result<Source> {
     let source = read(path)?;
     let model = gltf::Gltf::from_slice(&source).map_err(invalid)?;
     let mut buffers = Vec::new();
@@ -108,16 +134,18 @@ fn import_from(
         }
         buffers.push(data);
     }
-    let inputs: Vec<_> = std::iter::once(source.as_slice())
-        .chain(buffers.iter().map(Vec::as_slice))
-        .collect();
-    cache.import_with_inputs("rgine.static-gltf/1", &inputs, settings, |out| {
-        let prop = convert(&model, &buffers)?;
-        serde_json::to_writer(out, &prop).map_err(io::Error::other)
+    Ok(Source {
+        source,
+        model,
+        buffers,
     })
 }
 
-fn convert(model: &gltf::Gltf, buffers: &[Vec<u8>]) -> io::Result<Prop> {
+fn convert<'a>(
+    model: &'a gltf::Gltf,
+    buffers: &[Vec<u8>],
+    mut visit: impl FnMut(&gltf::Node<'a>, Option<usize>),
+) -> io::Result<Prop> {
     if let Some(ext) = model.extensions_required().next() {
         return Err(invalid(format!(
             "unsupported required glTF extension: {ext}"
@@ -158,9 +186,12 @@ fn convert(model: &gltf::Gltf, buffers: &[Vec<u8>]) -> io::Result<Prop> {
         instances: Vec::new(),
     };
     let mut mesh_slots = std::collections::BTreeMap::new();
-    let mut stack: Vec<_> = scene.nodes().map(|node| (node, Mat4::IDENTITY)).collect();
+    let mut stack: Vec<_> = scene
+        .nodes()
+        .map(|node| (node, None, Mat4::IDENTITY))
+        .collect();
     let mut visited = BTreeSet::new();
-    while let Some((node, parent)) = stack.pop() {
+    while let Some((node, parent_index, parent)) = stack.pop() {
         if !visited.insert(node.index()) {
             return Err(invalid("node visited twice in scene"));
         }
@@ -168,7 +199,9 @@ fn convert(model: &gltf::Gltf, buffers: &[Vec<u8>]) -> io::Result<Prop> {
         if !world.is_finite() {
             return Err(invalid("invalid node transform"));
         }
-        stack.extend(node.children().map(|child| (child, world)));
+        visit(&node, parent_index);
+        let index = visited.len() - 1;
+        stack.extend(node.children().map(|child| (child, Some(index), world)));
         if let Some(mesh) = node.mesh() {
             if node.skin().is_some() {
                 return Err(invalid("skinned meshes require animation support"));
