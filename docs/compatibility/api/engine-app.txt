@@ -233,6 +233,27 @@ impl core::marker::UnsafeUnpin for engine_app::reference::Pose
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::reference::Pose
 impl core::panic::unwind_safe::UnwindSafe for engine_app::reference::Pose
 pub mod engine_app::runtime
+pub struct engine_app::runtime::Regions<R, E>
+impl<R, E> engine_app::runtime::Regions<R, E>
+pub fn engine_app::runtime::Regions<R, E>::active(&self) -> engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::Regions<R, E>::add(&mut self, R) -> engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::Regions<R, E>::get(&self, engine_app::runtime::RuntimeId) -> core::option::Option<&R>
+pub fn engine_app::runtime::Regions<R, E>::get_mut(&mut self, engine_app::runtime::RuntimeId) -> core::option::Option<&mut R>
+pub fn engine_app::runtime::Regions<R, E>::iter(&self) -> impl core::iter::traits::iterator::Iterator<Item = (engine_app::runtime::RuntimeId, &R)>
+pub fn engine_app::runtime::Regions<R, E>::new(u64, R) -> Self
+pub fn engine_app::runtime::Regions<R, E>::pending(&self) -> impl core::iter::traits::iterator::Iterator<Item = (u64, engine_app::runtime::RuntimeId, &E)>
+pub fn engine_app::runtime::Regions<R, E>::schedule(&mut self, engine_app::runtime::RuntimeId, u64, E) -> core::result::Result<(), &'static str>
+pub fn engine_app::runtime::Regions<R, E>::switch_to(&mut self, engine_app::runtime::RuntimeId, engine_app::GameTime) -> core::result::Result<(), &'static str>
+pub fn engine_app::runtime::Regions<R, E>::tick(&self) -> u64
+impl<R: engine_app::runtime::Region<E>, E> engine_app::runtime::Regions<R, E>
+pub fn engine_app::runtime::Regions<R, E>::advance_to(&mut self, engine_app::GameTime, impl core::ops::function::FnMut(&mut Self, engine_app::runtime::RuntimeId, E)) -> core::result::Result<(), &'static str>
+impl<R, E> core::marker::Freeze for engine_app::runtime::Regions<R, E>
+impl<R, E> core::marker::Send for engine_app::runtime::Regions<R, E> where R: core::marker::Send, E: core::marker::Send
+impl<R, E> core::marker::Sync for engine_app::runtime::Regions<R, E> where R: core::marker::Sync, E: core::marker::Sync
+impl<R, E> core::marker::Unpin for engine_app::runtime::Regions<R, E>
+impl<R, E> core::marker::UnsafeUnpin for engine_app::runtime::Regions<R, E>
+impl<R, E> core::panic::unwind_safe::RefUnwindSafe for engine_app::runtime::Regions<R, E> where R: core::panic::unwind_safe::RefUnwindSafe, E: core::panic::unwind_safe::RefUnwindSafe
+impl<R, E> core::panic::unwind_safe::UnwindSafe for engine_app::runtime::Regions<R, E> where R: core::panic::unwind_safe::RefUnwindSafe, E: core::panic::unwind_safe::RefUnwindSafe
 pub struct engine_app::runtime::RuntimeId
 impl engine_app::runtime::RuntimeId
 pub fn engine_app::runtime::RuntimeId::frame(self) -> engine_app::reference::FrameId
@@ -252,6 +273,10 @@ pub fn engine_app::runtime::RuntimeId::hash<__H: core::hash::Hasher>(&self, &mut
 impl core::marker::Copy for engine_app::runtime::RuntimeId
 impl core::marker::StructuralPartialEq for engine_app::runtime::RuntimeId
 impl engine_ecs::component::Component for engine_app::runtime::RuntimeId where Self: core::marker::Send + core::marker::Sync + 'static
+impl serde_core::ser::Serialize for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_app::runtime::RuntimeId
+pub fn engine_app::runtime::RuntimeId::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
 impl core::marker::Freeze for engine_app::runtime::RuntimeId
 impl core::marker::Send for engine_app::runtime::RuntimeId
 impl core::marker::Sync for engine_app::runtime::RuntimeId
@@ -274,6 +299,10 @@ impl<T> core::marker::Unpin for engine_app::runtime::RuntimeObjects<T>
 impl<T> core::marker::UnsafeUnpin for engine_app::runtime::RuntimeObjects<T>
 impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_app::runtime::RuntimeObjects<T> where T: core::panic::unwind_safe::RefUnwindSafe
 impl<T> core::panic::unwind_safe::UnwindSafe for engine_app::runtime::RuntimeObjects<T> where T: core::panic::unwind_safe::RefUnwindSafe
+pub trait engine_app::runtime::Region<E>
+pub fn engine_app::runtime::Region::detailed(&mut self, u64)
+pub fn engine_app::runtime::Region::interval(&mut self, u64, u64)
+pub fn engine_app::runtime::Region::next_completion(&self, u64, u64) -> core::option::Option<(u64, E)>
 pub mod engine_app::scene
 pub use engine_app::scene::DirectionalLight
 pub use engine_app::scene::HemisphereLight
@@ -651,6 +680,9 @@ pub fn engine_app::Simulation::set_paused(&mut self, bool)
 pub fn engine_app::Simulation::start_recording(&mut self) -> bool
 pub fn engine_app::Simulation::world(&self) -> &engine_ecs::world::World
 pub fn engine_app::Simulation::world_mut(&mut self) -> &mut engine_ecs::world::World
+impl engine_app::Simulation
+pub fn engine_app::Simulation::checkpoint<R: serde_core::ser::Serialize, E: serde_core::ser::Serialize, P: serde_core::ser::Serialize>(&self, u32, &engine_app::runtime::Regions<R, E>, &P) -> std::io::error::Result<alloc::vec::Vec<u8>>
+pub fn engine_app::Simulation::restore_checkpoint<R: serde_core::de::DeserializeOwned, E: serde_core::de::DeserializeOwned, P: serde_core::de::DeserializeOwned>(&mut self, &[u8], u32, &mut engine_app::runtime::Regions<R, E>, &mut P, impl core::ops::function::FnOnce(&engine_app::runtime::Regions<R, E>, &P) -> std::io::error::Result<()>) -> std::io::error::Result<()>
 impl core::default::Default for engine_app::Simulation
 pub fn engine_app::Simulation::default() -> engine_app::Simulation
 impl core::marker::Freeze for engine_app::Simulation

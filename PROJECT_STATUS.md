@@ -1,7 +1,7 @@
 # Project status
 **Date**: 2026-12-12
-**Milestone**: Post-MVP 1 - Moving reference frames and world time
-**Version**: 0.1.2-dev
+**Milestone**: Post-MVP 2 - Distant simulation and runtime saves
+**Version**: 0.1.3-dev
 
 ## Phase 0 exit
 Both criteria hold:
@@ -128,3 +128,14 @@ rebuild a colony view at the same game tick as a headless run.
 The [game clock](docs/adr/0050-runtime-identities-and-game-time.md)
 keeps advancing on desktop focus loss and freezes on explicit pause.
 [Post-MVP 1 milestone](https://github.com/Manshooo/rgine/milestone/10)
+
+## Post-MVP 2
+
+The [two-colony example](crates/app/examples/two_colonies/main.rs) switches
+views mid-cycle and matches 660 units in 60 seconds against detailed ticks.
+Ten minutes away from A take three interval updates, including delivery
+and construction. The objective awards 50 credits once. A separate launch
+restores the in-flight save on B at tick 6,013. The [checkpoint tests](crates/app/examples/two_colonies/tests.rs)
+compare the resumed and uninterrupted game states and exercise failed loads.
+See [ADR 0051](docs/adr/0051-region-simulation-and-checkpoints.md)
+and [Post-MVP 2](https://github.com/Manshooo/rgine/milestone/11).

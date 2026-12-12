@@ -1,12 +1,20 @@
 //! Simulation identities independent of disposable ECS views.
 
 use engine_ecs::Component;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 use crate::reference::FrameId;
 
+mod checkpoint;
+mod regions;
+
+pub use regions::{Region, Regions};
+
 /// Stable reference to a simulated object. Attach a copy to each view entity.
-#[derive(Component, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Component, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub struct RuntimeId {
     root: u64,
     serial: u64,
