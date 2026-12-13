@@ -129,6 +129,32 @@ milestone "Phase 7. Stabilization / 0.1.0" \
   "Iteration budgets, installed Windows SDK and package, platformer regression route, API and schema compatibility."
 milestone "Render follow-ups" \
   "Deferred rendering improvements after Render v1: non-uniform material indexing, native surface reattachment, bindless storage resources, and specular image-based lighting."
+milestone "Post-MVP 1. Moving reference frames and world time" \
+  "Exit: a headless two-body fixture switches reference frames within a measured precision budget. Runtime identities and simulation time survive changes of view, loss of window focus and explicit pause."
+milestone "Post-MVP 2. Distant simulation and runtime saves" \
+  "Exit: detailed and aggregate simulation share one clock. A distant delivery, construction and completion event survive view changes and save/load and are accounted for exactly once."
+milestone "Post-MVP 3. Planet surfaces and navigation" \
+  "Exit: a reproducible Kilima-scale surface supports region-to-cell selection, three-cell footprints and continuous agent navigation across seams and around new obstacles."
+milestone "Post-MVP 4. Orbital transitions and two-colony validation" \
+  "Exit: a packaged Windows fixture automatically stages a short departure and arrival, resumes orbital landing selection and verifies two-colony correctness and performance on the development PC."
+milestone "Post-MVP 5. Runtime transforms and presentation" \
+  "Exit: Publish parent-relative ECS poses after setup, fixed steps and scene refresh. Verify smooth mesh and camera motion across frame rates, snap on discontinuities and record propagation costs for stationary and moving hierarchies."
+milestone "Post-MVP 6. Scene authoring and linked prefabs" \
+  "Exit: Build and reload two placements of one prefab through the same source loader. Preserve overrides, entity handles and runtime data across edits. Recover from broken links and load cooked primitives with authoring disabled."
+milestone "Post-MVP 7. Primitive colliders and editor creation" \
+  "Exit: Games and the editor use the same helper for cube, plane, cylinder and sphere colliders. Verify dimensions, reject unsupported scales and undo primitive creation in one step with automatic colliders on or off."
+milestone "Post-MVP 8. Project settings and plugins" \
+  "Exit: Migrate a project.ron fixture to project.settings.ron. Edit plugin configuration and subsystem selection in the editor, then verify matching settings in Play and a packaged game. Defer ECS selection until its shared semantics are defined (ADR 0045)."
+milestone "Post-MVP 9. Native graphics backend" \
+  "Exit: Render a representative scene through native graphics APIs without wgpu. Compare output, frame times and resize recovery with the existing renderer on a documented target."
+milestone "Post-MVP 10. Native physics backend" \
+  "Exit: Run a fixed-step gameplay replay with the rgine physics implementation through the engine-physics API. Compare contacts, movement and step cost with Rapier and document tolerances and remaining gaps."
+milestone "Post-MVP 11. Native audio engine" \
+  "Exit: Mix and play overlapping game cues through the rgine audio API. Verify levels, pause, resume and clean shutdown in editor Play and a packaged game against the current Kira backend."
+milestone "Signal Run v2 evaluation" \
+  "Exit: Complete both levels on desktop and Android. Publish replay, reload and profiler results with pinned revisions and a comparison against the original Signal Run route."
+milestone "Platform input timestamps" \
+  "Exit: Once winit exposes native event times, preserve their provenance through recording and replay for keyboard, mouse and touch. Retain receipt time for events without a native timestamp."
 
 echo
 echo "Done."

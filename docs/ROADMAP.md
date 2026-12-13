@@ -91,7 +91,12 @@ The initial Windows DX12 test uses a fixed Deflection Arena replay at the same r
 
 ### Signal Run v2 after Phase 4
 
-After Phase 4 closes, rebuild [Signal Run](https://github.com/Manshooo/signal-run) as the 3D platformer that evaluates the completed engine features. Build two larger levels with multiple platforming sections, collectibles and checkpoints. Expand the original level into the first route and create a distinct second route of comparable scope. Keep the original seven-platform, five-coin segment available for comparison with v1.
+Phase 4 passed its [desktop and Android checks](phase-4-exit.md) with the bundled platformer.
+For the separate [v2 evaluation](https://github.com/Manshooo/rgine/milestone/21),
+rebuild [Signal Run](https://github.com/Manshooo/signal-run) with two larger levels.
+Give each level multiple platforming sections, collectibles and checkpoints.
+Keep the original seven-platform, five-coin segment in the first level for
+comparison with v1. Give the second level a distinct route of comparable scope.
 
 Use fixed-step Rapier movement and interpolation, keyboard and touch input actions, and XML/CSS screens for the main menu, level selection, HUD, pause and results. Both levels can be selected from the menu. Players can restart a run or return to level selection from pause or results.
 
@@ -150,22 +155,58 @@ iteration budgets.
 
 ## Engine development after 0.1
 
-- Use `project.settings.ron` as the project manifest for engine settings,
-  plugin configuration and subsystem selection. Edit it from the project
-  editor. Include ECS selection once its public semantics can support multiple
-  implementations.
-  See [ADR 0045](adr/0045-engine-extension-points.md).
-- Build an rgine renderer that uses native graphics APIs without wgpu.
-- Build a native rgine physics implementation to succeed the Rapier backend.
-- Build an rgine audio engine for mixing and playback behind the audio API.
+Phases 0–7, the render follow-ups and the first four [Arcanists milestones](post-mvp-arcanists.md)
+are complete. The [project status](../PROJECT_STATUS.md#post-mvp-4) records the
+two-colony fixture and its measurements. The game lives in [Arcanists](https://github.com/Manshooo/arcanists).
+Engine fixtures exercise the public APIs with small reproducible scenarios.
+
+### Scenes and presentation
+
+| Milestone | Issues | Exit check |
+| --- | --- | --- |
+| [Post-MVP 5. Runtime transforms and presentation](https://github.com/Manshooo/rgine/milestone/14) | [#166](https://github.com/Manshooo/rgine/issues/166), [#186](https://github.com/Manshooo/rgine/issues/186), [#187](https://github.com/Manshooo/rgine/issues/187), [#169](https://github.com/Manshooo/rgine/issues/169) | Move a multi-part entity, follow it at different frame rates and reset on teleport. Measure stationary and moving hierarchies before deciding whether to skip unchanged subtrees. |
+| [Post-MVP 6. Scene authoring and linked prefabs](https://github.com/Manshooo/rgine/milestone/15) | [#165](https://github.com/Manshooo/rgine/issues/165), [#167](https://github.com/Manshooo/rgine/issues/167), [#168](https://github.com/Manshooo/rgine/issues/168) | Edit one source shared by two placements. Preserve overrides and runtime state, recover after a broken link and load compiled primitives without authoring features. |
+| [Post-MVP 7. Primitive colliders and editor creation](https://github.com/Manshooo/rgine/milestone/16) | [#188](https://github.com/Manshooo/rgine/issues/188), [#189](https://github.com/Manshooo/rgine/issues/189) | Use one collider helper for all four shapes. Check both editor settings, one-step undo and unchanged existing nodes. |
+
+Start with [hierarchy propagation](adr/0037-runtime-transform-hierarchies.md) (#166).
+It supplies poses for interpolation (#186), measurement (#187) and
+[authored primitives](adr/0038-authored-primitive-nodes.md) (#167).
+The collider helper (#188) builds on those primitives and feeds the editor preference (#189).
+The source loader (#165) can proceed independently. Both the build and
+[live prefab reload](adr/0039-linked-prefab-game-scene-reload.md) (#168) need its dependency list,
+including missing paths and the GUID index after a failed lookup.
+
+### Project settings and native backends
+
+These milestones describe proposed verification targets. Detailed implementation
+issues and target platforms are still open for planning.
+
+| Milestone | Exit check |
+| --- | --- |
+| [Post-MVP 8. Project settings and plugins](https://github.com/Manshooo/rgine/milestone/17) | Migrate a fixture from `project.ron` to `project.settings.ron`. Edit plugin settings and subsystem choices in the editor and verify the same configuration in Play and a package. ECS selection depends on shared semantics across implementations. See [ADR 0045](adr/0045-engine-extension-points.md). |
+| [Post-MVP 9. Native graphics backend](https://github.com/Manshooo/rgine/milestone/18) | Render a reference scene through native graphics APIs without wgpu. Compare output, frame times and resize recovery against the wgpu renderer. |
+| [Post-MVP 10. Native physics backend](https://github.com/Manshooo/rgine/milestone/19) | Replay the same fixed-step route with rgine physics and Rapier. Compare movement, contacts and step costs with documented tolerances. |
+| [Post-MVP 11. Native audio engine](https://github.com/Manshooo/rgine/milestone/20) | Mix overlapping cues through the audio API. Compare levels, pause, resume and shutdown with Kira in Play and a packaged game. |
+
+### Independent work
+
+- [Signal Run v2](https://github.com/Manshooo/rgine/milestone/21) tracks [#180](https://github.com/Manshooo/rgine/issues/180).
+  Use the [Phase 4 evaluation plan](#signal-run-v2-after-phase-4) to compare the two versions on desktop and Android.
+- [Platform input timestamps](https://github.com/Manshooo/rgine/milestone/22) tracks [#23](https://github.com/Manshooo/rgine/issues/23).
+  Wait for [winit to expose event times](https://github.com/rust-windowing/winit/issues/1194).
+  Preserve the timestamp source through recording and replay, with callback receipt time as the fallback.
 
 ## Scope note
 
-Phases 0-7 amount to a custom ECS, a PBR renderer, an asset pipeline, an editor with undo and gizmos, a launcher, multi-platform packaging, audio and a sample game. For calibration: The Machinery covered comparable ground with a team of ten. Treat "one small game shipped entirely on rgine" as the success criterion rather than "the engine is done", and defer anything that game does not need.
+Prioritize the work needed to ship a small game entirely on rgine.
+The [Arcanists plan](post-mvp-arcanists.md) separates reusable engine features
+from production rules, quests and other game decisions.
 
-Non-MVP backlog
-Animation, navigation, advanced audio, material graph, terrain, networking, iOS, consoles, marketplace. Script debugger integration only if ADR 0007 is ever accepted.
+The remaining backlog includes broader animation and navigation support,
+advanced audio, material graphs, terrain, networking, iOS, consoles and a marketplace.
+Script debugger integration depends on acceptance of ADR 0007.
 
-The [Arcanists post-MVP backlog](post-mvp-arcanists.md) breaks the first two-colony prototype into testable tasks, starting with star-system simulation.
-
-Mod loading is a separate track and mostly not a scripting question: an asset mount layer with priority and conflict resolution (useful for DLC, localization and patches regardless of mods), a mod package format and manifest, and a versioned host API surface. A wasm backend is added only if a hard capability boundary for untrusted third-party code is required; where the game already embeds a script VM, mods use that VM.
+Mod loading is a separate track. It needs asset mount priorities and conflict
+resolution, a package format and manifest, and a versioned host API.
+The mount layer also serves DLC, localization and patches. Games with a script
+VM can reuse it. A Wasm backend depends on a need to isolate untrusted third-party code.
