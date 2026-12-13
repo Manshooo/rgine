@@ -155,6 +155,8 @@ milestone "Signal Run v2 evaluation" \
   "Exit: Complete both levels on desktop and Android. Publish replay, reload and profiler results with pinned revisions and a comparison against the original Signal Run route."
 milestone "Platform input timestamps" \
   "Exit: Once winit exposes native event times, preserve their provenance through recording and replay for keyboard, mouse and touch. Retain receipt time for events without a native timestamp."
+milestone "Material maps. Painted metal" \
+  "Exit: render a painted metal asset with independently editable wear in rgine. Check sRGB base color, linear roughness and metallic channels, tangent-space normals and consistent results across classic and bindless paths. Verify the exported files in a packaged scene."
 
 echo
 echo "Done."
