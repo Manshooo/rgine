@@ -3,6 +3,10 @@
 mod animation;
 mod follow;
 mod hierarchy;
+#[cfg(feature = "primitives")]
+mod primitive;
+#[cfg(feature = "primitives")]
+pub use primitive::{install_primitive, primitive_components};
 #[cfg(test)]
 mod hierarchy_tests;
 #[cfg(test)]

@@ -2,8 +2,8 @@
 
 use engine_core::{Reflect, TypeRegistry};
 use engine_scene::{
-    Change, CompileError, ObjectId, PrefabError, PrefabInstance, SceneTypeName, Truth,
-    register_prefabs,
+    Change, CompileError, ObjectId, PrefabError, PrefabInstance, SceneTypeName, SourceFiles, Truth,
+    load_scene, register_prefabs,
 };
 use serde::de::DeserializeOwned;
 use uuid::Uuid;
@@ -57,6 +57,81 @@ fn read<T: DeserializeOwned + 'static>(scene: &Truth<'_>, node: ObjectId, name: 
         .unwrap()
         .read()
         .unwrap()
+}
+
+#[test]
+fn tracked_sources_resolve_once_and_attribute_each_candidate() {
+    use std::fs;
+
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("scene.ron");
+    let path = dir.path().join("unit.ron");
+    let registry = registry();
+    let mut prefab = source(&registry);
+    let mut scene = Truth::new(&registry);
+    scene.create::<Node>(EXTRA, None).unwrap();
+    let mut link = PrefabInstance::new(ASSET, ROOT);
+    for (id, scale) in [(LEFT, 4_u32), (RIGHT, 8)] {
+        link.set_override(&prefab, CHILD, "scale", &scale).unwrap();
+        scene.create_prefab(id, None, link.clone()).unwrap();
+    }
+    fs::write(&root, scene.to_ron().unwrap()).unwrap();
+    let load = |inputs: &mut SourceFiles| {
+        let mut count = 0;
+        let result = load_scene(&registry, &root, inputs, |id, _| {
+            count += 1;
+            assert_eq!(id, ASSET);
+            Ok(Some(path.clone()))
+        });
+        assert_eq!(count, 1);
+        result
+    };
+    let mut missing = SourceFiles::default();
+    let message = load(&mut missing).unwrap_err().to_string();
+    for part in [
+        ASSET.to_string(),
+        LEFT.to_string(),
+        path.display().to_string(),
+    ] {
+        assert!(message.contains(&part), "{message}");
+    }
+    assert_eq!(
+        missing.paths().collect::<Vec<_>>(),
+        [root.as_path(), path.as_path()]
+    );
+    assert!(!missing.changed());
+    fs::write(&path, prefab.to_ron().unwrap()).unwrap();
+    assert!(missing.changed());
+    let first = load(&mut SourceFiles::default()).unwrap();
+    let second = load(&mut SourceFiles::default()).unwrap();
+    assert_eq!(
+        first.truth().to_ron().unwrap(),
+        second.truth().to_ron().unwrap()
+    );
+    prefab
+        .set_property(ROOT, "name", &"edited".to_owned())
+        .unwrap();
+    fs::write(&path, prefab.to_ron().unwrap()).unwrap();
+    let edited = load(&mut SourceFiles::default()).unwrap();
+    for (instance, scale) in [(LEFT, 4), (RIGHT, 8)] {
+        let child = link.node_id(instance, CHILD);
+        assert_eq!(read::<String>(edited.truth(), instance, "name"), "edited");
+        assert_eq!(read::<u32>(edited.truth(), child, "scale"), scale);
+        let inherited = edited.origin(child, Some("owner")).unwrap();
+        assert_eq!(inherited.path, path);
+        assert_eq!(inherited.placement, Some(instance));
+        assert_eq!(inherited.source_node, CHILD);
+        assert_eq!(inherited.resolved, child);
+        assert_eq!(edited.origin(child, Some("scale")).unwrap().path, root);
+    }
+    let local = edited.origin(EXTRA, None).unwrap();
+    assert_eq!(local.path, root);
+    assert_eq!(local.placement, None);
+    scene.delete(EXTRA).unwrap();
+    fs::write(&root, scene.to_ron().unwrap()).unwrap();
+    let last = load(&mut SourceFiles::default()).unwrap();
+    assert!(last.origin(EXTRA, None).is_none());
+    assert!(last.origin(SCENE_ROOT, None).is_none());
 }
 
 #[test]

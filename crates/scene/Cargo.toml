@@ -8,9 +8,10 @@ repository.workspace = true
 
 [features]
 default = ["authoring"]
-authoring = ["dep:engine-core", "dep:ron", "dep:uuid"]
+authoring = ["dep:engine-asset", "dep:engine-core", "dep:ron", "dep:uuid"]
 
 [dependencies]
+engine-asset = { workspace = true, optional = true }
 engine-core = { workspace = true, optional = true }
 engine-ecs.workspace = true
 ron = { version = "0.10", optional = true }
@@ -20,3 +21,4 @@ uuid = { version = "1", features = ["v4", "v5", "serde"], optional = true }
 
 [dev-dependencies]
 ron = "0.10"
+tempfile = "3"

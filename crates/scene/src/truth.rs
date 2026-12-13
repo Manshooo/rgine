@@ -19,7 +19,9 @@ mod prefab;
 
 pub use merge::{SceneMergeError, merge_scene_ron};
 pub use persistence::{SceneError, SceneTypeName, migrate_scene_ron};
-pub use prefab::{PrefabError, PrefabInstance, register_prefabs};
+pub use prefab::{
+    PrefabError, PrefabInstance, ResolvedScene, SceneOrigin, load_scene, register_prefabs,
+};
 
 /// Stable GUID of an authored object within its scene.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

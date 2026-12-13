@@ -848,6 +848,23 @@ impl core::marker::UnsafeUnpin for engine_render::resources::UniformGroupHandle
 impl core::panic::unwind_safe::RefUnwindSafe for engine_render::resources::UniformGroupHandle
 impl core::panic::unwind_safe::UnwindSafe for engine_render::resources::UniformGroupHandle
 pub mod engine_render::scene
+pub enum engine_render::scene::BuiltinMesh
+pub engine_render::scene::BuiltinMesh::Cube
+pub engine_render::scene::BuiltinMesh::Cylinder
+pub engine_render::scene::BuiltinMesh::Plane
+pub engine_render::scene::BuiltinMesh::Sphere
+impl core::clone::Clone for engine_render::scene::BuiltinMesh
+pub fn engine_render::scene::BuiltinMesh::clone(&self) -> engine_render::scene::BuiltinMesh
+impl core::fmt::Debug for engine_render::scene::BuiltinMesh
+pub fn engine_render::scene::BuiltinMesh::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_render::scene::BuiltinMesh
+impl core::marker::Freeze for engine_render::scene::BuiltinMesh
+impl core::marker::Send for engine_render::scene::BuiltinMesh
+impl core::marker::Sync for engine_render::scene::BuiltinMesh
+impl core::marker::Unpin for engine_render::scene::BuiltinMesh
+impl core::marker::UnsafeUnpin for engine_render::scene::BuiltinMesh
+impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::BuiltinMesh
+impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::BuiltinMesh
 pub struct engine_render::scene::DirectionalLight
 impl engine_render::scene::DirectionalLight
 pub fn engine_render::scene::DirectionalLight::new(glam::f32::vec3::Vec3, f32) -> core::option::Option<Self>
@@ -926,6 +943,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for engine_render::scene::MeshKey
 impl core::panic::unwind_safe::UnwindSafe for engine_render::scene::MeshKey
 pub struct engine_render::scene::MeshRegistry
 impl engine_render::scene::MeshRegistry
+pub fn engine_render::scene::MeshRegistry::builtin(&mut self, engine_render::scene::BuiltinMesh) -> engine_render::scene::MeshKey
 pub fn engine_render::scene::MeshRegistry::insert(&mut self, engine_render::scene::Mesh) -> engine_render::scene::MeshKey
 pub fn engine_render::scene::MeshRegistry::register_prop(&mut self, &engine_asset::gltf_prop::Prop) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>
 pub fn engine_render::scene::MeshRegistry::register_textured_prop(&mut self, &engine_asset::gltf_prop::Prop, engine_asset::ktx2::Texture) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>

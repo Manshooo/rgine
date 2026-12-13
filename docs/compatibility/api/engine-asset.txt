@@ -175,7 +175,9 @@ impl core::panic::unwind_safe::UnwindSafe for engine_asset::SourceAsset
 pub struct engine_asset::SourceFiles
 impl engine_asset::SourceFiles
 pub fn engine_asset::SourceFiles::changed(&self) -> bool
+pub fn engine_asset::SourceFiles::paths(&self) -> impl core::iter::traits::iterator::Iterator<Item = &std::path::Path>
 pub fn engine_asset::SourceFiles::read(&mut self, &std::path::Path) -> std::io::error::Result<alloc::vec::Vec<u8>>
+pub fn engine_asset::SourceFiles::watch_missing(&mut self, &[std::path::PathBuf])
 impl core::default::Default for engine_asset::SourceFiles
 pub fn engine_asset::SourceFiles::default() -> engine_asset::SourceFiles
 impl core::marker::Freeze for engine_asset::SourceFiles

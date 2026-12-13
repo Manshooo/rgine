@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-02
-- Issue: [#168](https://github.com/Manshooo/rgine/issues/168)
+- Issues: [#165](https://github.com/Manshooo/rgine/issues/165), [#168](https://github.com/Manshooo/rgine/issues/168), [#223](https://github.com/Manshooo/rgine/issues/223)
 
 ## Context
 
@@ -21,8 +21,7 @@ same registry instance throughout the session and the same lowering as the
 game's build. Release builds continue to load `CompiledScene<T>` with
 authoring disabled. [ADR 0019](https://github.com/Manshooo/rgine/blob/de1bfd007f15602e1f42f108a45273d981f6722c/docs/adr/0019-compiled-scene-runtime.md)
 
-Initial load and refresh both call the tracked source loader proposed in
-[#165](https://github.com/Manshooo/rgine/issues/165). It reads the root scene
+Initial load and refresh both call `engine_scene::load_scene`. It reads the root scene
 and referenced prefabs, then resolves inheritance and placement overrides.
 Feed the resolved Truth to one persistent `SceneCompiler` bound to the
 application's `World`. Poll for source changes at the existing refresh point
@@ -65,7 +64,62 @@ its source node and placement, identifying the containing scene for a local
 override. Correcting a watched input runs the same pipeline on the next
 poll. An initial load error is returned to the caller before simulation.
 
+## Using the loader
+
+Enable `engine-scene/authoring` on the build dependency. Register the game
+types and call `register_prefabs` on the same registry. Pass an empty
+`SourceFiles` for each attempt, then emit Cargo directives before propagating
+the result. The [platformer build](../../templates/platformer-3d/build.rs)
+uses sidecar GUIDs. A project with a map of source paths can use the same API.
+
+```rust
+let mut inputs = SourceFiles::default();
+let candidate = load_scene(&registry, "level.ron", &mut inputs, |guid, _| {
+    Ok(prefab_paths.get(&guid).cloned())
+});
+for path in inputs.paths() {
+    println!("cargo:rerun-if-changed={}", path.display());
+}
+let scene = candidate?;
+let cooked = scene.truth().compile(lower)?.into_compiled();
+```
+
+Return a path relative to the process working directory or an absolute path.
+Lookups run once per referenced GUID per attempt. The loader reads each
+distinct prefab path once. For a file-backed map, read the index inside the
+lookup via its second argument, `inputs.read(&index_path)`. Include the path
+in lookup errors and return `Ok(None)` for an absent mapping. The
+[headless game](../../crates/app/tests/linked_prefabs.rs) exercises this
+contract, including recovery by changing only the index.
+
+Enable `engine-app/hot-reload` in development. Load into the game's world
+before entering the loop. Return `SceneIssue::field(name, reason)` from
+either callback to identify an inherited value or a local override.
+`SceneIssue::node(reason)` points to the defining node. Tools can perform
+the same lookup with `scene.origin(resolved_id, Some(name))` on a candidate.
+Origins belong to that candidate and disappear when it is dropped.
+
+```rust
+let mut live = LiveScene::load(
+    app.world_mut(), &registry, "level.ron", lookup, lower, prepare,
+)?;
+app.run_scene_with_refresh(meshes, clear_color, move |world, _| {
+    live.poll(world).unwrap_or_else(|error| {
+        eprintln!("scene reload: {error}");
+        false
+    })
+})?;
+```
+
+`poll` checks at most every 100 ms. A headless host can call
+`refresh_if_changed` at a boundary of its choosing. Keep using the same world.
+Both methods return `Ok(true)` when a changed input produced a valid candidate,
+even if its resolved values match the previous snapshot.
+
 ## Verification
+
+Run `cargo test -p engine-app --features hot-reload --test linked_prefabs`
+and `cargo test -p engine-scene --test prefabs`. Neither needs a GPU.
 
 - Start the development fixture with two placements of one linked prefab.
   Give both distinct local overrides and a game-defined component. Edit an

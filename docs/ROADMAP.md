@@ -155,9 +155,9 @@ iteration budgets.
 
 ## Engine development after 0.1
 
-Phases 0–7, the render follow-ups and the first five [post-MVP milestones](post-mvp-arcanists.md)
-are complete. The [project status](../PROJECT_STATUS.md#post-mvp-5) records the
-hierarchy and presentation checks. The game lives in [Arcanists](https://github.com/Manshooo/arcanists).
+Phases 0–7, the render follow-ups and the first six [post-MVP milestones](post-mvp-arcanists.md)
+are complete. The [project status](../PROJECT_STATUS.md#post-mvp-6) records the
+linked scene and runtime checks. The game lives in [Arcanists](https://github.com/Manshooo/arcanists).
 Engine fixtures exercise the public APIs with small reproducible scenarios.
 
 ### Scenes and presentation
@@ -165,7 +165,7 @@ Engine fixtures exercise the public APIs with small reproducible scenarios.
 | Milestone | Issues | Exit check |
 | --- | --- | --- |
 | [Post-MVP 5. Runtime transforms and presentation](https://github.com/Manshooo/rgine/milestone/14) | [#166](https://github.com/Manshooo/rgine/issues/166), [#186](https://github.com/Manshooo/rgine/issues/186), [#187](https://github.com/Manshooo/rgine/issues/187), [#169](https://github.com/Manshooo/rgine/issues/169) | Verified multi-part motion, camera follow and teleport at two display rates. [Measurements](adr/0037-runtime-transform-hierarchies.md#publication-cost) support full traversal. |
-| [Post-MVP 6. Scene authoring and linked prefabs](https://github.com/Manshooo/rgine/milestone/15) | [#165](https://github.com/Manshooo/rgine/issues/165), [#167](https://github.com/Manshooo/rgine/issues/167), [#168](https://github.com/Manshooo/rgine/issues/168) | Edit one source shared by two placements. Preserve overrides and runtime state, recover after a broken link and load compiled primitives without authoring features. |
+| [Post-MVP 6. Scene authoring and linked prefabs](https://github.com/Manshooo/rgine/milestone/15) | [#165](https://github.com/Manshooo/rgine/issues/165), [#167](https://github.com/Manshooo/rgine/issues/167), [#168](https://github.com/Manshooo/rgine/issues/168), [#223](https://github.com/Manshooo/rgine/issues/223) | Verified two linked placements, stable runtime state, source diagnostics, recovery and runtime-only primitive extraction. |
 | [Post-MVP 7. Primitive colliders and editor creation](https://github.com/Manshooo/rgine/milestone/16) | [#188](https://github.com/Manshooo/rgine/issues/188), [#189](https://github.com/Manshooo/rgine/issues/189) | Use one collider helper for all four shapes. Check both editor settings, one-step undo and unchanged existing nodes. |
 
 [Hierarchy propagation](adr/0037-runtime-transform-hierarchies.md) (#166) supplies poses for interpolation (#186) and

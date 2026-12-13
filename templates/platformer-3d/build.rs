@@ -2,7 +2,7 @@ use std::{env, error::Error, fs, io, path::PathBuf};
 
 use engine_asset::AssetGuid;
 use engine_core::{Reflect, TypeRegistry};
-use engine_scene::{SceneTypeName, Truth, TruthObject, register_prefabs};
+use engine_scene::{SceneTypeName, SourceFiles, TruthObject, load_scene, register_prefabs};
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -49,25 +49,21 @@ fn main() -> Result<(), Box<dyn Error>> {
         .register_reflect::<AuthoredPiece>()
         .insert_metadata(SceneTypeName("platformer.piece"));
     register_prefabs(&mut registry);
-    let load = |path: &str| -> Result<Truth<'_>, Box<dyn Error>> {
-        println!("cargo:rerun-if-changed={path}");
-        let input = fs::read_to_string(path)?;
-        Ok(Truth::from_ron(&registry, &input).map_err(|error| format!("{path}: {error}"))?)
-    };
-    let platform = load(PLATFORM)?;
-    let coin = load(COIN)?;
-    let platform_guid = guid(PLATFORM)?;
-    let coin_guid = guid(COIN)?;
-    let level = load(LEVEL)?.resolve_prefabs(|id| {
-        if id == platform_guid {
-            Some(&platform)
-        } else if id == coin_guid {
-            Some(&coin)
-        } else {
-            None
-        }
-    })?;
-    let compiled = level.compile(|_, object, _| lower(object))?.into_compiled();
+    let paths = [(guid(PLATFORM)?, PLATFORM), (guid(COIN)?, COIN)];
+    let mut inputs = SourceFiles::default();
+    let level = load_scene(&registry, LEVEL, &mut inputs, |id, _| {
+        Ok(paths
+            .iter()
+            .find(|(guid, _)| *guid == id)
+            .map(|(_, path)| PathBuf::from(path)))
+    });
+    for path in inputs.paths() {
+        println!("cargo:rerun-if-changed={}", path.display());
+    }
+    let compiled = level?
+        .truth()
+        .compile(|_, object, _| lower(object))?
+        .into_compiled();
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"));
     println!("cargo:rerun-if-changed=package.ron");
     println!("cargo:rerun-if-changed=assets");
