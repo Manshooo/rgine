@@ -52,6 +52,17 @@ impl Default for MeshRegistry {
 }
 
 impl MeshRegistry {
+    /// Resolve an authored shape through the same cache as native meshes.
+    pub fn primitive(&mut self, shape: engine_scene::PrimitiveShape) -> MeshKey {
+        use engine_scene::PrimitiveShape;
+        self.builtin(match shape {
+            PrimitiveShape::Cube => BuiltinMesh::Cube,
+            PrimitiveShape::Plane => BuiltinMesh::Plane,
+            PrimitiveShape::Cylinder => BuiltinMesh::Cylinder,
+            PrimitiveShape::Sphere => BuiltinMesh::Sphere,
+        })
+    }
+
     /// Lazily insert one shared copy of the requested geometry.
     pub fn builtin(&mut self, shape: BuiltinMesh) -> MeshKey {
         if let Some(key) = self.builtins[shape as usize] {
@@ -578,6 +589,59 @@ pub struct Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn primitive_colliders_match_mesh_vertices() {
+        use engine_core::glam::Quat;
+        use engine_physics::{Collider, ColliderShape, PLANE_THICKNESS, primitive_collider};
+        use engine_scene::PrimitiveShape::*;
+
+        for (shape, mesh, scaled) in [
+            (Cube, Mesh::cube(), Vec3::new(-2., 3., 4.)),
+            (Plane, Mesh::plane(), Vec3::new(3., 5., 2.)),
+            (Cylinder, Mesh::cylinder(), Vec3::new(4., 2., -4.)),
+            (Sphere, Mesh::sphere(), Vec3::splat(3.)),
+        ] {
+            for matrix in [
+                Mat4::IDENTITY,
+                Mat4::from_rotation_translation(Quat::from_rotation_z(0.7), Vec3::new(3., -2., 1.))
+                    * Mat4::from_scale(scaled),
+            ] {
+                let (data, pose) = primitive_collider(shape, matrix, true).unwrap();
+                let collider = Collider::from_project(data, pose).unwrap();
+                assert!(collider.is_sensor());
+                let half = match (shape, collider.shape()) {
+                    (Cube | Plane, ColliderShape::Cuboid(size)) => size,
+                    (Sphere, ColliderShape::Sphere(r)) => Vec3::splat(r),
+                    (
+                        Cylinder,
+                        ColliderShape::CylinderY {
+                            half_height,
+                            radius,
+                        },
+                    ) => Vec3::new(radius, half_height, radius),
+                    _ => panic!("wrong geometry for {shape:?}"),
+                };
+                let mut min = Vec3::splat(f32::INFINITY);
+                let mut max = -min;
+                for v in &mesh.vertices {
+                    let point = pose.rotation.conjugate()
+                        * (matrix.transform_point3(v.position) - pose.translation);
+                    min = min.min(point);
+                    max = max.max(point);
+                }
+                if shape == Plane {
+                    assert!(min.y.abs() < 1e-6 && max.y.abs() < 1e-6);
+                    min.y = -PLANE_THICKNESS / 2.;
+                    max.y = PLANE_THICKNESS / 2.;
+                }
+                assert!(
+                    min.abs_diff_eq(-half, 1e-5) && max.abs_diff_eq(half, 1e-5),
+                    "{shape:?}: {min} {max} {half}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn polygon_fans_do_not_bridge_rings() {

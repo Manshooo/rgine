@@ -5,6 +5,8 @@
 
 mod backend;
 mod kinematic;
+mod primitive;
+pub use primitive::{PLANE_THICKNESS, primitive_collider};
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -162,6 +164,19 @@ pub enum ColliderShape {
     },
 }
 
+impl ColliderShape {
+    fn dimensions(self) -> Vec3 {
+        match self {
+            ColliderShape::Cuboid(half_extents) => half_extents,
+            ColliderShape::Sphere(radius) => Vec3::splat(radius),
+            ColliderShape::CylinderY {
+                half_height,
+                radius,
+            } => Vec3::new(radius, half_height, radius),
+        }
+    }
+}
+
 /// Construction data for one collider. Remove and reinsert to rebuild it.
 #[derive(Component, Debug, Clone, Copy)]
 #[component(on_add = physics_added, on_remove = collider_removed)]
@@ -184,14 +199,7 @@ impl Collider {
     #[must_use]
     pub fn new(shape: ColliderShape, pose: PhysicsPose, sensor: bool) -> Self {
         pose.assert_valid();
-        let dimensions = match shape {
-            ColliderShape::Cuboid(half_extents) => half_extents,
-            ColliderShape::Sphere(radius) => Vec3::splat(radius),
-            ColliderShape::CylinderY {
-                half_height,
-                radius,
-            } => Vec3::new(radius, half_height, radius),
-        };
+        let dimensions = shape.dimensions();
         assert!(
             dimensions.is_finite() && dimensions.min_element() > 0.0,
             "collider dimensions must be finite and positive"

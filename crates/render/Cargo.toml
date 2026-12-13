@@ -10,6 +10,7 @@ repository.workspace = true
 shader-reload = []
 
 [dependencies]
+engine-scene.workspace = true
 engine-asset.workspace = true
 engine-core.workspace = true
 engine-platform.workspace = true
@@ -20,5 +21,6 @@ half = "2.7"
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "parking_lot", "dx12", "metal", "gles", "vulkan", "wgsl"] }
 
 [dev-dependencies]
+engine-physics.workspace = true
 tempfile = "3"
 wgpu = { version = "30.0.2", default-features = false, features = ["noop"] }
