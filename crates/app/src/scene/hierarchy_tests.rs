@@ -182,7 +182,10 @@ fn spatial_reparent_uses_live_poses_and_rejects_lossy_or_cyclic_edits_atomically
         * Mat4::from_rotation_z(0.4)
         * Mat4::from_scale(Vec3::new(-1., 0., 2.));
     for parent in [Some(other), None, Some(root)] {
+        let previous = *world.get::<WorldTransform>(child).unwrap();
         reparent(&mut world, child, parent, KeepWorld).unwrap();
+        assert_eq!(world.relation_targets::<ChildOf>(child).next(), parent);
+        assert_eq!(*world.get::<WorldTransform>(child).unwrap(), previous);
         publish_transforms(&mut world);
         verify(&world);
         let pose = world.get::<WorldTransform>(child).unwrap();
@@ -213,10 +216,54 @@ fn spatial_reparent_uses_live_poses_and_rejects_lossy_or_cyclic_edits_atomically
     );
     assert_eq!(world.relation_targets::<ChildOf>(root).next(), None);
     verify(&world);
-    for parent in [None, Some(other)] {
+    for parent in [None, Some(other), Some(root)] {
         reparent(&mut world, child, parent, KeepLocal).unwrap();
+        assert_eq!(world.relation_targets::<ChildOf>(child).next(), parent);
         publish_transforms(&mut world);
         assert_eq!(*world.get::<LocalTransform>(child).unwrap(), before);
+        verify(&world);
+    }
+}
+
+#[test]
+fn keep_world_rejects_a_cycle_and_inherited_singularity_without_moving_the_branch() {
+    use ReparentPolicy::KeepWorld;
+    let mut world = World::new();
+    let root = spawn(&mut world, local(Vec3::X), None);
+    let pose = local(Vec3::Y);
+    let child = spawn(&mut world, pose, Some(root));
+    let leaf = spawn(&mut world, local(Vec3::Z), Some(child));
+    let collapsed = spawn(
+        &mut world,
+        LocalTransform {
+            rotation: Quat::from_rotation_y(0.7),
+            scale: Vec3::new(0., 1., 2.),
+            ..Default::default()
+        },
+        None,
+    );
+    let target = spawn(
+        &mut world,
+        LocalTransform {
+            rotation: Quat::from_rotation_x(0.3) * Quat::from_rotation_z(0.4),
+            ..Default::default()
+        },
+        Some(collapsed),
+    );
+    publish_transforms(&mut world);
+    let before = *world.get::<WorldTransform>(leaf).unwrap();
+    for (parent, error) in [
+        (leaf, ReparentError::Relation(RelationError::Cycle)),
+        (target, ReparentError::SingularParent),
+    ] {
+        assert_eq!(
+            reparent(&mut world, child, Some(parent), KeepWorld),
+            Err(error)
+        );
+        assert_eq!(world.relation_targets::<ChildOf>(child).next(), Some(root));
+        assert_eq!(*world.get::<LocalTransform>(child).unwrap(), pose);
+        publish_transforms(&mut world);
+        assert_eq!(*world.get::<WorldTransform>(leaf).unwrap(), before);
         verify(&world);
     }
 }
@@ -292,6 +339,91 @@ fn discontinuities_snap_only_the_changed_branch() {
             .x,
         5.5
     );
+}
+
+#[test]
+fn deferred_handoff_preserves_the_carried_camera_between_catch_up_steps() {
+    use ReparentPolicy::KeepWorld;
+    let step = Duration::from_millis(10);
+    let mut app = App::new().with_fixed_step(FixedStep::new(step, NonZeroU32::new(2).unwrap()));
+    let world = app.world_mut();
+    let robot = spawn(world, local(Vec3::ZERO), None);
+    let building = spawn(world, local(Vec3::ZERO), None);
+    let cargo = spawn(world, local(Vec3::X), Some(robot));
+    let camera = spawn(world, local(Vec3::Z), Some(cargo));
+    world.insert(camera, Camera::default()).unwrap();
+
+    let turn = Quat::from_rotation_y(0.6);
+    let tilt = Quat::from_rotation_x(0.3);
+    let scale = Vec3::new(-1., 2., 3.);
+    let expected = Mat4::from_rotation_translation(turn, Vec3::X * 3.)
+        * Mat4::from_scale_rotation_translation(scale, tilt, Vec3::Y);
+    let eye = expected * Mat4::from_translation(Vec3::Z);
+    let view = Mat4::from_rotation_translation(turn * tilt, eye.w_axis.truncate()).inverse();
+    let check_handoff = move |world: &World, parent| {
+        assert!(!world.contains(robot));
+        assert_eq!(world.relation_targets::<ChildOf>(cargo).next(), parent);
+        assert_eq!(
+            world.relation_targets::<ChildOf>(camera).next(),
+            Some(cargo)
+        );
+        verify(world);
+        for alpha in [0., 0.5, 1.] {
+            let object = presentation_pose(world, cargo, alpha).unwrap();
+            assert!(object.matrix.abs_diff_eq(expected, 1e-5));
+            let pose = presentation_pose(world, camera, alpha).unwrap();
+            assert!(pose.matrix.abs_diff_eq(eye, 1e-5));
+            assert!(pose.orientation.dot(turn * tilt).abs() > 0.99999);
+            assert!(
+                snapshot(world, alpha)
+                    .camera
+                    .unwrap()
+                    .view
+                    .abs_diff_eq(view, 1e-5)
+            );
+        }
+    };
+
+    app.add_system(move |world, commands, step, _| {
+        if step.index() == 1 {
+            let previous = *world.get::<WorldTransform>(cargo).unwrap();
+            commands.insert(
+                robot,
+                LocalTransform {
+                    rotation: turn,
+                    ..local(Vec3::X * 3.)
+                },
+            );
+            commands.insert(
+                cargo,
+                LocalTransform {
+                    rotation: tilt,
+                    scale,
+                    ..local(Vec3::Y)
+                },
+            );
+            commands.insert(
+                building,
+                LocalTransform {
+                    rotation: Quat::from_rotation_z(0.4),
+                    ..local(Vec3::Z * 2.)
+                },
+            );
+            commands.edit(cargo, move |world, id| {
+                reparent(world, id, Some(building), KeepWorld).unwrap();
+                assert_eq!(*world.get::<WorldTransform>(id).unwrap(), previous);
+            });
+            commands.despawn(robot);
+        } else {
+            check_handoff(world, Some(building));
+            commands.edit(cargo, |world, id| {
+                reparent(world, id, None, KeepWorld).unwrap()
+            });
+        }
+    });
+    let mut sim = app.into_simulation();
+    assert_eq!(sim.advance(step * 2), 2);
+    check_handoff(sim.world(), None);
 }
 
 #[test]

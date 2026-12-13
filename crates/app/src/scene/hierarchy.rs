@@ -245,7 +245,7 @@ impl std::fmt::Display for ReparentError {
 
 impl std::error::Error for ReparentError {}
 
-fn live_pose(world: &World, mut id: Entity) -> PresentationPose {
+fn live_chain(world: &World, mut id: Entity) -> Vec<LocalTransform> {
     let mut chain = Vec::new();
     while let Some(local) = world.get::<LocalTransform>(id) {
         chain.push(*local);
@@ -254,6 +254,10 @@ fn live_pose(world: &World, mut id: Entity) -> PresentationPose {
         };
         id = parent;
     }
+    chain
+}
+
+fn compose_chain(chain: Vec<LocalTransform>) -> PresentationPose {
     chain
         .into_iter()
         .rev()
@@ -271,9 +275,20 @@ fn matches_matrix(actual: Mat4, expected: Mat4) -> bool {
 }
 
 fn relative_pose(
-    base: PresentationPose,
-    child: PresentationPose,
+    world: &World,
+    child: Entity,
+    parent: Option<Entity>,
 ) -> Result<LocalTransform, ReparentError> {
+    let chain = parent.map(|id| live_chain(world, id)).unwrap_or_default();
+    // A rotated product can round a zero determinant away from zero.
+    // Only the new parent chain needs to be invertible.
+    if chain
+        .iter()
+        .any(|local| local.scale.cmpeq(Vec3::ZERO).any())
+    {
+        return Err(ReparentError::SingularParent);
+    }
+    let base = compose_chain(chain);
     if base.matrix.determinant() == 0.0 {
         return Err(ReparentError::SingularParent);
     }
@@ -281,6 +296,7 @@ fn relative_pose(
     if !inverse.is_finite() {
         return Err(ReparentError::SingularParent);
     }
+    let child = compose_chain(live_chain(world, child));
     let matrix = inverse * child.matrix;
     // Orientation fixes the basis. Removing it leaves only signed diagonal scale
     // for a representable TRS, including mirrored and collapsed child axes.
@@ -298,7 +314,13 @@ fn relative_pose(
     Ok(local)
 }
 
-/// Reparent or detach using live inputs, including unpublished edits. Publish after the batch.
+/// Reparent or detach using live inputs, including unpublished edits.
+///
+/// A successful edit changes the edge and local pose immediately. Systems can
+/// defer the whole operation with [`engine_ecs::Commands::edit`] so it sees
+/// preceding queued edits. The app publishes [`WorldTransform`] at the end of
+/// each fixed step, before the next catch-up step. On a bare world call
+/// [`publish_transforms`] once after the batch.
 pub fn reparent(
     world: &mut World,
     child: Entity,
@@ -319,10 +341,7 @@ pub fn reparent(
     }
     let replacement = match policy {
         ReparentPolicy::KeepLocal => None,
-        ReparentPolicy::KeepWorld => Some(relative_pose(
-            parent.map(|id| live_pose(world, id)).unwrap_or_default(),
-            live_pose(world, child),
-        )?),
+        ReparentPolicy::KeepWorld => Some(relative_pose(world, child, parent)?),
     };
     if let Some(id) = parent {
         world
