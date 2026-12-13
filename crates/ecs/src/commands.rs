@@ -50,6 +50,24 @@ impl Commands {
         self.queue.push(Command::Despawn(entity));
     }
 
+    /// Queues a custom edit that needs the world as it stands after earlier commands.
+    /// The callback runs at the stage boundary only if the entity is still alive.
+    /// It must validate any other handles it captures.
+    pub fn edit(
+        &mut self,
+        entity: Entity,
+        edit: impl FnOnce(&mut World, Entity) + Send + Sync + 'static,
+    ) {
+        self.queue.push(Command::Edit(
+            Target::Existing(entity),
+            Box::new(move |world, entity| {
+                if world.contains(entity) {
+                    edit(world, entity);
+                }
+            }),
+        ));
+    }
+
     /// Queues a component insertion, replacing any existing value of its type.
     pub fn insert<T: Component>(&mut self, entity: Entity, component: T) {
         self.queue_insert(Target::Existing(entity), component);

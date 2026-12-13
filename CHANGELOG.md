@@ -7,6 +7,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- Systems can queue a spatial handoff with `Commands::edit` and `scene::reparent`. `KeepWorld` preserves the mesh transform and camera orientation using earlier queued edits, and rejects a collapsed ancestor of the new parent (#222).
 - Linked game scenes share a tracked source loader across builds and hot reload. Rejected edits identify the source node and placement. Cooked scenes can mix game data with four built-in primitive shapes (#165, #167, #168, #223).
 - [Runtime hierarchies](docs/adr/0037-runtime-transform-hierarchies.md) publish world poses from parent-relative transforms. Meshes and cameras interpolate between fixed updates, and an optional damped camera follows a target at display cadence (#166, #186, #187, #169).
 - Rigid glTF instances can play independent transform clips and camera shots on game time, handing control to a moving destination once. The [Windows orbital fixture](docs/adr/0053-orbital-transitions.md) checks two-region saves and measures frame, update and switch costs (#146–149).

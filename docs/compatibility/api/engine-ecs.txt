@@ -72,6 +72,7 @@ impl engine_ecs::Commands
 pub fn engine_ecs::Commands::add_relation<R: engine_ecs::Relation>(&mut self, engine_ecs::Entity, engine_ecs::Entity)
 pub fn engine_ecs::Commands::apply(&mut self, &mut engine_ecs::World)
 pub fn engine_ecs::Commands::despawn(&mut self, engine_ecs::Entity)
+pub fn engine_ecs::Commands::edit(&mut self, engine_ecs::Entity, impl core::ops::function::FnOnce(&mut engine_ecs::World, engine_ecs::Entity) + core::marker::Send + core::marker::Sync + 'static)
 pub fn engine_ecs::Commands::insert<T: engine_ecs::Component>(&mut self, engine_ecs::Entity, T)
 pub fn engine_ecs::Commands::remove<T: engine_ecs::Component>(&mut self, engine_ecs::Entity)
 pub fn engine_ecs::Commands::remove_relation<R: engine_ecs::Relation>(&mut self, engine_ecs::Entity, engine_ecs::Entity)

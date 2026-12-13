@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-02
-- Milestone: [Post-MVP 5](https://github.com/Manshooo/rgine/milestone/14), #166, #186, #187, #169
+- Milestone: [Post-MVP 5](https://github.com/Manshooo/rgine/milestone/14), #166, #186, #187, #169, #222
 - Updated: 2026-12-13
 
 ## Context
@@ -38,9 +38,9 @@ can produce shear. Also accumulate a unit world orientation in the same
 traversal as `parent_orientation * local_rotation`, starting at identity.
 This gives cameras a rigid orientation even under mirrored or zero scale.
 
-Use `scene::reparent(world, child, parent, policy)` with an optional parent
-and `ReparentPolicy::KeepLocal` or `ReparentPolicy::KeepWorld`. KeepLocal changes the edge
-while retaining the local pose. KeepWorld
+Use `scene::reparent(world, child, parent, policy)` with `Some(parent)` to
+attach or change parents and `None` to detach. `ReparentPolicy::KeepLocal`
+changes the edge while retaining the local pose. `ReparentPolicy::KeepWorld`
 computes the child's new local matrix as inverse(new parent world) * old child
 world, using identity for a spatial root. Evaluate both poses from the current
 local inputs and edges at the time the operation is applied. Choose the local
@@ -49,9 +49,9 @@ recomposition reproduces the required matrix within
 `1e-5 * max(1, abs(expected))` per element in local and world space.
 If the parent is singular or no such local TRS exists (for example due to
 shear), return an error before changing the edge or local pose. Commit both
-changes together. Direct edits to ChildOf keep their existing KeepLocal semantics.
-Removing the edge or
-despawning the parent makes its surviving local children spatial roots.
+changes together. Direct edits to `ChildOf` keep their existing KeepLocal semantics.
+Removing the edge directly or despawning the parent makes its surviving
+local children spatial roots.
 Removing only the parent's local pose has the same spatial effect and leaves
 the edges intact. Descendants compose from the new root in each case.
 The existing single-parent and cycle checks on `ChildOf` govern all edits.
@@ -64,6 +64,25 @@ or scene snapshot can read the world. It repeats the pass at the end of
 completed physics writeback. Systems within a step read the last published
 poses. Edits made during that step become visible together at its end,
 including between two catch-up steps in the same frame.
+
+For a handoff in a system, queue the whole operation after the pose edits
+that should contribute to it. For example, if the robot moves before it
+hands an object to a building, use the robot's updated local pose.
+
+```rust
+commands.insert(robot, next_robot_pose);
+commands.edit(cargo, move |world, child| {
+    if let Err(error) = scene::reparent(world, child, Some(building), scene::ReparentPolicy::KeepWorld) {
+        eprintln!("Handoff failed, keeping the previous parent. {error}");
+    }
+});
+```
+
+At the stage boundary the callback sees earlier queued changes. It is
+skipped if the cargo has already despawned. A successful call updates the
+edge and local pose together, so later commands can use them immediately.
+The carried subtree keeps its previous `WorldTransform` until the end of the
+step, then snaps to the new published poses at every interpolation fraction.
 
 Use the same propagation operation after a successful scene refresh, before
 the next system read or extraction, even on a frame with zero fixed steps.

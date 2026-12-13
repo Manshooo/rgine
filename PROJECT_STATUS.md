@@ -1,7 +1,7 @@
 # Project status
 **Date**: 2026-12-13
 **Milestone**: Post-MVP 6 - Scene authoring and linked prefabs
-**Version**: 0.1.7-dev
+**Version**: 0.1.8-dev
 
 ## Phase 0 exit
 Both criteria hold:
@@ -159,8 +159,9 @@ per developed planet.
 ## Post-MVP 5
 
 A compiled hierarchy now drives meshes and cameras from local poses. The
-headless fixtures verify arc interpolation, reparenting, refresh, teleport
-and damped tracking at two display rates. [ADR 0037](docs/adr/0037-runtime-transform-hierarchies.md)
+headless fixtures verify arc interpolation, reparenting a camera subtree
+between catch-up steps, refresh, teleport and damped tracking at two display
+rates. [ADR 0037](docs/adr/0037-runtime-transform-hierarchies.md)
 records the contract and release timings for the chain, forest and colony.
 
 ## Post-MVP 6

@@ -63,6 +63,10 @@ fn commands_apply_in_recording_order() {
         let entity = world.spawn_empty();
         let mut commands = Commands::default();
         commands.insert(entity, Position(10));
+        commands.edit(entity, |world, id| {
+            assert_eq!(world.get::<Position>(id).unwrap().0, 10);
+            world.insert(id, Selected).unwrap();
+        });
         commands.remove::<Position>(entity);
         commands.insert(entity, Position(20));
         commands.spawn_empty().insert(Position(30)).insert(Selected);
@@ -72,6 +76,7 @@ fn commands_apply_in_recording_order() {
         let rows = positions(&world);
         assert_eq!(rows.len(), 3);
         assert_eq!(rows[0], (entity, 20));
+        assert!(world.get::<Selected>(entity).is_some());
         assert_eq!(rows[1].1, 30);
         assert_eq!(rows[2].1, 40);
         assert!(world.get::<Selected>(rows[1].0).is_some());
@@ -91,6 +96,7 @@ fn commands_for_a_despawned_entity_cannot_touch_its_reused_slot() {
     let mut commands = Commands::default();
     commands.despawn(old);
     commands.spawn_empty().insert(Position(2));
+    commands.edit(old, |_, _| panic!("edit ran on a stale handle"));
     commands.remove::<Position>(old);
     commands.insert(old, Position(3));
     commands.despawn(old);
