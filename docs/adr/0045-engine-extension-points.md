@@ -64,8 +64,23 @@ configuration and the implementations selected for engine subsystems. The
 project editor reads and edits that same manifest. It should be able to
 select an ECS implementation once the engine defines the shared ECS behavior
 that scenes and systems depend on. Migration from the current `project.ron`
-and how plugin code becomes available to the game are decisions for that
-iteration.
+and registration of linked providers are tracked in
+[#226](https://github.com/Manshooo/rgine/issues/226).
+
+### Native runtime dependencies
+
+[Post-MVP 8](https://github.com/Manshooo/rgine/milestone/17) covers DLLs used
+by linked Rust plugins. The Windows loader resolves direct imports before
+the game can read its settings. The build determines which files must be
+present and the settings determine which provider starts. Verify staging
+with a small test library in [#260](https://github.com/Manshooo/rgine/issues/260).
+Loading arbitrary Rust plugins from DLLs or replacing code during Play
+remains outside this work.
+
+[Post-MVP 8.1](https://github.com/Manshooo/rgine/milestone/24) exercises that
+contract with the [byProd bindings](https://github.com/MadrigalGames/byProdResources/pull/4).
+With direct imports, the combined game needs `byProd.dll` even when Kira
+is selected. The default Kira-only build has no such dependency.
 
 ## First verification
 
