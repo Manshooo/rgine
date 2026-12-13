@@ -19,9 +19,19 @@ pub struct MeshKey {
     index: usize,
 }
 
+/// Native mesh constructors cached independently by each registry.
+#[derive(Clone, Copy, Debug)]
+pub enum BuiltinMesh {
+    Cube,
+    Plane,
+    Cylinder,
+    Sphere,
+}
+
 /// Retains the CPU geometry needed to upload meshes to a fresh GPU device.
 pub struct MeshRegistry {
     id: u64,
+    builtins: [Option<MeshKey>; 4],
     meshes: Vec<Mesh>,
     textures: Vec<Texture>,
     environment: Option<SpecularEnvironment>,
@@ -32,6 +42,7 @@ impl Default for MeshRegistry {
     fn default() -> Self {
         Self {
             id: NEXT_REGISTRY.fetch_add(1, Ordering::Relaxed),
+            builtins: [None; 4],
             meshes: Vec::new(),
             textures: Vec::new(),
             environment: None,
@@ -41,6 +52,21 @@ impl Default for MeshRegistry {
 }
 
 impl MeshRegistry {
+    /// Lazily insert one shared copy of the requested geometry.
+    pub fn builtin(&mut self, shape: BuiltinMesh) -> MeshKey {
+        if let Some(key) = self.builtins[shape as usize] {
+            return key;
+        }
+        let key = self.insert(match shape {
+            BuiltinMesh::Cube => Mesh::cube(),
+            BuiltinMesh::Plane => Mesh::plane(),
+            BuiltinMesh::Cylinder => Mesh::cylinder(),
+            BuiltinMesh::Sphere => Mesh::sphere(),
+        });
+        self.builtins[shape as usize] = Some(key);
+        key
+    }
+
     /// Sets the scene's prefiltered reflection map or restores default ambient lighting.
     pub fn set_specular_environment(&mut self, environment: Option<SpecularEnvironment>) {
         self.environment = environment;

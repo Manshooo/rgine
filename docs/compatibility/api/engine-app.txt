@@ -78,6 +78,20 @@ impl core::marker::UnsafeUnpin for engine_app::game_files::GameFiles
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::game_files::GameFiles
 impl core::panic::unwind_safe::UnwindSafe for engine_app::game_files::GameFiles
 pub mod engine_app::hot_reload
+pub struct engine_app::hot_reload::LiveScene<'a, T>
+impl<'a, T> engine_app::hot_reload::LiveScene<'a, T>
+pub fn engine_app::hot_reload::LiveScene<'a, T>::entity(&self, &engine_ecs::world::World, engine_scene::truth::ObjectId) -> core::option::Option<engine_ecs::entity::Entity>
+pub fn engine_app::hot_reload::LiveScene<'a, T>::load(&mut engine_ecs::world::World, &'a engine_core::reflection::TypeRegistry, impl core::convert::Into<std::path::PathBuf>, impl core::ops::function::FnMut(uuid::Uuid, &mut engine_asset::sources::SourceFiles) -> std::io::error::Result<core::option::Option<std::path::PathBuf>> + 'a, impl core::ops::function::FnMut(engine_scene::truth::ObjectId, &engine_scene::truth::TruthObject, &engine_scene::compiler::SceneReferences<'_>) -> core::result::Result<T, engine_app::hot_reload::SceneIssue> + 'a, impl core::ops::function::FnMut(&mut engine_scene::incremental::SceneEntityCommands<'_>, &T, &engine_scene::compiled::SceneEntities<'_>) -> core::result::Result<(), engine_app::hot_reload::SceneIssue> + 'a) -> std::io::error::Result<Self>
+pub fn engine_app::hot_reload::LiveScene<'a, T>::object(&self, &engine_ecs::world::World, engine_ecs::entity::Entity) -> core::option::Option<engine_scene::truth::ObjectId>
+pub fn engine_app::hot_reload::LiveScene<'a, T>::poll(&mut self, &mut engine_ecs::world::World) -> std::io::error::Result<bool>
+pub fn engine_app::hot_reload::LiveScene<'a, T>::refresh_if_changed(&mut self, &mut engine_ecs::world::World) -> std::io::error::Result<bool>
+impl<'a, T> core::marker::Freeze for engine_app::hot_reload::LiveScene<'a, T>
+impl<'a, T> !core::marker::Send for engine_app::hot_reload::LiveScene<'a, T>
+impl<'a, T> !core::marker::Sync for engine_app::hot_reload::LiveScene<'a, T>
+impl<'a, T> core::marker::Unpin for engine_app::hot_reload::LiveScene<'a, T>
+impl<'a, T> core::marker::UnsafeUnpin for engine_app::hot_reload::LiveScene<'a, T>
+impl<'a, T> !core::panic::unwind_safe::RefUnwindSafe for engine_app::hot_reload::LiveScene<'a, T>
+impl<'a, T> !core::panic::unwind_safe::UnwindSafe for engine_app::hot_reload::LiveScene<'a, T>
 pub struct engine_app::hot_reload::PropScene<'registry>
 impl<'registry> engine_app::hot_reload::PropScene<'registry>
 pub fn engine_app::hot_reload::PropScene<'registry>::load(&mut self, &mut engine_ecs::world::World, &mut engine_render::scene::MeshRegistry) -> std::io::error::Result<()>
@@ -101,6 +115,23 @@ impl<T> core::marker::Unpin for engine_app::hot_reload::RonReload<T>
 impl<T> core::marker::UnsafeUnpin for engine_app::hot_reload::RonReload<T>
 impl<T> core::panic::unwind_safe::RefUnwindSafe for engine_app::hot_reload::RonReload<T>
 impl<T> core::panic::unwind_safe::UnwindSafe for engine_app::hot_reload::RonReload<T>
+pub struct engine_app::hot_reload::SceneIssue
+impl engine_app::hot_reload::SceneIssue
+pub fn engine_app::hot_reload::SceneIssue::field(impl core::convert::Into<alloc::string::String>, impl core::fmt::Display) -> Self
+pub fn engine_app::hot_reload::SceneIssue::node(impl core::fmt::Display) -> Self
+impl core::convert::From<engine_scene::primitive::authoring::PrimitiveError> for engine_app::hot_reload::SceneIssue
+pub fn engine_app::hot_reload::SceneIssue::from(engine_scene::primitive::authoring::PrimitiveError) -> Self
+impl core::fmt::Debug for engine_app::hot_reload::SceneIssue
+pub fn engine_app::hot_reload::SceneIssue::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_app::hot_reload::SceneIssue
+pub fn engine_app::hot_reload::SceneIssue::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for engine_app::hot_reload::SceneIssue
+impl core::marker::Send for engine_app::hot_reload::SceneIssue
+impl core::marker::Sync for engine_app::hot_reload::SceneIssue
+impl core::marker::Unpin for engine_app::hot_reload::SceneIssue
+impl core::marker::UnsafeUnpin for engine_app::hot_reload::SceneIssue
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::hot_reload::SceneIssue
+impl core::panic::unwind_safe::UnwindSafe for engine_app::hot_reload::SceneIssue
 pub struct engine_app::hot_reload::UiDocument
 pub engine_app::hot_reload::UiDocument::styles: engine_ui::style::StyleSheet
 pub engine_app::hot_reload::UiDocument::tree: engine_ui::layout::WidgetTree
@@ -587,7 +618,9 @@ impl core::marker::Unpin for engine_app::scene::WorldTransform
 impl core::marker::UnsafeUnpin for engine_app::scene::WorldTransform
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::WorldTransform
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::WorldTransform
+pub fn engine_app::scene::install_primitive(&mut engine_ecs::world::World, engine_ecs::entity::Entity, &mut engine_render::scene::MeshRegistry, &engine_scene::primitive::PrimitiveSpawn) -> bool
 pub fn engine_app::scene::presentation_pose(&engine_ecs::world::World, engine_ecs::entity::Entity, f32) -> core::option::Option<engine_app::scene::PresentationPose>
+pub fn engine_app::scene::primitive_components(&mut engine_render::scene::MeshRegistry, &engine_scene::primitive::PrimitiveSpawn) -> (engine_app::scene::LocalTransform, engine_app::scene::Renderable)
 pub fn engine_app::scene::publish_transforms(&mut engine_ecs::world::World) -> usize
 pub fn engine_app::scene::reparent(&mut engine_ecs::world::World, engine_ecs::entity::Entity, core::option::Option<engine_ecs::entity::Entity>, engine_app::scene::ReparentPolicy) -> core::result::Result<(), engine_app::scene::ReparentError>
 pub mod engine_app::surface

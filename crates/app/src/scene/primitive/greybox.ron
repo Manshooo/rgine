@@ -1,0 +1,19 @@
+(
+    schema_version: 1,
+    nodes: [
+        (parent: None, data: Root((-3.0, 0.0, 0.0))),
+        (parent: None, data: Root((3.0, 0.0, 0.0))),
+        (parent: Some(1), data: Primitive((
+            shape: Cylinder, translation: (0.0, 2.0, 0.0),
+            rotation: (0.0, 0.0, 1.0, 0.0), scale: (1.0, 2.0, 1.0),
+            tint: (0.0, 0.5, 1.0, 0.25),
+        ))),
+        (parent: Some(0), data: Primitive((
+            shape: Cylinder, translation: (0.0, 2.0, 0.0),
+            rotation: (0.0, 0.0, 1.0, 0.0), scale: (1.0, 2.0, 1.0),
+            tint: (1.0, 0.25, 0.0, 1.0),
+        ))),
+        (parent: Some(0), data: Marker(42)),
+        (parent: Some(1), data: Marker(42)),
+    ],
+)

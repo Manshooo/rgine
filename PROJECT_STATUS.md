@@ -1,7 +1,7 @@
 # Project status
 **Date**: 2026-12-13
-**Milestone**: Post-MVP 5 - Runtime transforms and presentation
-**Version**: 0.1.6-dev
+**Milestone**: Post-MVP 6 - Scene authoring and linked prefabs
+**Version**: 0.1.7-dev
 
 ## Phase 0 exit
 Both criteria hold:
@@ -162,3 +162,12 @@ A compiled hierarchy now drives meshes and cameras from local poses. The
 headless fixtures verify arc interpolation, reparenting, refresh, teleport
 and damped tracking at two display rates. [ADR 0037](docs/adr/0037-runtime-transform-hierarchies.md)
 records the contract and release timings for the chain, forest and colony.
+
+## Post-MVP 6
+
+The platformer build and live game scenes share a tracked prefab loader.
+Headless tests edit two placements, trace invalid fields to the source or
+override, and preserve entity handles and runtime damage through hierarchy
+changes. A separate runtime-only build extracts two tinted primitives and
+their game markers from the same cooked fixture. See the [scene workflow](docs/adr/0039-linked-prefab-game-scene-reload.md)
+and [primitive contract](docs/adr/0038-authored-primitive-nodes.md).

@@ -72,7 +72,34 @@ local pose. Inherited poses depend on
 [ADR 0037](0037-runtime-transform-hierarchies.md) and
 [#166](https://github.com/Manshooo/rgine/issues/166).
 
+## Calling the API
+
+In the build tool, keep the key returned by `register_primitives(&mut registry)`.
+After [resolving linked sources](0039-linked-prefab-game-scene-reload.md#using-the-loader),
+dispatch on `node.type_key()`. For the primitive key, call
+`lower_primitive(id, node)` and wrap the result in the game's spawn enum.
+`PrimitiveError` exposes the resolved ID, field and reason. It converts to
+`SceneIssue` for live diagnostics. Other keys go to the game's own lowerer.
+
+In the game, set `default-features = false` for `engine-scene` and enable
+only `primitives` for `engine-app` when no other app feature is needed.
+Deserialize `CompiledScene<Spawn>`. In the primitive arm of the instantiation
+callback, call `install_primitive(world, entity, &mut meshes, spawn)`. Use
+that same registry to run the scene. The helper returns false for a stale
+handle. To assemble components separately, use `primitive_components`.
+The [mixed scene test](../../crates/app/src/scene/primitive/tests.rs)
+shows both callbacks and checks the cooked file against the authoring output.
+
 ## Verification
+
+Run the last command separately so Cargo cannot unify the runtime build
+with a workspace member that enables authoring.
+
+```sh
+cargo test -p engine-scene --test primitives
+cargo test -p engine-app --features hot-reload --lib scene::primitive
+cargo test -p engine-app --no-default-features --features primitives --lib scene::primitive
+```
 
 - Cook a prefab with a translated game-defined root, a primitive child and
   a game marker sibling. Place it twice and override one child's tint.

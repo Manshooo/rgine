@@ -106,7 +106,12 @@ jobs:
       - name: Verify supported migrations and round-trips
         run: |
           cargo test --locked -p engine-cli --test project_migrate
-          cargo test --locked -p engine-scene --test persistence --test compiled_scene
+          cargo test --locked -p engine-scene --test persistence --test compiled_scene --test prefabs --test primitives
+      - name: Check linked scene reload and runtime-only primitives
+        run: |
+          cargo test --locked -p engine-app --features hot-reload --test linked_prefabs
+          cargo test --locked -p engine-app --features hot-reload --lib scene::primitive
+          cargo test --locked -p engine-app --no-default-features --features primitives --lib scene::primitive
 
   rust-api-compatibility:
     runs-on: windows-latest

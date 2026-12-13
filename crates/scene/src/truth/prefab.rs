@@ -16,6 +16,9 @@ use super::{Change, ObjectId, PropertyValue, SceneTypeName, Truth, TruthError, T
 
 const PLACEMENT: &str = "placement";
 
+mod sources;
+pub use sources::{ResolvedScene, SceneOrigin, load_scene};
+
 #[derive(Reflect)]
 struct PrefabNode {
     #[allow(dead_code)]
@@ -258,17 +261,8 @@ impl<'registry> Truth<'registry> {
     where
         'registry: 'source,
     {
-        let mut resolved = Self {
-            objects: self.objects.clone(),
-            ..Self::new(self.registry)
-        };
-        let Some(prefab_type) = self.prefab_type() else {
-            return Ok(resolved);
-        };
-        for (id, placement) in self
-            .objects()
-            .filter(|(_, object)| object.type_key == prefab_type)
-        {
+        let mut resolved = self.snapshot();
+        for (id, placement) in self.placements() {
             let prefab = self.prefab(id)?;
             let source = lookup(prefab.asset).ok_or(PrefabError::MissingAsset {
                 instance: id,
@@ -279,11 +273,21 @@ impl<'registry> Truth<'registry> {
         Ok(resolved)
     }
 
-    pub(crate) fn first_prefab(&self) -> Option<ObjectId> {
-        let prefab_type = self.prefab_type()?;
+    fn snapshot(&self) -> Self {
+        Self {
+            objects: self.objects.clone(),
+            ..Self::new(self.registry)
+        }
+    }
+
+    fn placements(&self) -> impl Iterator<Item = (ObjectId, &TruthObject)> {
+        let prefab_type = self.prefab_type();
         self.objects()
-            .find(|(_, object)| object.type_key == prefab_type)
-            .map(|(id, _)| id)
+            .filter(move |(_, object)| Some(object.type_key) == prefab_type)
+    }
+
+    pub(crate) fn first_prefab(&self) -> Option<ObjectId> {
+        self.placements().next().map(|(id, _)| id)
     }
 
     fn prefab_type(&self) -> Option<TypeKey> {
@@ -304,7 +308,7 @@ impl<'registry> Truth<'registry> {
         placement: &TruthObject,
         prefab: &PrefabInstance,
         source: &Truth<'registry>,
-    ) -> Result<(), PrefabError> {
+    ) -> Result<BTreeMap<ObjectId, ObjectId>, PrefabError> {
         if !ptr::eq(self.registry, source.registry) {
             return Err(PrefabError::RegistryMismatch(id));
         }
@@ -365,7 +369,7 @@ impl<'registry> Truth<'registry> {
                 },
             );
         }
-        Ok(())
+        Ok(remap)
     }
 }
 
