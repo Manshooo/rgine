@@ -10,6 +10,7 @@ use engine_physics::primitive_collider;
 use engine_scene::{
     ObjectId, PrimitiveNode, Truth, TruthObject, lower_primitive, project::PlayPrimitive,
 };
+use std::{fs, path::PathBuf};
 
 pub fn is_primitive(truth: &Truth<'_>, node: &TruthObject) -> bool {
     truth
@@ -85,4 +86,47 @@ pub fn compile(
         world: world.to_cols_array_2d(),
         collider,
     })
+}
+
+pub struct Preferences {
+    path: Option<PathBuf>,
+    pub colliders: bool,
+}
+
+impl Preferences {
+    pub fn load() -> Self {
+        let root = std::env::var_os("APPDATA")
+            .or_else(|| std::env::var_os("XDG_CONFIG_HOME"))
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")));
+        Self::at(root.map(|dir| dir.join("rgine/editor/primitive-colliders.ron")))
+    }
+
+    pub fn at(path: Option<PathBuf>) -> Self {
+        let colliders = path
+            .as_ref()
+            .and_then(|path| fs::read_to_string(path).ok())
+            .and_then(|text| ron::from_str(&text).ok())
+            .unwrap_or(false);
+        Self { path, colliders }
+    }
+
+    pub fn toggle(&mut self) -> Result<(), String> {
+        let path = self
+            .path
+            .as_ref()
+            .ok_or("No editor configuration directory available")?;
+        let save = || -> std::io::Result<()> {
+            let dir = path.parent().unwrap();
+            fs::create_dir_all(dir)?;
+            use std::io::Write;
+            let mut file = tempfile::NamedTempFile::new_in(dir)?;
+            writeln!(file, "{}", !self.colliders)?;
+            file.persist(path)?;
+            Ok(())
+        };
+        save().map_err(|e| format!("{}: {e}", path.display()))?;
+        self.colliders = !self.colliders;
+        Ok(())
+    }
 }

@@ -21,6 +21,7 @@ pub(crate) enum Action {
     Systems,
     Section(Section),
     CreatePrimitive(engine_scene::PrimitiveShape),
+    ToggleColliders,
     Setting(Setting),
     Tool(&'static str),
     Place(AssetGuid),
@@ -128,6 +129,7 @@ impl Dialog {
 
 pub(crate) struct Hierarchy<'registry> {
     pub document: Document<'registry>,
+    pub preferences: crate::primitive::Preferences,
     pub notice: String,
     pub moving: Option<ObjectId>,
     pub dialog: Option<Dialog>,
@@ -150,6 +152,7 @@ impl<'registry> Hierarchy<'registry> {
     pub fn new(document: Document<'registry>) -> Self {
         Self {
             document,
+            preferences: crate::primitive::Preferences::load(),
             notice: String::new(),
             moving: None,
             dialog: None,
@@ -263,8 +266,10 @@ impl<'registry> Hierarchy<'registry> {
         self.notice.clear();
         let selected = self.document.selected;
         match action {
+            Action::ToggleColliders => self.preferences.toggle()?,
             Action::CreatePrimitive(shape) => {
-                self.document.add_primitive(shape, false)?;
+                self.document
+                    .add_primitive(shape, self.preferences.colliders)?;
                 self.panel = None;
                 self.inspector_offset = 0;
             }

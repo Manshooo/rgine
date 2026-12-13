@@ -1,6 +1,6 @@
 # Project status
 **Date**: 2026-12-13
-**Milestone**: Post-MVP 6 - Scene authoring and linked prefabs
+**Milestone**: Post-MVP 7 - Primitive colliders and editor creation
 **Version**: 0.1.11-dev
 
 ## Phase 0 exit
@@ -172,3 +172,13 @@ override, and preserve entity handles and runtime damage through hierarchy
 changes. A separate runtime-only build extracts two tinted primitives and
 their game markers from the same cooked fixture. See the [scene workflow](docs/adr/0039-linked-prefab-game-scene-reload.md)
 and [primitive contract](docs/adr/0038-authored-primitive-nodes.md).
+
+## Post-MVP 7
+
+[Primitive creation](apps/editor/README.md#create-a-primitive) supports all
+four shapes with an optional collider. Tests compare actual mesh vertices
+with [collision dimensions](docs/adr/0038-authored-primitive-nodes.md#optional-collision-geometry),
+round-trip the old box payload and exercise both editor settings under a
+transformed parent. Rejected shapes preserve Redo. A Windows racer run
+opened a saved scene containing eight primitives, reported physics contact,
+reloaded its UI and captured 120 frames.

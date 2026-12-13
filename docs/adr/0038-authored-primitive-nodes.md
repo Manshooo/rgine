@@ -131,7 +131,7 @@ fn standalone(shape: PrimitiveShape, world: Mat4) -> Result<Collider, &'static s
 ```
 
 Insert the returned component on the entity. For a rigid body created at
-the returned pose, pass PhysicsPose::default() as the collider offset.
+the returned pose, pass `PhysicsPose::default()` as the collider offset.
 Set the last helper argument to true for a sensor. Dimensions are already
 in world units. Never apply the transform scale a second time.
 
@@ -150,31 +150,56 @@ necessary to recover a proper rotation. The normalized basis must be
 orthogonal within 1e-5 and matching lengths use a relative tolerance of
 1e-5. Rotating under a nonuniform parent can introduce shear. Reject it,
 projective or non-finite matrices, collapsed axes, and half-lengths outside
-the positive normal f32 range before calling Collider::new. Visual-only
+the positive normal f32 range before calling `Collider::new`. Visual-only
 nodes retain the full affine matrix.
 
-The renderer test primitive_colliders_match_mesh_vertices projects every
+The renderer test `primitive_colliders_match_mesh_vertices` projects every
 mesh vertex into the collider frame for identity and scaled poses.
 
 ## Project Play snapshots
 
-PlayNode extends the version 1 compiled node payload. It retains the fields
-of ProjectNode and adds an optional primitive. Scenes without primitives
+`PlayNode` extends the version 1 compiled node payload. It retains the fields
+of `ProjectNode` and adds an optional primitive. Scenes without primitives
 omit this field on write. Existing custom hosts can continue to read their
 original payload. To display primitive nodes, deserialize
-CompiledScene<PlayNode> and handle PlayPrimitive first. Its world matrix
+`CompiledScene<PlayNode>` and handle `PlayPrimitive` first. Its world matrix
 uses four columns and already includes parent transforms. The native
-project_game host splits the rigid pose from the residual linear map for
+`project_game` host splits the rigid pose from the residual linear map for
 rendering. This preserves shear on visual-only nodes.
 
-A primitive's optional ProjectCollider stores a sensor flag and one of
+A primitive's optional `ProjectCollider` stores a sensor flag and one of
 Box { half_extents }, Sphere { radius } or CylinderY { half_height, radius }.
 The host checks this data against the shared helper before installing
-physics. Levels using NodeSystems.collider retain their original
-BoxCollider encoding. Read these half-extents directly in world units
+physics. Levels using `NodeSystems.collider` retain their original
+`BoxCollider` encoding. Read these half-extents directly in world units
 regardless of the visual scale. For a body the collider uses an identity
 offset. For standalone geometry it uses the world pose.
 
 These are additive changes under ADR 0005. No migration or rewrite of old
-files is needed. The fixture in crates/app/examples/project_game/legacy-box.ron
+files is needed. The fixture in `crates/app/examples/project_game/legacy-box.ron`
 exercises the older reader, a save and reopen, and a physics step.
+
+## Editor creation and persistence
+
+The editor uses the same reflected type and lowerer. Its inspector supports
+an optional name and project components. The editor requires an explicit
+shape so a damaged project reports the affected UUID. Game lowerers keep
+the original default cube. A missing `collider_sensor` property means visual
+only. False requests a solid and true requests a sensor. The game installer
+still creates only visual components.
+
+The [per-user preference](../../apps/editor/README.md#create-a-primitive)
+applies only to future creations. At creation the new local pose is identity.
+Validate the resolved parent transform before committing a collider request.
+Truth records the shape and optional sensor flag as one creation. Undo retains
+the full node for redo. Recompute dimensions for preview and snapshot export
+from the current transform, including edits after creation. Unsupported edits
+produce a diagnostic before Play.
+
+Run the following tests from the repository root.
+
+```sh
+cargo test --locked -p engine-physics -p engine-render --lib primitive
+cargo test --locked -p engine-editor primitive
+cargo test --locked -p engine-app --features physics --example `project_game`
+```

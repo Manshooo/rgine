@@ -121,10 +121,21 @@ the same ID. Edit local translation, XYZW quaternion, scale and linear RGBA
 tint in the inspector. Clear the selection to see the tint without the
 orange selection highlight. Save and reopen the scene normally.
 
-The editor writes an explicit shape on each rgine.primitive node. A missing
+**Add collider to new primitives** starts off. Turning it on adds a solid
+collider to each subsequent creation. Changing it leaves existing nodes
+and scene history unchanged. In the inspector, set **Collider sensor** to
+true for overlaps only, false for solid contact, or clear the field to
+remove collision. A rejected creation leaves the selection and Redo intact.
+
+The editor stores the preference as a RON boolean in
+`rgine/editor/primitive-colliders.ron` under `%APPDATA%` on Windows,
+then `XDG_CONFIG_HOME` or `$HOME/.config` elsewhere. A missing or unreadable
+file defaults to off. A failed write leaves the previous setting active.
+
+The editor writes an explicit shape on each `rgine.primitive` node. A missing
 or unknown shape reports the node ID in preview and Play. The editor
 composes local poses up to the nearest world-space level node. Play receives
-the resolved matrix and tint in PlayNode.primitive. Custom game components
+the resolved matrix and tint in `PlayNode.primitive`. Custom game components
 and glTF mesh references on existing nodes keep their own data.
 See the [primitive contract](../../docs/adr/0038-authored-primitive-nodes.md).
 
