@@ -311,6 +311,49 @@ pub use engine_app::scene::MeshKey
 pub use engine_app::scene::MeshRegistry
 pub use engine_app::scene::PbrMaterial
 pub use engine_app::scene::SpecularEnvironment
+pub enum engine_app::scene::ReparentError
+pub engine_app::scene::ReparentError::MissingLocal
+pub engine_app::scene::ReparentError::Relation(engine_ecs::relation::RelationError)
+pub engine_app::scene::ReparentError::SingularParent
+pub engine_app::scene::ReparentError::Unrepresentable
+impl core::clone::Clone for engine_app::scene::ReparentError
+pub fn engine_app::scene::ReparentError::clone(&self) -> engine_app::scene::ReparentError
+impl core::cmp::Eq for engine_app::scene::ReparentError
+impl core::cmp::PartialEq for engine_app::scene::ReparentError
+pub fn engine_app::scene::ReparentError::eq(&self, &engine_app::scene::ReparentError) -> bool
+impl core::error::Error for engine_app::scene::ReparentError
+impl core::fmt::Debug for engine_app::scene::ReparentError
+pub fn engine_app::scene::ReparentError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for engine_app::scene::ReparentError
+pub fn engine_app::scene::ReparentError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::ReparentError
+impl core::marker::StructuralPartialEq for engine_app::scene::ReparentError
+impl core::marker::Freeze for engine_app::scene::ReparentError
+impl core::marker::Send for engine_app::scene::ReparentError
+impl core::marker::Sync for engine_app::scene::ReparentError
+impl core::marker::Unpin for engine_app::scene::ReparentError
+impl core::marker::UnsafeUnpin for engine_app::scene::ReparentError
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::ReparentError
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::ReparentError
+pub enum engine_app::scene::ReparentPolicy
+pub engine_app::scene::ReparentPolicy::KeepLocal
+pub engine_app::scene::ReparentPolicy::KeepWorld
+impl core::clone::Clone for engine_app::scene::ReparentPolicy
+pub fn engine_app::scene::ReparentPolicy::clone(&self) -> engine_app::scene::ReparentPolicy
+impl core::cmp::Eq for engine_app::scene::ReparentPolicy
+impl core::cmp::PartialEq for engine_app::scene::ReparentPolicy
+pub fn engine_app::scene::ReparentPolicy::eq(&self, &engine_app::scene::ReparentPolicy) -> bool
+impl core::fmt::Debug for engine_app::scene::ReparentPolicy
+pub fn engine_app::scene::ReparentPolicy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::ReparentPolicy
+impl core::marker::StructuralPartialEq for engine_app::scene::ReparentPolicy
+impl core::marker::Freeze for engine_app::scene::ReparentPolicy
+impl core::marker::Send for engine_app::scene::ReparentPolicy
+impl core::marker::Sync for engine_app::scene::ReparentPolicy
+impl core::marker::Unpin for engine_app::scene::ReparentPolicy
+impl core::marker::UnsafeUnpin for engine_app::scene::ReparentPolicy
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::ReparentPolicy
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::ReparentPolicy
 pub struct engine_app::scene::AnimationPlayer
 impl engine_app::scene::AnimationPlayer
 pub fn engine_app::scene::AnimationPlayer::matrices(&self) -> &[glam::f32::sse2::mat4::Mat4]
@@ -351,6 +394,49 @@ impl core::marker::Unpin for engine_app::scene::Camera
 impl core::marker::UnsafeUnpin for engine_app::scene::Camera
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Camera
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Camera
+pub struct engine_app::scene::FollowCamera
+pub engine_app::scene::FollowCamera::damping: f32
+pub engine_app::scene::FollowCamera::eye_offset: glam::f32::vec3::Vec3
+pub engine_app::scene::FollowCamera::framing_offset: glam::f32::vec3::Vec3
+pub engine_app::scene::FollowCamera::target: engine_ecs::entity::Entity
+impl engine_app::scene::FollowCamera
+pub fn engine_app::scene::FollowCamera::new(engine_ecs::entity::Entity, glam::f32::vec3::Vec3, f32) -> Self
+pub fn engine_app::scene::FollowCamera::reset(&mut self)
+impl core::clone::Clone for engine_app::scene::FollowCamera
+pub fn engine_app::scene::FollowCamera::clone(&self) -> engine_app::scene::FollowCamera
+impl core::fmt::Debug for engine_app::scene::FollowCamera
+pub fn engine_app::scene::FollowCamera::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::FollowCamera
+impl engine_ecs::component::Component for engine_app::scene::FollowCamera where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::scene::FollowCamera
+impl core::marker::Send for engine_app::scene::FollowCamera
+impl core::marker::Sync for engine_app::scene::FollowCamera
+impl core::marker::Unpin for engine_app::scene::FollowCamera
+impl core::marker::UnsafeUnpin for engine_app::scene::FollowCamera
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::FollowCamera
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::FollowCamera
+pub struct engine_app::scene::LocalTransform
+pub engine_app::scene::LocalTransform::rotation: glam::f32::sse2::quat::Quat
+pub engine_app::scene::LocalTransform::scale: glam::f32::vec3::Vec3
+pub engine_app::scene::LocalTransform::translation: glam::f32::vec3::Vec3
+impl core::clone::Clone for engine_app::scene::LocalTransform
+pub fn engine_app::scene::LocalTransform::clone(&self) -> engine_app::scene::LocalTransform
+impl core::cmp::PartialEq for engine_app::scene::LocalTransform
+pub fn engine_app::scene::LocalTransform::eq(&self, &engine_app::scene::LocalTransform) -> bool
+impl core::default::Default for engine_app::scene::LocalTransform
+pub fn engine_app::scene::LocalTransform::default() -> Self
+impl core::fmt::Debug for engine_app::scene::LocalTransform
+pub fn engine_app::scene::LocalTransform::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::LocalTransform
+impl core::marker::StructuralPartialEq for engine_app::scene::LocalTransform
+impl engine_ecs::component::Component for engine_app::scene::LocalTransform where Self: core::marker::Send + core::marker::Sync + 'static
+impl core::marker::Freeze for engine_app::scene::LocalTransform
+impl core::marker::Send for engine_app::scene::LocalTransform
+impl core::marker::Sync for engine_app::scene::LocalTransform
+impl core::marker::Unpin for engine_app::scene::LocalTransform
+impl core::marker::UnsafeUnpin for engine_app::scene::LocalTransform
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::LocalTransform
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::LocalTransform
 pub struct engine_app::scene::NodeMatrix(pub glam::f32::sse2::mat4::Mat4)
 impl core::clone::Clone for engine_app::scene::NodeMatrix
 pub fn engine_app::scene::NodeMatrix::clone(&self) -> engine_app::scene::NodeMatrix
@@ -365,6 +451,26 @@ impl core::marker::Unpin for engine_app::scene::NodeMatrix
 impl core::marker::UnsafeUnpin for engine_app::scene::NodeMatrix
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::NodeMatrix
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::NodeMatrix
+pub struct engine_app::scene::PresentationPose
+pub engine_app::scene::PresentationPose::matrix: glam::f32::sse2::mat4::Mat4
+pub engine_app::scene::PresentationPose::orientation: glam::f32::sse2::quat::Quat
+impl core::clone::Clone for engine_app::scene::PresentationPose
+pub fn engine_app::scene::PresentationPose::clone(&self) -> engine_app::scene::PresentationPose
+impl core::cmp::PartialEq for engine_app::scene::PresentationPose
+pub fn engine_app::scene::PresentationPose::eq(&self, &engine_app::scene::PresentationPose) -> bool
+impl core::default::Default for engine_app::scene::PresentationPose
+pub fn engine_app::scene::PresentationPose::default() -> engine_app::scene::PresentationPose
+impl core::fmt::Debug for engine_app::scene::PresentationPose
+pub fn engine_app::scene::PresentationPose::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::PresentationPose
+impl core::marker::StructuralPartialEq for engine_app::scene::PresentationPose
+impl core::marker::Freeze for engine_app::scene::PresentationPose
+impl core::marker::Send for engine_app::scene::PresentationPose
+impl core::marker::Sync for engine_app::scene::PresentationPose
+impl core::marker::Unpin for engine_app::scene::PresentationPose
+impl core::marker::UnsafeUnpin for engine_app::scene::PresentationPose
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::PresentationPose
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::PresentationPose
 pub struct engine_app::scene::RelativeCamera<'a>
 impl<'a> engine_app::scene::RelativeCamera<'a>
 pub fn engine_app::scene::RelativeCamera<'a>::eye(&self) -> engine_app::scene::Transform
@@ -396,6 +502,18 @@ impl core::marker::Unpin for engine_app::scene::Renderable
 impl core::marker::UnsafeUnpin for engine_app::scene::Renderable
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Renderable
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Renderable
+pub struct engine_app::scene::ResetInterpolation
+impl core::fmt::Debug for engine_app::scene::ResetInterpolation
+pub fn engine_app::scene::ResetInterpolation::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl engine_ecs::component::Component for engine_app::scene::ResetInterpolation where Self: core::marker::Send + core::marker::Sync + 'static
+pub const engine_app::scene::ResetInterpolation::STORAGE: engine_ecs::component::StorageKind
+impl core::marker::Freeze for engine_app::scene::ResetInterpolation
+impl core::marker::Send for engine_app::scene::ResetInterpolation
+impl core::marker::Sync for engine_app::scene::ResetInterpolation
+impl core::marker::Unpin for engine_app::scene::ResetInterpolation
+impl core::marker::UnsafeUnpin for engine_app::scene::ResetInterpolation
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::ResetInterpolation
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::ResetInterpolation
 pub struct engine_app::scene::Shot
 pub engine_app::scene::Shot::clip: usize
 pub engine_app::scene::Shot::from: engine_app::reference::Pose
@@ -449,6 +567,29 @@ impl core::marker::Unpin for engine_app::scene::Transform
 impl core::marker::UnsafeUnpin for engine_app::scene::Transform
 impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::Transform
 impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::Transform
+pub struct engine_app::scene::WorldTransform
+pub engine_app::scene::WorldTransform::matrix: glam::f32::sse2::mat4::Mat4
+pub engine_app::scene::WorldTransform::orientation: glam::f32::sse2::quat::Quat
+impl core::clone::Clone for engine_app::scene::WorldTransform
+pub fn engine_app::scene::WorldTransform::clone(&self) -> engine_app::scene::WorldTransform
+impl core::cmp::PartialEq for engine_app::scene::WorldTransform
+pub fn engine_app::scene::WorldTransform::eq(&self, &engine_app::scene::WorldTransform) -> bool
+impl core::fmt::Debug for engine_app::scene::WorldTransform
+pub fn engine_app::scene::WorldTransform::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_app::scene::WorldTransform
+impl core::marker::StructuralPartialEq for engine_app::scene::WorldTransform
+impl engine_ecs::component::Component for engine_app::scene::WorldTransform where Self: core::marker::Send + core::marker::Sync + 'static
+pub const engine_app::scene::WorldTransform::STORAGE: engine_ecs::component::StorageKind
+impl core::marker::Freeze for engine_app::scene::WorldTransform
+impl core::marker::Send for engine_app::scene::WorldTransform
+impl core::marker::Sync for engine_app::scene::WorldTransform
+impl core::marker::Unpin for engine_app::scene::WorldTransform
+impl core::marker::UnsafeUnpin for engine_app::scene::WorldTransform
+impl core::panic::unwind_safe::RefUnwindSafe for engine_app::scene::WorldTransform
+impl core::panic::unwind_safe::UnwindSafe for engine_app::scene::WorldTransform
+pub fn engine_app::scene::presentation_pose(&engine_ecs::world::World, engine_ecs::entity::Entity, f32) -> core::option::Option<engine_app::scene::PresentationPose>
+pub fn engine_app::scene::publish_transforms(&mut engine_ecs::world::World) -> usize
+pub fn engine_app::scene::reparent(&mut engine_ecs::world::World, engine_ecs::entity::Entity, core::option::Option<engine_ecs::entity::Entity>, engine_app::scene::ReparentPolicy) -> core::result::Result<(), engine_app::scene::ReparentError>
 pub mod engine_app::surface
 pub enum engine_app::surface::LandingAction
 pub engine_app::surface::LandingAction::Confirm

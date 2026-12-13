@@ -149,7 +149,8 @@ impl App {
 
     /// Builds the simulation for a headless caller.
     #[must_use]
-    pub fn into_simulation(self) -> Simulation {
+    pub fn into_simulation(mut self) -> Simulation {
+        scene::publish_transforms(self.world_mut());
         self.simulation
     }
 
@@ -213,21 +214,23 @@ impl App {
     }
 
     /// Runs the application until its window is closed.
-    pub fn run(self) -> Result<(), PlatformError> {
+    pub fn run(mut self) -> Result<(), PlatformError> {
+        scene::publish_transforms(self.world_mut());
         engine_platform::run(&mut Runner::new(self))
     }
 
     /// Runs the windowed app and presents a linear RGBA clear color on redraw.
-    pub fn run_rendered(self, clear_color: [f64; 4]) -> Result<(), RenderError> {
+    pub fn run_rendered(mut self, clear_color: [f64; 4]) -> Result<(), RenderError> {
+        scene::publish_transforms(self.world_mut());
         self.run_with_frames(Frames::new(clear_color), None)
             .map(drop)
     }
 
     /// Renders scene components extracted after fixed updates and interpolates
-    /// opted-in physics poses on redraws between updates.
+    /// local hierarchies and opted-in physics poses on redraws between updates.
     /// The mesh registry supplies stable geometry across native surface changes.
     pub fn run_scene(
-        self,
+        mut self,
         meshes: scene::MeshRegistry,
         clear_color: [f64; 4],
     ) -> Result<(), RenderError> {
@@ -237,7 +240,7 @@ impl App {
 
     /// Runs a scene normally and returns the first bounded set of attempted frames.
     pub fn run_scene_captured(
-        self,
+        mut self,
         meshes: scene::MeshRegistry,
         clear_color: [f64; 4],
         limit: CaptureLimit,
@@ -254,7 +257,7 @@ impl App {
     /// Presents one recorded fixed step per delivered frame, for controlled comparisons.
     /// Warmup frames run the same input path. Acquisition retries reuse the same world.
     pub fn run_scene_replay(
-        self,
+        mut self,
         meshes: scene::MeshRegistry,
         clear_color: [f64; 4],
         recording: InputRecording,
@@ -302,7 +305,7 @@ impl App {
     /// The callback returns whether it committed a world or mesh registry update.
     #[cfg(feature = "hot-reload")]
     pub fn run_scene_with_refresh(
-        self,
+        mut self,
         meshes: scene::MeshRegistry,
         clear_color: [f64; 4],
         refresh: impl FnMut(&mut World, &mut scene::MeshRegistry) -> bool,
@@ -327,7 +330,8 @@ impl App {
         self.run_with_frames(frames, None)?.finish_benchmark()
     }
 
-    fn scene_frames(&self, meshes: scene::MeshRegistry, clear_color: [f64; 4]) -> Frames {
+    fn scene_frames(&mut self, meshes: scene::MeshRegistry, clear_color: [f64; 4]) -> Frames {
+        scene::publish_transforms(self.world_mut());
         let frames = Frames::with_scene(
             clear_color,
             meshes,
@@ -573,6 +577,10 @@ impl Runner<'_> {
         let refreshed = self.refresh.as_mut().is_some_and(|refresh| {
             frames.refresh_scene(self.simulation.world_mut(), &mut **refresh)
         });
+        if refreshed {
+            scene::refresh_transforms(self.simulation.world_mut());
+        }
+        let display_delta = frames.display_delta(elapsed, redraw);
         let changed = if !frames.is_benchmark()
             && (steps > 0 || refreshed || (redraw && frames.is_interpolating()))
         {
@@ -584,6 +592,7 @@ impl Runner<'_> {
                 } else {
                     self.simulation.interpolation_alpha()
                 },
+                display_delta,
                 pending(&mut self.session),
             )
         } else {
@@ -615,10 +624,12 @@ impl Runner<'_> {
                 .and_then(FrameCapture::pending);
             let keys = &replay.recording.steps[replay.presented];
             self.simulation.replay_step(keys, profile.as_deref_mut());
+            let frames = self.frames.as_mut().expect("scene frames");
             extract(
-                self.frames.as_mut().expect("scene frames"),
+                frames,
                 &self.simulation,
                 1.0,
+                self.simulation.tick_duration(),
                 profile,
             );
             replay.stepped = true;
@@ -655,10 +666,11 @@ fn extract(
     frames: &mut Frames,
     simulation: &Simulation,
     alpha: f32,
+    elapsed: Duration,
     capture: Option<&mut capture::Pending>,
 ) -> bool {
     let start = capture.as_ref().map(|_| Instant::now());
-    let changed = frames.extract_for_redraw(simulation.world(), alpha);
+    let changed = frames.extract_for_redraw(simulation.world(), alpha, elapsed);
     if let Some((capture, start)) = capture.zip(start) {
         capture.spans.push("scene extraction", start);
     }

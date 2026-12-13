@@ -155,21 +155,20 @@ iteration budgets.
 
 ## Engine development after 0.1
 
-Phases 0–7, the render follow-ups and the first four [Arcanists milestones](post-mvp-arcanists.md)
-are complete. The [project status](../PROJECT_STATUS.md#post-mvp-4) records the
-two-colony fixture and its measurements. The game lives in [Arcanists](https://github.com/Manshooo/arcanists).
+Phases 0–7, the render follow-ups and the first five [post-MVP milestones](post-mvp-arcanists.md)
+are complete. The [project status](../PROJECT_STATUS.md#post-mvp-5) records the
+hierarchy and presentation checks. The game lives in [Arcanists](https://github.com/Manshooo/arcanists).
 Engine fixtures exercise the public APIs with small reproducible scenarios.
 
 ### Scenes and presentation
 
 | Milestone | Issues | Exit check |
 | --- | --- | --- |
-| [Post-MVP 5. Runtime transforms and presentation](https://github.com/Manshooo/rgine/milestone/14) | [#166](https://github.com/Manshooo/rgine/issues/166), [#186](https://github.com/Manshooo/rgine/issues/186), [#187](https://github.com/Manshooo/rgine/issues/187), [#169](https://github.com/Manshooo/rgine/issues/169) | Move a multi-part entity, follow it at different frame rates and reset on teleport. Measure stationary and moving hierarchies before deciding whether to skip unchanged subtrees. |
+| [Post-MVP 5. Runtime transforms and presentation](https://github.com/Manshooo/rgine/milestone/14) | [#166](https://github.com/Manshooo/rgine/issues/166), [#186](https://github.com/Manshooo/rgine/issues/186), [#187](https://github.com/Manshooo/rgine/issues/187), [#169](https://github.com/Manshooo/rgine/issues/169) | Verified multi-part motion, camera follow and teleport at two display rates. [Measurements](adr/0037-runtime-transform-hierarchies.md#publication-cost) support full traversal. |
 | [Post-MVP 6. Scene authoring and linked prefabs](https://github.com/Manshooo/rgine/milestone/15) | [#165](https://github.com/Manshooo/rgine/issues/165), [#167](https://github.com/Manshooo/rgine/issues/167), [#168](https://github.com/Manshooo/rgine/issues/168) | Edit one source shared by two placements. Preserve overrides and runtime state, recover after a broken link and load compiled primitives without authoring features. |
 | [Post-MVP 7. Primitive colliders and editor creation](https://github.com/Manshooo/rgine/milestone/16) | [#188](https://github.com/Manshooo/rgine/issues/188), [#189](https://github.com/Manshooo/rgine/issues/189) | Use one collider helper for all four shapes. Check both editor settings, one-step undo and unchanged existing nodes. |
 
-For multi-part objects, start with [hierarchy propagation](adr/0037-runtime-transform-hierarchies.md) (#166).
-It supplies poses for interpolation (#186), measurement (#187) and
+[Hierarchy propagation](adr/0037-runtime-transform-hierarchies.md) (#166) supplies poses for interpolation (#186) and
 [authored primitives](adr/0038-authored-primitive-nodes.md) (#167).
 The collider helper (#188) builds on those primitives and feeds the editor preference (#189).
 The source loader (#165) can proceed independently. Both the build and

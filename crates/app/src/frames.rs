@@ -1,5 +1,5 @@
 use std::fmt;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use engine_ecs::World;
 use engine_platform::{Commands, PlatformError, SurfaceSource, WindowEvent, WindowId};
@@ -58,6 +58,8 @@ struct SceneFrames {
     snapshot: Scene,
     scratch: Scene,
     interpolating: bool,
+    follow: scene::FollowState,
+    elapsed: Duration,
     light: scene::DirectionalLight,
     hemisphere_light: scene::HemisphereLight,
     skybox_enabled: bool,
@@ -166,12 +168,18 @@ impl Frames {
         hemisphere_light: scene::HemisphereLight,
         skybox_enabled: bool,
     ) -> Self {
+        let mut snapshot = Scene::default();
+        let mut follow = scene::FollowState::default();
+        let interpolating =
+            scene::extract_into(world, &mut snapshot, 1.0, &mut follow, Duration::ZERO);
         Self {
             scene: Some(SceneFrames {
                 meshes,
-                snapshot: scene::extract(world),
+                snapshot,
                 scratch: Scene::default(),
-                interpolating: false,
+                interpolating,
+                follow,
+                elapsed: Duration::ZERO,
                 light,
                 hemisphere_light,
                 skybox_enabled,
@@ -193,11 +201,36 @@ impl Frames {
         }
     }
 
-    pub(crate) fn extract_for_redraw(&mut self, world: &World, alpha: f32) -> bool {
+    // A display interval can span several platform updates. Consume it once,
+    // including on redraws where the snapshot can be reused.
+    pub(crate) fn display_delta(&mut self, elapsed: Duration, redraw: bool) -> Duration {
+        let Some(scene) = &mut self.scene else {
+            return Duration::ZERO;
+        };
+        scene.elapsed += elapsed;
+        if redraw {
+            std::mem::take(&mut scene.elapsed)
+        } else {
+            Duration::ZERO
+        }
+    }
+
+    pub(crate) fn extract_for_redraw(
+        &mut self,
+        world: &World,
+        alpha: f32,
+        elapsed: Duration,
+    ) -> bool {
         let Some(scene) = &mut self.scene else {
             return false;
         };
-        scene.interpolating = scene::extract_into(world, &mut scene.scratch, alpha);
+        scene.interpolating =
+            scene::extract_into(world, &mut scene.scratch, alpha, &mut scene.follow, elapsed);
+        // Idle fixed updates can go indefinitely without a redraw. Their time
+        // must not be charged to the first damped movement after an idle spell.
+        if !scene.interpolating {
+            scene.elapsed = Duration::ZERO;
+        }
         let changed = scene.snapshot != scene.scratch;
         if changed {
             std::mem::swap(&mut scene.snapshot, &mut scene.scratch);
@@ -396,6 +429,9 @@ fn begin_capture(drawable: &mut Drawable, capture: Option<&Pending>) {
         }
     }
 }
+
+#[cfg(test)]
+mod presentation_tests;
 
 #[cfg(test)]
 mod tests {
