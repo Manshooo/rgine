@@ -160,6 +160,47 @@ impl core::marker::Unpin for engine_scene::project::NodeSystems
 impl core::marker::UnsafeUnpin for engine_scene::project::NodeSystems
 impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::NodeSystems
 impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::NodeSystems
+pub struct engine_scene::project::PlayNode
+pub engine_scene::project::PlayNode::components: engine_scene::project::ProjectComponents
+pub engine_scene::project::PlayNode::id: alloc::string::String
+pub engine_scene::project::PlayNode::mesh: core::option::Option<alloc::string::String>
+pub engine_scene::project::PlayNode::name: core::option::Option<alloc::string::String>
+pub engine_scene::project::PlayNode::position: core::option::Option<[f32; 3]>
+pub engine_scene::project::PlayNode::primitive: core::option::Option<engine_scene::project::PlayPrimitive>
+pub engine_scene::project::PlayNode::rotation: core::option::Option<[f32; 3]>
+pub engine_scene::project::PlayNode::scale: core::option::Option<[f32; 3]>
+pub engine_scene::project::PlayNode::systems: engine_scene::project::NodeSystems
+impl core::fmt::Debug for engine_scene::project::PlayNode
+pub fn engine_scene::project::PlayNode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::PlayNode
+pub fn engine_scene::project::PlayNode::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::PlayNode
+pub fn engine_scene::project::PlayNode::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::PlayNode
+impl core::marker::Send for engine_scene::project::PlayNode
+impl core::marker::Sync for engine_scene::project::PlayNode
+impl core::marker::Unpin for engine_scene::project::PlayNode
+impl core::marker::UnsafeUnpin for engine_scene::project::PlayNode
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::PlayNode
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::PlayNode
+pub struct engine_scene::project::PlayPrimitive
+pub engine_scene::project::PlayPrimitive::collider: core::option::Option<engine_scene::project::ProjectCollider>
+pub engine_scene::project::PlayPrimitive::shape: engine_scene::PrimitiveShape
+pub engine_scene::project::PlayPrimitive::tint: [f32; 4]
+pub engine_scene::project::PlayPrimitive::world: [[f32; 4]; 4]
+impl core::fmt::Debug for engine_scene::project::PlayPrimitive
+pub fn engine_scene::project::PlayPrimitive::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for engine_scene::project::PlayPrimitive
+pub fn engine_scene::project::PlayPrimitive::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::PlayPrimitive
+pub fn engine_scene::project::PlayPrimitive::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::PlayPrimitive
+impl core::marker::Send for engine_scene::project::PlayPrimitive
+impl core::marker::Sync for engine_scene::project::PlayPrimitive
+impl core::marker::Unpin for engine_scene::project::PlayPrimitive
+impl core::marker::UnsafeUnpin for engine_scene::project::PlayPrimitive
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::PlayPrimitive
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::PlayPrimitive
 pub struct engine_scene::project::ProjectCollider
 pub engine_scene::project::ProjectCollider::geometry: engine_scene::project::ColliderGeometry
 pub engine_scene::project::ProjectCollider::sensor: bool

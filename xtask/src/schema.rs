@@ -59,6 +59,8 @@ const SOURCES: &[(&str, &[&str])] = &[
             "MaterialSettings",
             "Body",
             "BoxCollider",
+            "PlayNode",
+            "PlayPrimitive",
             "ProjectCollider",
             "ColliderGeometry",
         ],

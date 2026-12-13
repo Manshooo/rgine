@@ -27,6 +27,32 @@ pub struct ProjectNode {
     pub systems: NodeSystems,
 }
 
+/// Extended Play payload. The original ProjectNode remains source compatible
+/// for custom hosts. Its wire fields keep their names and meanings.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PlayNode {
+    pub id: String,
+    pub name: Option<String>,
+    pub position: Option<[f32; 3]>,
+    pub rotation: Option<[f32; 3]>,
+    pub scale: Option<[f32; 3]>,
+    pub mesh: Option<String>,
+    pub components: ProjectComponents,
+    #[serde(default)]
+    pub systems: NodeSystems,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub primitive: Option<PlayPrimitive>,
+}
+
+/// Resolved visual geometry. Columns preserve inherited scale and shear.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PlayPrimitive {
+    pub shape: crate::PrimitiveShape,
+    pub world: [[f32; 4]; 4],
+    pub tint: [f32; 4],
+    pub collider: Option<ProjectCollider>,
+}
+
 /// Final dimensions in world units. Never multiply by the node scale again.
 #[derive(Debug, Copy, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

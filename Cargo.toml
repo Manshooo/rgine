@@ -24,7 +24,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.9"
+version = "0.1.10"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
@@ -35,18 +35,18 @@ repository = "https://github.com/Manshooo/rgine"
 # path, so the version they will be published under is written in one place and
 # a release bumps it once. A path dependency without a version reads as a
 # wildcard requirement, which `cargo deny` rejects for a publishable crate.
-engine-core = { path = "crates/core", version = "0.1.9" }
-engine-core-macros = { path = "crates/core-macros", version = "=0.1.9" }
-engine-ecs = { path = "crates/ecs", version = "0.1.9" }
-engine-ecs-macros = { path = "crates/ecs-macros", version = "=0.1.9" }
-engine-platform = { path = "crates/platform", version = "0.1.9" }
-engine-render = { path = "crates/render", version = "0.1.9" }
-engine-physics = { path = "crates/physics", version = "0.1.9" }
-engine-audio = { path = "crates/audio", version = "0.1.9" }
-engine-app = { path = "crates/app", version = "0.1.9" }
-engine-asset = { path = "crates/asset", version = "0.1.9" }
-engine-scene = { path = "crates/scene", version = "0.1.9", default-features = false }
-engine-ui = { path = "crates/ui", version = "0.1.9" }
+engine-core = { path = "crates/core", version = "0.1.10" }
+engine-core-macros = { path = "crates/core-macros", version = "=0.1.10" }
+engine-ecs = { path = "crates/ecs", version = "0.1.10" }
+engine-ecs-macros = { path = "crates/ecs-macros", version = "=0.1.10" }
+engine-platform = { path = "crates/platform", version = "0.1.10" }
+engine-render = { path = "crates/render", version = "0.1.10" }
+engine-physics = { path = "crates/physics", version = "0.1.10" }
+engine-audio = { path = "crates/audio", version = "0.1.10" }
+engine-app = { path = "crates/app", version = "0.1.10" }
+engine-asset = { path = "crates/asset", version = "0.1.10" }
+engine-scene = { path = "crates/scene", version = "0.1.10", default-features = false }
+engine-ui = { path = "crates/ui", version = "0.1.10" }
 
 glam = "0.30"
 tracing = "0.1"

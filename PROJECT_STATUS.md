@@ -1,7 +1,7 @@
 # Project status
 **Date**: 2026-12-13
 **Milestone**: Post-MVP 6 - Scene authoring and linked prefabs
-**Version**: 0.1.9-dev
+**Version**: 0.1.10-dev
 
 ## Phase 0 exit
 Both criteria hold:
