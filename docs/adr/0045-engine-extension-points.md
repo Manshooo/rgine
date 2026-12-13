@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-03
+- Proposed settings contract: [ADR 0054](0054-project-settings-and-linked-plugins.md)
 
 ## Context
 
