@@ -155,3 +155,26 @@ nodes retain the full affine matrix.
 
 The renderer test primitive_colliders_match_mesh_vertices projects every
 mesh vertex into the collider frame for identity and scaled poses.
+
+## Project Play snapshots
+
+PlayNode extends the version 1 compiled node payload. It retains the fields
+of ProjectNode and adds an optional primitive. Scenes without primitives
+omit this field on write. Existing custom hosts can continue to read their
+original payload. To display primitive nodes, deserialize
+CompiledScene<PlayNode> and handle PlayPrimitive first. Its world matrix
+uses four columns and already includes parent transforms. The native
+project_game host splits the rigid pose from the residual linear map for
+rendering. This preserves shear on visual-only nodes.
+
+A primitive's optional ProjectCollider stores a sensor flag and one of
+Box { half_extents }, Sphere { radius } or CylinderY { half_height, radius }.
+The host checks this data against the shared helper before installing
+physics. Levels using NodeSystems.collider retain their original
+BoxCollider encoding. Read these half-extents directly in world units
+regardless of the visual scale. For a body the collider uses an identity
+offset. For standalone geometry it uses the world pose.
+
+These are additive changes under ADR 0005. No migration or rewrite of old
+files is needed. The fixture in crates/app/examples/project_game/legacy-box.ron
+exercises the older reader, a save and reopen, and a physics step.

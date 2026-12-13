@@ -1,6 +1,6 @@
 use engine_app::{App, canvas::Viewport, render_resources::ResourceError};
 use engine_asset::SourceFiles;
-use engine_scene::{CompiledScene, project::ProjectNode};
+use engine_scene::{CompiledScene, project::PlayNode};
 use engine_ui::{
     StyleSheet, WidgetTree,
     canvas::UiDrawList,
@@ -19,7 +19,7 @@ pub struct Panel {
 }
 
 impl Panel {
-    pub fn from_node(node: &ProjectNode) -> Result<Option<Self>, Box<dyn Error>> {
+    pub fn from_node(node: &PlayNode) -> Result<Option<Self>, Box<dyn Error>> {
         let Some(xml) = &node.systems.layout else {
             return Ok(None);
         };
@@ -31,7 +31,7 @@ impl Panel {
 }
 
 fn read_panels(sources: &mut SourceFiles, path: &Path) -> Result<Vec<Panel>, Box<dyn Error>> {
-    let scene: CompiledScene<ProjectNode> = ron::de::from_bytes(&sources.read(path)?)?;
+    let scene: CompiledScene<PlayNode> = ron::de::from_bytes(&sources.read(path)?)?;
     let mut panels = Vec::new();
     scene
         .instantiate(|_, _, node, _| {

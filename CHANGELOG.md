@@ -7,6 +7,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- Project Play accepts resolved primitive geometry and sensor state. Existing box snapshots retain their original dimensions and body offsets (#225).
 - Games and tools can derive validated box, sphere and Y-cylinder colliders from authored primitive world matrices. Visual installation remains independent of physics (#188).
 - Systems can queue a spatial handoff with `Commands::edit` and `scene::reparent`. `KeepWorld` preserves the mesh transform and camera orientation using earlier queued edits, and rejects a collapsed ancestor of the new parent (#222).
 - Linked game scenes share a tracked source loader across builds and hot reload. Rejected edits identify the source node and placement. Cooked scenes can mix game data with four built-in primitive shapes (#165, #167, #168, #223).

@@ -149,6 +149,23 @@ crates/scene/src/project.rs::BoxCollider struct  # [serde (deny_unknown_fields)]
 crates/scene/src/project.rs::BoxCollider named
 crates/scene/src/project.rs::BoxCollider field half_extents: [f32 ; 3]
 crates/scene/src/project.rs::BoxCollider field sensor: bool
+crates/scene/src/project.rs::PlayNode struct
+crates/scene/src/project.rs::PlayNode named
+crates/scene/src/project.rs::PlayNode field id: String
+crates/scene/src/project.rs::PlayNode optional-field name: Option < String >
+crates/scene/src/project.rs::PlayNode optional-field position: Option < [f32 ; 3] >
+crates/scene/src/project.rs::PlayNode optional-field rotation: Option < [f32 ; 3] >
+crates/scene/src/project.rs::PlayNode optional-field scale: Option < [f32 ; 3] >
+crates/scene/src/project.rs::PlayNode optional-field mesh: Option < String >
+crates/scene/src/project.rs::PlayNode field components: ProjectComponents
+crates/scene/src/project.rs::PlayNode optional-field systems: NodeSystems # [serde (default)]
+crates/scene/src/project.rs::PlayNode optional-field primitive: Option < PlayPrimitive > # [serde (default , skip_serializing_if = "Option::is_none")]
+crates/scene/src/project.rs::PlayPrimitive struct
+crates/scene/src/project.rs::PlayPrimitive named
+crates/scene/src/project.rs::PlayPrimitive field shape: crate :: PrimitiveShape
+crates/scene/src/project.rs::PlayPrimitive field world: [[f32 ; 4] ; 4]
+crates/scene/src/project.rs::PlayPrimitive field tint: [f32 ; 4]
+crates/scene/src/project.rs::PlayPrimitive optional-field collider: Option < ProjectCollider >
 crates/scene/src/project.rs::ProjectCollider struct  # [serde (deny_unknown_fields)]
 crates/scene/src/project.rs::ProjectCollider named
 crates/scene/src/project.rs::ProjectCollider field geometry: ColliderGeometry

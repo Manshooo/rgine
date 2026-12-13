@@ -110,6 +110,7 @@ jobs:
       - name: Compare primitive meshes and collision geometry
         run: |
           cargo test --locked -p engine-physics -p engine-render --lib primitive
+          cargo test --locked -p engine-app --features physics --example project_game
       - name: Check linked scene reload and runtime-only primitives
         run: |
           cargo test --locked -p engine-app --features hot-reload --test linked_prefabs
