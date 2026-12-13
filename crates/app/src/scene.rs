@@ -1,13 +1,27 @@
 //! ECS components read by the scene renderer after the fixed schedule completes.
 
 mod animation;
+mod follow;
+mod hierarchy;
+#[cfg(test)]
+mod hierarchy_tests;
 #[cfg(test)]
 mod two_body;
+
+use std::time::Duration;
+
 pub use animation::{AnimationPlayer, Shot, ShotSample};
+pub use follow::FollowCamera;
+pub(crate) use follow::FollowState;
+pub(crate) use hierarchy::refresh_transforms;
+pub use hierarchy::{
+    LocalTransform, PresentationPose, ReparentError, ReparentPolicy, ResetInterpolation,
+    WorldTransform, publish_transforms, reparent,
+};
 
 use crate::reference::{FrameError, FrameSnapshot, Pose};
 use engine_core::glam::{Mat4, Quat, Vec3};
-use engine_ecs::{Component, World};
+use engine_ecs::{Component, Entity, World};
 use engine_render::scene::{Scene, SceneCamera, SceneObject};
 
 pub use engine_render::scene::{
@@ -117,82 +131,135 @@ pub struct Renderable {
 #[derive(Component, Clone, Copy, Debug)]
 pub struct NodeMatrix(pub Mat4);
 
+/// Sample the same pose used for drawing, without modifying fixed-step state.
+/// Alpha zero selects the previous sample, one selects the latest.
+pub fn presentation_pose(world: &World, entity: Entity, alpha: f32) -> Option<PresentationPose> {
+    sample(world, entity, alpha).map(|(pose, _)| pose)
+}
+
+fn sample(world: &World, entity: Entity, alpha: f32) -> Option<(PresentationPose, bool)> {
+    if let Some(published) = world.get::<WorldTransform>(entity) {
+        return Some(published.sample(world, alpha));
+    }
+    let transform = *world.get::<Transform>(entity)?;
+    #[cfg(feature = "physics")]
+    if let Some(samples) = world.get::<crate::physics::PhysicsInterpolation>(entity)
+        && let Some(pose) = samples.sample(alpha)
+    {
+        return Some((
+            PresentationPose {
+                matrix: Mat4::from_scale_rotation_translation(
+                    transform.scale,
+                    pose.rotation,
+                    pose.translation,
+                ),
+                orientation: pose.rotation,
+            },
+            samples.is_moving(),
+        ));
+    }
+    Some((
+        PresentationPose {
+            matrix: transform.matrix(),
+            orientation: transform.rotation,
+        },
+        false,
+    ))
+}
+
+#[cfg(test)]
 pub(crate) fn extract(world: &World) -> Scene {
     let mut scene = Scene::default();
-    extract_into(world, &mut scene, 1.0);
+    extract_into(
+        world,
+        &mut scene,
+        1.0,
+        &mut FollowState::default(),
+        Duration::ZERO,
+    );
     scene
 }
 
-pub(crate) fn extract_into(world: &World, scene: &mut Scene, alpha: f32) -> bool {
-    let interpolating = std::cell::Cell::new(false);
-    #[cfg(feature = "physics")]
-    let poses = world.query::<&crate::physics::PhysicsInterpolation>();
-    let transform_at = |entity, transform: &Transform| {
-        #[cfg(not(feature = "physics"))]
-        let _ = (entity, alpha);
-        #[cfg(feature = "physics")]
-        if let Some(samples) = poses.get(entity)
-            && let Some(pose) = samples.sample(alpha)
-        {
-            interpolating.set(interpolating.get() || samples.is_moving());
-            return Transform {
-                translation: pose.translation,
-                rotation: pose.rotation,
-                scale: transform.scale,
-            };
-        }
-        *transform
+pub(crate) fn extract_into(
+    world: &World,
+    scene: &mut Scene,
+    alpha: f32,
+    follow: &mut FollowState,
+    elapsed: Duration,
+) -> bool {
+    let mut interpolating = false;
+    let mut transform_at = |entity| {
+        let (pose, moving) = sample(world, entity, alpha)?;
+        interpolating |= moving;
+        Some(pose)
     };
-
     scene.camera = None;
     scene.objects.clear();
-    world
-        .query::<(&Camera, &Transform)>()
-        .for_each(|entity, (camera, transform)| {
-            scene.camera.get_or_insert_with(|| {
-                let transform = transform_at(entity, transform);
-                SceneCamera {
-                    view: Mat4::from_rotation_translation(
-                        transform.rotation,
-                        transform.translation,
-                    )
-                    .inverse(),
-                    vertical_fov: camera.vertical_fov,
-                    near: camera.near,
-                    far: camera.far,
-                }
-            });
+    let mut following = false;
+    let mut settling = false;
+    world.query::<&Camera>().for_each(|entity, camera| {
+        if scene.camera.is_some() {
+            return;
+        }
+        let Some(pose) = transform_at(entity) else {
+            return;
+        };
+        let view = world.get::<FollowCamera>(entity).and_then(|config| {
+            let target = transform_at(config.target)?;
+            let (view, moving) =
+                follow.view(entity, &config, target.matrix.w_axis.truncate(), elapsed)?;
+            following = true;
+            Some((view, moving))
         });
-    world
-        .query::<(&Renderable, &Transform)>()
-        .for_each(|entity, (renderable, transform)| {
+        let (view, damping) = view.unwrap_or_else(|| {
+            (
+                Mat4::from_rotation_translation(pose.orientation, pose.matrix.w_axis.truncate())
+                    .inverse(),
+                false,
+            )
+        });
+        scene.camera = Some(SceneCamera {
+            view,
+            vertical_fov: camera.vertical_fov,
+            near: camera.near,
+            far: camera.far,
+        });
+        settling = damping;
+    });
+    if !following {
+        *follow = FollowState::default();
+    }
+    world.query::<&Renderable>().for_each(|entity, renderable| {
+        if let Some(pose) = transform_at(entity) {
             scene.objects.push(SceneObject {
                 mesh: renderable.mesh,
-                transform: transform_at(entity, transform).matrix()
+                transform: pose.matrix
                     * world
                         .get::<NodeMatrix>(entity)
                         .map_or(Mat4::IDENTITY, |m| m.0),
                 color: renderable.color,
             });
-        });
+        }
+    });
     world
-        .query::<(&AnimationPlayer, &Transform)>()
-        .for_each(|entity, (player, transform)| {
-            scene
-                .objects
-                .extend(player.objects(transform_at(entity, transform).matrix()));
+        .query::<&AnimationPlayer>()
+        .for_each(|entity, player| {
+            if let Some(pose) = transform_at(entity) {
+                scene.objects.extend(player.objects(pose.matrix));
+            }
         });
     #[cfg(feature = "hot-reload")]
     world
-        .query::<(&crate::hot_reload::PropInstances, &Transform)>()
-        .for_each(|entity, (instances, transform)| {
-            let world_transform = transform_at(entity, transform).matrix();
-            scene
-                .objects
-                .extend(instances.0.iter().map(|object| SceneObject {
-                    transform: world_transform * object.transform,
-                    ..*object
-                }));
+        .query::<&crate::hot_reload::PropInstances>()
+        .for_each(|entity, instances| {
+            if let Some(pose) = transform_at(entity) {
+                scene
+                    .objects
+                    .extend(instances.0.iter().map(|object| SceneObject {
+                        transform: pose.matrix * object.transform,
+                        ..*object
+                    }));
+            }
         });
-    interpolating.get()
+    interpolating || settling
 }

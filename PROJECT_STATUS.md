@@ -1,6 +1,6 @@
 # Project status
 **Date**: 2026-12-13
-**Milestone**: Post-MVP 4 - Orbital transitions and two-colony validation
+**Milestone**: Post-MVP 5 - Runtime transforms and presentation
 **Version**: 0.1.5-dev
 
 ## Phase 0 exit
@@ -155,3 +155,10 @@ The Windows package verified one distant delivery, construction and a single
 reward. [ADR 0053](docs/adr/0053-orbital-transitions.md) records repeatable
 commands, focus and pause checks, and timings for 100 buildings and 250 agents
 per developed planet.
+
+## Post-MVP 5
+
+A compiled hierarchy now drives meshes and cameras from local poses. The
+headless fixtures verify arc interpolation, reparenting, refresh, teleport
+and damped tracking at two display rates. [ADR 0037](docs/adr/0037-runtime-transform-hierarchies.md)
+records the contract and release timings for the chain, forest and colony.

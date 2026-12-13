@@ -258,6 +258,7 @@ impl Simulation {
             self.context.game_time.elapsed += self.context.delta;
         }
         self.schedule.run(&mut self.world, &mut self.context);
+        crate::scene::publish_transforms(&mut self.world);
         if let Some((profile, start)) = profile.zip(start) {
             profile.spans = self.context.profile.take().expect("step capture installed");
             profile.spans.push("fixed step", start);
@@ -270,7 +271,8 @@ impl Simulation {
         &self.world
     }
 
-    /// Mutably borrows the world between advances.
+    /// Mutably borrows the world between advances. Call
+    /// [`crate::scene::publish_transforms`] after a batch of local pose edits.
     pub fn world_mut(&mut self) -> &mut World {
         &mut self.world
     }
