@@ -199,17 +199,38 @@ check. Full material acceptance requires the data maps and lighting checks above
 
 ### Project settings and native backends
 
-These milestones describe proposed verification targets. Detailed implementation
-issues and target platforms are still open for planning.
+Start with a Windows x64 game that calls a small test DLL built from source.
+The next milestone uses the same staging path with the byProd SDK.
 
 | Milestone | Exit check |
 | --- | --- |
-| [Post-MVP 8. Project settings and plugins](https://github.com/Manshooo/rgine/milestone/17) | Migrate a fixture from `project.ron` to `project.settings.ron`. Edit plugin settings and subsystem choices in the editor and verify the same configuration in Play and a package. ECS selection depends on shared semantics across implementations. See [ADR 0045](adr/0045-engine-extension-points.md). |
+| [Post-MVP 8. Project settings and plugins](https://github.com/Manshooo/rgine/milestone/17) | Migrate a fixture from `project.ron` to `project.settings.ron`. Edit plugins and subsystem choices in the editor. Verify the same configuration and DLL call in Play and a relocated package. Defer ECS selection until its shared semantics are defined. |
+| [Post-MVP 8.1. byProd audio integration](https://github.com/Manshooo/rgine/milestone/24) | Switch one Windows x64 platformer executable between Kira and byProd. Verify one cue per pickup in Play and a relocated package, including a fresh session after Stop. Keep the default Kira build independent of the byProd SDK. |
 | [Post-MVP 9. Native graphics backend](https://github.com/Manshooo/rgine/milestone/18) | Render a reference scene through native graphics APIs without wgpu. Compare output, frame times and resize recovery against the wgpu renderer. |
 | [Post-MVP 10. Native physics backend](https://github.com/Manshooo/rgine/milestone/19) | Replay the same fixed-step route with rgine physics and Rapier. Compare movement, contacts and step costs with documented tolerances. |
 | [Post-MVP 11. Native audio engine](https://github.com/Manshooo/rgine/milestone/20) | Mix overlapping cues through the audio API. Compare levels, pause, resume and shutdown with Kira in Play and a packaged game. |
 
+#### Plugin verification
+
+1. Agree on the [settings contract](https://github.com/Manshooo/rgine/issues/226)
+   under [ADR 0045](adr/0045-engine-extension-points.md). For each build target,
+   [stage native dependencies](https://github.com/Manshooo/rgine/issues/260)
+   beside the game executable before launch and outside `game.pak`.
+   [Compare Play and the package](https://github.com/Manshooo/rgine/issues/232)
+   without any third-party audio SDK on the test machine.
+2. Add the [byProd adapter](https://github.com/Manshooo/rgine/issues/262)
+   alongside [Kira](adr/0046-kira-audio-backend.md). Configure the
+   [coin event](https://github.com/Manshooo/rgine/issues/263) in Project Settings
+   and [ship the runtime and banks](https://github.com/Manshooo/rgine/issues/264).
+   [Check both providers](https://github.com/Manshooo/rgine/issues/265) with the
+   real SDK locally. Keep ordinary headless tests independent of the SDK.
+
 ### Independent work
+
+- [Reload related RON data](https://github.com/Manshooo/rgine/issues/266) when
+  the [Arcanists production slice](post-mvp-arcanists.md#горячая-перезагрузка-данных)
+  needs a recipe and building definition to change together. Measure latency
+  and recovery from invalid edits separately from plugin startup.
 
 - [Signal Run v2](https://github.com/Manshooo/rgine/milestone/21) tracks [#180](https://github.com/Manshooo/rgine/issues/180).
   Use the [Phase 4 evaluation plan](#signal-run-v2-after-phase-4) to compare the two versions on desktop and Android.

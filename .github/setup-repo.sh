@@ -144,7 +144,9 @@ milestone "Post-MVP 6. Scene authoring and linked prefabs" \
 milestone "Post-MVP 7. Primitive colliders and editor creation" \
   "Exit: Games and the editor use the same helper for cube, plane, cylinder and sphere colliders. Verify dimensions, reject unsupported scales and undo primitive creation in one step with automatic colliders on or off."
 milestone "Post-MVP 8. Project settings and plugins" \
-  "Exit: Migrate a project.ron fixture to project.settings.ron. Edit plugin configuration and subsystem selection in the editor, then verify matching settings in Play and a packaged game. Defer ECS selection until its shared semantics are defined (ADR 0045)."
+  "Exit: Migrate project.ron to project.settings.ron. Edit plugins and subsystem choices in the editor. Stage declared Windows x64 DLLs beside the game executable before Play and in an isolated package. Verify matching settings and a real DLL call without byProd. Defer ECS selection until shared semantics are defined (ADR 0045)."
+milestone "Post-MVP 8.1. byProd audio integration" \
+  "Exit: Use the Post-MVP 8 plugin and DLL support to switch one Windows x64 platformer build between Kira and byProd. Verify one cue per coin in Play and an isolated package with byProd.dll, project data and banks. Check restart and missing dependencies. Keep the default Kira build independent of the byProd SDK."
 milestone "Post-MVP 9. Native graphics backend" \
   "Exit: Render a representative scene through native graphics APIs without wgpu. Compare output, frame times and resize recovery with the existing renderer on a documented target."
 milestone "Post-MVP 10. Native physics backend" \
