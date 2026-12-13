@@ -1,7 +1,7 @@
 # Project status
 **Date**: 2026-12-13
 **Milestone**: Post-MVP 5 - Runtime transforms and presentation
-**Version**: 0.1.5-dev
+**Version**: 0.1.6-dev
 
 ## Phase 0 exit
 Both criteria hold:
