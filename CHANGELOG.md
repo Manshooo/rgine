@@ -7,6 +7,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- Editor users can enable automatic colliders for new primitives. The preference starts off and never changes existing nodes. Undo and redo include the collider (#189).
 - Create cubes, planes, cylinders and spheres under a selected parent from the editor. Preview and Play use the authored local pose and tint without importing a mesh (#224).
 - Project Play accepts resolved primitive geometry and sensor state. Existing box snapshots retain their original dimensions and body offsets (#225).
 - Games and tools can derive validated box, sphere and Y-cylinder colliders from authored primitive world matrices. Visual installation remains independent of physics (#188).

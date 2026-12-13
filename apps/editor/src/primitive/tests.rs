@@ -11,14 +11,16 @@ use engine_scene::{
     PrimitiveShape::*,
     project::{ColliderGeometry, PlayNode},
 };
-use std::fs;
 
 #[test]
 fn editor_creation_round_trips_selection_visuals_colliders_and_history() {
     let reg = registry();
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("level.scene.ron");
+    let path = Some(dir.path().join("profile/colliders.ron"));
     let mut ui = Hierarchy::new(Document::new(&reg));
+    ui.preferences = Preferences::at(path.clone());
+    assert!(!ui.preferences.colliders);
     ui.act(Action::Add).unwrap();
     let parent = ui.document.selected.unwrap();
     for (field, value) in [
@@ -30,6 +32,7 @@ fn editor_creation_round_trips_selection_visuals_colliders_and_history() {
     }
     let mut expected = Vec::new();
     for enabled in [false, true] {
+        assert_eq!(ui.preferences.colliders, enabled);
         for shape in [Cube, Plane, Cylinder, Sphere] {
             ui.act(Action::Select(Some(parent))).unwrap();
             ui.act(Action::Section(Section::Primitives)).unwrap();
@@ -40,11 +43,7 @@ fn editor_creation_round_trips_selection_visuals_colliders_and_history() {
                     .any(|(_, a)| *a == Some(action))
             );
             let before = ui.document.truth().journal().len();
-            if enabled {
-                ui.document.add_primitive(shape, true).unwrap();
-            } else {
-                ui.act(action).unwrap();
-            }
+            ui.act(action).unwrap();
             let id = ui.document.selected.unwrap();
             assert_eq!(ui.document.truth().journal().len(), before + 1);
             assert_eq!(
@@ -71,6 +70,12 @@ fn editor_creation_round_trips_selection_visuals_colliders_and_history() {
             }
             expected.push((id, shape, enabled));
         }
+        let before = ui.document.truth().to_ron().unwrap();
+        let revision = ui.document.revision();
+        ui.act(Action::ToggleColliders).unwrap();
+        assert_eq!(ui.document.revision(), revision);
+        assert_eq!(ui.document.truth().to_ron().unwrap(), before);
+        assert_eq!(Preferences::at(path.clone()).colliders, !enabled);
     }
     ui.document.save(&file).unwrap();
     let mut doc = Document::new(&reg);
@@ -165,16 +170,23 @@ fn rejected_creation_preserves_redo_and_reports_parent_shear() {
     doc.history(false);
     let before = doc.truth().to_ron().unwrap();
     let revision = doc.revision();
+    let mut ui = Hierarchy::new(doc);
+    ui.preferences = Preferences::at(None);
+    ui.preferences.colliders = true;
     for (id, shape, reason) in [(parent, Sphere, "uniform"), (child, Cube, "shear")] {
-        doc.selected = Some(id);
-        assert!(doc.add_primitive(shape, true).unwrap_err().contains(reason));
-        assert_eq!(doc.selected, Some(id));
-        assert_eq!(doc.truth().to_ron().unwrap(), before);
-        assert_eq!(doc.revision(), revision);
+        ui.act(Action::Select(Some(id))).unwrap();
+        assert!(
+            ui.act(Action::CreatePrimitive(shape))
+                .unwrap_err()
+                .contains(reason)
+        );
+        assert_eq!(ui.document.selected, Some(id));
+        assert_eq!(ui.document.truth().to_ron().unwrap(), before);
+        assert_eq!(ui.document.revision(), revision);
     }
-    doc.history(true);
-    assert!(doc.truth().object(visual).is_some());
-    assert!(doc.snapshot().is_ok());
+    ui.act(Action::Redo).unwrap();
+    assert!(ui.document.truth().object(visual).is_some());
+    assert!(ui.document.snapshot().is_ok());
 }
 
 #[test]
@@ -199,4 +211,14 @@ fn malformed_shape_is_named_in_preview_and_play() {
         assert!(preview.update(&doc, None).unwrap().contains("shape"));
         assert!(doc.snapshot().unwrap_err().contains("shape"));
     }
+}
+
+#[test]
+fn failed_preference_write_keeps_creation_visual_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("file");
+    fs::write(&file, "not a directory").unwrap();
+    let mut prefs = Preferences::at(Some(file.join("setting.ron")));
+    assert!(prefs.toggle().is_err());
+    assert!(!prefs.colliders);
 }

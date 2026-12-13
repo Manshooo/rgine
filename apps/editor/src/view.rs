@@ -457,7 +457,15 @@ impl Actions {
         };
         if section == Section::Primitives {
             use engine_scene::PrimitiveShape::*;
-            let mut rows = Vec::new();
+            let setting = if state.preferences.colliders {
+                "On"
+            } else {
+                "Off"
+            };
+            let mut rows = vec![(
+                format!("Add collider to new primitives · {setting}"),
+                Some(Action::ToggleColliders),
+            )];
             for shape in [Cube, Plane, Cylinder, Sphere] {
                 let target = if doc.selected.is_some() {
                     "child"
