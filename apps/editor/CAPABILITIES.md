@@ -9,6 +9,7 @@
 | Project launch | Open **Systems → Project launch** and change the initial scene, executable or argument list. Reopen the project to load the chosen initial scene. |
 | Prefabs | In the racer project click `marker.prefab.ron` in Assets. Override its root name or position in the Inspector. Save and reopen. Play resolves the source by GUID and applies the override. Clearing an override restores inheritance. |
 | Cameras, lights and materials | Select Camera, Sun or Vehicle in the racer hierarchy. Edit its lens, directional light or PBR surface in **Systems → Rendering** and inspect the game window in Play. |
+| Visual primitives | Select a parent, use **Systems → Create primitive**, edit its local pose and tint, then save, reopen and run Play. |
 | Bodies and colliders | Select Track and edit its box half-extents in **Physics**. Place the marker prefab above the track. Watch the marker fall and inspect the contact in Console. |
 | Game UI and input | Select Vehicle and edit its layout XML and stylesheet in **Game UI**. Change the action key to `KeyE` in **Input**. Start Play and press E to drive. |
 | Audio | Select a level node, open **Audio**, assign `start.wav` and click **Audition**. Save, reopen and audition again. The scene stores the GUID and Play receives the resolved source path. |

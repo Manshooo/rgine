@@ -7,8 +7,9 @@ rust-version.workspace = true
 repository.workspace = true
 
 [dependencies]
+engine-physics.workspace = true
 engine-asset.workspace = true
-engine-cli = { path = "../../crates/engine-cli", version = "0.1.10" }
+engine-cli = { path = "../../crates/engine-cli", version = "0.1.11" }
 engine-core = { workspace = true, features = ["editor-metadata"] }
 engine-ecs.workspace = true
 engine-platform.workspace = true

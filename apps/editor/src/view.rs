@@ -455,6 +455,22 @@ impl Actions {
                 .map(|&(s, name)| (name.into(), Some(Action::Section(s))))
                 .collect();
         };
+        if section == Section::Primitives {
+            use engine_scene::PrimitiveShape::*;
+            let mut rows = Vec::new();
+            for shape in [Cube, Plane, Cylinder, Sphere] {
+                let target = if doc.selected.is_some() {
+                    "child"
+                } else {
+                    "root"
+                };
+                rows.push((
+                    format!("Add {shape:?} as {target}"),
+                    Some(Action::CreatePrimitive(shape)),
+                ));
+            }
+            return rows;
+        }
         if matches!(section, Section::Project | Section::Tools)
             && doc.project.root.as_os_str().is_empty()
         {

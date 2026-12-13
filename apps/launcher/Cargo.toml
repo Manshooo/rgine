@@ -7,7 +7,7 @@ rust-version.workspace = true
 repository.workspace = true
 
 [dependencies]
-engine-cli = { path = "../../crates/engine-cli", version = "0.1.10" }
+engine-cli = { path = "../../crates/engine-cli", version = "0.1.11" }
 ron = "0.10"
 semver = "1"
 serde.workspace = true

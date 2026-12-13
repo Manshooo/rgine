@@ -333,6 +333,41 @@ impl<'registry> Truth<'registry> {
         Ok(())
     }
 
+    /// Create a primitive with an explicit shape as one undoable edit.
+    /// An absent sensor flag leaves the node visual only.
+    pub fn create_primitive(
+        &mut self,
+        id: ObjectId,
+        parent: Option<ObjectId>,
+        shape: crate::PrimitiveShape,
+        collider_sensor: Option<bool>,
+    ) -> Result<(), TruthError> {
+        use crate::{PrimitiveNode, PrimitiveShape};
+        let name = match shape {
+            PrimitiveShape::Cube => "cube",
+            PrimitiveShape::Plane => "plane",
+            PrimitiveShape::Cylinder => "cylinder",
+            PrimitiveShape::Sphere => "sphere",
+        };
+        // Stage all fallible property encoding before touching the undo/redo stacks.
+        let mut properties = BTreeMap::from([(
+            "shape",
+            PropertyValue::from_raw(&Field::of::<String>("shape"), RawValue::from_rust(&name)?),
+        )]);
+        if let Some(sensor) = collider_sensor {
+            properties.insert(
+                "collider_sensor",
+                PropertyValue::from_raw(
+                    &Field::of::<bool>("collider_sensor"),
+                    RawValue::from_rust(&sensor)?,
+                ),
+            );
+        }
+        self.create::<PrimitiveNode>(id, parent)?;
+        self.objects.get_mut(&id).unwrap().properties = properties;
+        Ok(())
+    }
+
     fn validate_new_object(
         &self,
         id: ObjectId,

@@ -844,6 +844,7 @@ impl<'registry> engine_scene::Truth<'registry>
 pub fn engine_scene::Truth<'registry>::can_redo(&self) -> bool
 pub fn engine_scene::Truth<'registry>::clear_property(&mut self, engine_scene::ObjectId, &str) -> core::result::Result<(), engine_scene::TruthError>
 pub fn engine_scene::Truth<'registry>::create<T: engine_core::reflection::Reflect>(&mut self, engine_scene::ObjectId, core::option::Option<engine_scene::ObjectId>) -> core::result::Result<(), engine_scene::TruthError>
+pub fn engine_scene::Truth<'registry>::create_primitive(&mut self, engine_scene::ObjectId, core::option::Option<engine_scene::ObjectId>, engine_scene::PrimitiveShape, core::option::Option<bool>) -> core::result::Result<(), engine_scene::TruthError>
 pub fn engine_scene::Truth<'registry>::delete(&mut self, engine_scene::ObjectId) -> core::result::Result<(), engine_scene::TruthError>
 pub fn engine_scene::Truth<'registry>::journal(&self) -> &[engine_scene::JournalEntry]
 pub fn engine_scene::Truth<'registry>::new(&'registry engine_core::reflection::TypeRegistry) -> Self

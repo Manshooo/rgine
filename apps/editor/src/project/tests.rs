@@ -3,6 +3,7 @@ mod subsystems;
 use crate::document::{Document, registry};
 use engine_ecs::Component;
 use engine_scene::CompiledScene;
+use engine_scene::project::ProjectNode;
 
 #[derive(Component, Debug)]
 struct Simulated(f64);

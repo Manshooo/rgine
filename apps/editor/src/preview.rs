@@ -23,8 +23,13 @@ const VERTICAL_FOV: f32 = std::f32::consts::FRAC_PI_3;
 #[derive(Clone, Copy, Component)]
 struct PreviewNode {
     id: ObjectId,
-    pose: Pose,
-    mesh: Option<AssetGuid>,
+    visual: Visual,
+}
+
+#[derive(Clone, Copy)]
+enum Visual {
+    Level(Pose, Option<AssetGuid>),
+    Primitive(engine_scene::PrimitiveShape, Mat4, [f32; 4]),
 }
 
 #[derive(Clone, Copy)]
@@ -218,6 +223,13 @@ impl Preview {
         let mut fallback_index = 0;
         let (resolved, owners) = document.resolved()?;
         let compilation = resolved.compile(|id, object, _| {
+            if crate::primitive::is_primitive(&resolved, object) {
+                let p = crate::primitive::compile(&resolved, id, object)?;
+                return Ok(Some(PreviewNode {
+                    id: *owners.get(&id).unwrap_or(&id),
+                    visual: Visual::Primitive(p.shape, Mat4::from_cols_array_2d(&p.world), p.tint),
+                }));
+            }
             let id = *owners.get(&id).unwrap_or(&id);
             let position = match optional_field::<[f32; 3]>(object, "position")? {
                 Some(position) => Vec3::from_array(position),
@@ -244,7 +256,10 @@ impl Preview {
                     return Ok(None);
                 }
             };
-            Ok(Some(PreviewNode { id, pose, mesh }))
+            Ok(Some(PreviewNode {
+                id,
+                visual: Visual::Level(pose, mesh),
+            }))
         });
         let world = compilation
             .map_err(|error| error.to_string())?
@@ -259,9 +274,21 @@ impl Preview {
             })
             .map_err(|error| error.to_string())?;
         world.query::<&PreviewNode>().for_each(|_, node| {
-            self.poses.insert(node.id, node.pose);
-            let transform = node.pose.matrix();
-            if let Some(guid) = node.mesh {
+            let (transform, mesh, builtin, color, half) = match node.visual {
+                Visual::Level(pose, mesh) => {
+                    self.poses.insert(node.id, pose);
+                    (pose.matrix(), mesh, self.mesh, NODE_COLOR, Vec3::splat(0.5))
+                }
+                Visual::Primitive(shape, matrix, tint) => {
+                    let half = if shape == engine_scene::PrimitiveShape::Plane {
+                        Vec3::new(0.5, 0.0, 0.5)
+                    } else {
+                        Vec3::splat(0.5)
+                    };
+                    (matrix, None, self.meshes.primitive(shape), tint, half)
+                }
+            };
+            if let Some(guid) = mesh {
                 let prop = self.props.entry(guid).or_insert_with(|| {
                     load_prop(document, guid, &mut self.cache_dir, &mut self.meshes)
                         .map_err(|error| format!("mesh {guid}: {error}"))
@@ -283,13 +310,13 @@ impl Preview {
                     Err(error) => self.diagnostics.push((node.id, error.clone())),
                 }
             } else {
-                let cube = Geometry {
+                let geometry = Geometry {
                     object: SceneObject {
-                        mesh: self.mesh,
+                        mesh: builtin,
                         transform: Mat4::IDENTITY,
-                        color: NODE_COLOR,
+                        color,
                     },
-                    bounds: (Vec3::splat(-0.5), Vec3::splat(0.5)),
+                    bounds: (-half, half),
                 };
                 push_geometry(
                     &mut self.geometry,
@@ -298,7 +325,7 @@ impl Preview {
                     &mut self.bounds,
                     node.id,
                     transform,
-                    cube,
+                    geometry,
                 );
             }
         });

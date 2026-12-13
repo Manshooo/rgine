@@ -33,10 +33,22 @@ mod authoring {
     #[derive(Reflect)]
     #[allow(dead_code)]
     pub struct PrimitiveNode {
+        name: String,
+        #[reflect(tooltip = "cube, plane, cylinder or sphere")]
         shape: String,
+        components: crate::project::ProjectComponents,
+        /// Absence means visual only. False creates a solid and true a sensor.
+        #[reflect(
+            display_name = "Collider sensor",
+            tooltip = "Empty removes collision. Use false for a solid or true for a sensor."
+        )]
+        collider_sensor: bool,
+        #[reflect(tooltip = "Parent-local translation (x, y, z).")]
         translation: [f32; 3],
+        #[reflect(tooltip = "Parent-local quaternion (x, y, z, w).")]
         rotation: [f32; 4],
         scale: [f32; 3],
+        #[reflect(tooltip = "Linear tint (r, g, b, a), each channel from 0 to 1.")]
         tint: [f32; 4],
     }
 

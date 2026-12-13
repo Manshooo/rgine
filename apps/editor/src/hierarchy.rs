@@ -20,6 +20,7 @@ use crate::{
 pub(crate) enum Action {
     Systems,
     Section(Section),
+    CreatePrimitive(engine_scene::PrimitiveShape),
     Setting(Setting),
     Tool(&'static str),
     Place(AssetGuid),
@@ -262,6 +263,11 @@ impl<'registry> Hierarchy<'registry> {
         self.notice.clear();
         let selected = self.document.selected;
         match action {
+            Action::CreatePrimitive(shape) => {
+                self.document.add_primitive(shape, false)?;
+                self.panel = None;
+                self.inspector_offset = 0;
+            }
             Action::Systems => self.show_panel(Panel::Systems),
             Action::Section(s) => self.show_panel(Panel::Section(s)),
             Action::Place(guid) => {

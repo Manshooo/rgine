@@ -99,6 +99,58 @@ fn prefab_and_systems_round_trip_through_the_game_snapshot() {
 }
 
 #[test]
+fn primitive_child_preserves_parent_mesh_and_game_fields() {
+    let registry = registry();
+    let dir = fixture();
+    let assets = dir.path().join("assets");
+    fs::write(
+        assets.join("marker.gltf"),
+        include_bytes!("../../../../../crates/asset/tests/fixtures/marker.gltf"),
+    )
+    .unwrap();
+    fs::write(
+        assets.join("marker.bin"),
+        include_bytes!("../../../../../crates/asset/tests/fixtures/marker.bin"),
+    )
+    .unwrap();
+    let mut doc = Document::new(&registry);
+    doc.open(dir.path()).unwrap();
+    let guid = doc.assets.entries(true)[0].0;
+    doc.selected = None;
+    doc.add().unwrap();
+    let id = doc.selected.unwrap();
+    doc.assign_mesh(id, "mesh", Some(guid)).unwrap();
+    doc.update_component(id, 0, None).unwrap();
+    let components = doc.component_values(id).unwrap();
+    doc.add_primitive(engine_scene::PrimitiveShape::Plane, false)
+        .unwrap();
+    let child = doc.selected.unwrap();
+    doc.save(&dir.path().join("level.scene.ron")).unwrap();
+    doc.open(dir.path()).unwrap();
+    let mut preview = crate::preview::Preview::new();
+    assert_eq!(preview.update(&doc, Some([0, 0, 800, 600])), None);
+    assert!(preview.diagnostics.is_empty(), "{:?}", preview.diagnostics);
+    let scene: CompiledScene<PlayNode> = ron::from_str(&doc.snapshot().unwrap()).unwrap();
+    let mut found = 0;
+    scene
+        .instantiate(|_, _, data, _| {
+            if data.id == id.to_string() {
+                assert_eq!(data.mesh, Some(guid.to_string()));
+                assert_eq!(data.components, components);
+                assert!(data.primitive.is_none());
+                found += 1;
+            } else if data.id == child.to_string() {
+                assert!(data.mesh.is_none());
+                assert!(data.primitive.as_ref().unwrap().collider.is_none());
+                found += 1;
+            }
+            Ok::<_, String>(())
+        })
+        .unwrap();
+    assert_eq!(found, 2);
+}
+
+#[test]
 fn cooking_reports_gl_tf_import_failure_and_recovers_after_repair() {
     let registry = registry();
     let dir = fixture();
@@ -171,6 +223,24 @@ fn native_racer_contact_ui_reload_and_frame_capture() {
     let dir = fixture();
     let mut doc = Document::new(&registry);
     doc.open(dir.path()).unwrap();
+    // Exercise the actual editor snapshot reader and both rendering paths
+    // without interfering with the falling marker over the track.
+    use engine_scene::PrimitiveShape::*;
+    for (i, shape) in [Cube, Plane, Cylinder, Sphere].into_iter().enumerate() {
+        for physical in [false, true] {
+            doc.selected = None;
+            doc.add_primitive(shape, physical).unwrap();
+            let id = doc.selected.unwrap();
+            let x = i as f32 * 1.25 - 1.875;
+            let y = if physical { 2.5 } else { 1.25 };
+            doc.edit_field(id, "translation", &format!("({x},{y},-2)"))
+                .unwrap();
+            doc.edit_field(id, "tint", "(0.2,0.7,0.4,1)").unwrap();
+        }
+    }
+    doc.save(&dir.path().join("level.scene.ron")).unwrap();
+    doc.open(dir.path()).unwrap();
+    doc.selected = None;
     let executable = std::env::var_os("RGINE_TEST_PLAY_HOST")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
