@@ -168,13 +168,35 @@ Engine fixtures exercise the public APIs with small reproducible scenarios.
 | [Post-MVP 6. Scene authoring and linked prefabs](https://github.com/Manshooo/rgine/milestone/15) | [#165](https://github.com/Manshooo/rgine/issues/165), [#167](https://github.com/Manshooo/rgine/issues/167), [#168](https://github.com/Manshooo/rgine/issues/168) | Edit one source shared by two placements. Preserve overrides and runtime state, recover after a broken link and load compiled primitives without authoring features. |
 | [Post-MVP 7. Primitive colliders and editor creation](https://github.com/Manshooo/rgine/milestone/16) | [#188](https://github.com/Manshooo/rgine/issues/188), [#189](https://github.com/Manshooo/rgine/issues/189) | Use one collider helper for all four shapes. Check both editor settings, one-step undo and unchanged existing nodes. |
 
-Start with [hierarchy propagation](adr/0037-runtime-transform-hierarchies.md) (#166).
+For multi-part objects, start with [hierarchy propagation](adr/0037-runtime-transform-hierarchies.md) (#166).
 It supplies poses for interpolation (#186), measurement (#187) and
 [authored primitives](adr/0038-authored-primitive-nodes.md) (#167).
 The collider helper (#188) builds on those primitives and feeds the editor preference (#189).
 The source loader (#165) can proceed independently. Both the build and
 [live prefab reload](adr/0039-linked-prefab-game-scene-reload.md) (#168) need its dependency list,
 including missing paths and the GUID index after a failed lookup.
+
+### Painted metal and portable material maps
+
+The first playable Arcanists milestone runs from landing to a product in storage
+after a save and restart. It can use temporary meshes and scalar materials.
+Develop [painted metal support](https://github.com/Manshooo/rgine/milestone/23)
+in parallel. Test the same surface with two wear settings on a rigid UV mesh.
+The game consumes baked maps. Editing the graph, comparing reference images
+and driving an external model belong to an independent authoring tool.
+
+| Order | Engine deliverable | Verification |
+| --- | --- | --- |
+| [#215](https://github.com/Manshooo/rgine/issues/215) | Agree on image roles and a portable asset contract | Review color spaces, channels, mip levels, normal conventions and defaults with a synthetic fixture. |
+| [#216](https://github.com/Manshooo/rgine/issues/216) | Load and validate external material maps | Track all inputs, report the failing map and keep existing scalar materials usable. |
+| [#217](https://github.com/Manshooo/rgine/issues/217) | Sample metallic and roughness per pixel | Check known values and two instances with different maps under classic and supported bindless bindings. |
+| [#218](https://github.com/Manshooo/rgine/issues/218) | Apply tangent-space normals | Compare a neutral map, a tilted normal and mirrored UVs under changing illumination. |
+| [#219](https://github.com/Manshooo/rgine/issues/219) | Run a packaged scene with exported materials | Compare both wear settings from loose files and an archive, with the authoring tool absent. |
+
+The current [glTF importer](../crates/asset/src/gltf_prop.rs) accepts opaque
+materials with scalar factors. [MeshRegistry](../crates/render/src/scene.rs)
+can attach a separate base color texture. Use that path for an early color
+check. Full material acceptance requires the data maps and lighting checks above.
 
 ### Project settings and native backends
 
@@ -203,7 +225,7 @@ The [Arcanists plan](post-mvp-arcanists.md) separates reusable engine features
 from production rules, quests and other game decisions.
 
 The remaining backlog includes broader animation and navigation support,
-advanced audio, material graphs, terrain, networking, iOS, consoles and a marketplace.
+advanced audio, runtime material graphs, terrain, networking, iOS, consoles and a marketplace.
 Script debugger integration depends on acceptance of ADR 0007.
 
 Mod loading is a separate track. It needs asset mount priorities and conflict
