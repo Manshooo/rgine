@@ -113,11 +113,45 @@ cargo test -p engine-app --no-default-features --features primitives --lib scene
   rotation, a non-finite scale and a tint override outside the range.
   Assert that each error names the affected object and property.
 
-Editor viewport integration is tracked in
-[#95](https://github.com/Manshooo/rgine/issues/95). Primitive creation supplies
-visual geometry by default. Games and tools can explicitly call a separate
-function to generate a matching collider from the primitive's shape and
-dimensions. Verify the default and explicit paths for all four shapes.
-The editor may invoke the same function through an off-by-default creation
-preference. [Collider generation](https://github.com/Manshooo/rgine/issues/188)
-and [editor preference](https://github.com/Manshooo/rgine/issues/189).
+## Optional collision geometry
+
+The visual installation path leaves physics untouched. Games and editor
+tools call the same function with the complete local-to-world matrix after
+hierarchy propagation. For example, with engine-physics and engine-scene,
+
+```rust
+use engine_core::glam::Mat4;
+use engine_physics::{Collider, primitive_collider};
+use engine_scene::PrimitiveShape;
+
+fn standalone(shape: PrimitiveShape, world: Mat4) -> Result<Collider, &'static str> {
+    let (data, pose) = primitive_collider(shape, world, false)?;
+    Collider::from_project(data, pose)
+}
+```
+
+Insert the returned component on the entity. For a rigid body created at
+the returned pose, pass PhysicsPose::default() as the collider offset.
+Set the last helper argument to true for a sensor. Dimensions are already
+in world units. Never apply the transform scale a second time.
+
+Let X, Y and Z be the lengths of the three world matrix basis vectors.
+The collider center is the transformed mesh origin in all cases.
+
+| Mesh | Dimensions | Supported scale |
+| --- | --- | --- |
+| Cube | Box half-extents (X/2, Y/2, Z/2) | Independent axes |
+| Plane | Box half-extents (X/2, 0.005, Z/2) | Independent axes. The slab extends 0.005 on each side of the XZ surface regardless of Y scale. |
+| Cylinder | Local Y axis, half-height Y/2, radius X/2 | X and Z must match |
+| Sphere | Radius X/2 | All three must match |
+
+Mirroring preserves these symmetric shapes. Flip one basis vector when
+necessary to recover a proper rotation. The normalized basis must be
+orthogonal within 1e-5 and matching lengths use a relative tolerance of
+1e-5. Rotating under a nonuniform parent can introduce shear. Reject it,
+projective or non-finite matrices, collapsed axes, and half-lengths outside
+the positive normal f32 range before calling Collider::new. Visual-only
+nodes retain the full affine matrix.
+
+The renderer test primitive_colliders_match_mesh_vertices projects every
+mesh vertex into the collider frame for identity and scaled poses.

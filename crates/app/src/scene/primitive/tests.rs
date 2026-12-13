@@ -1,5 +1,6 @@
 use engine_core::glam::{Mat4, Quat, Vec3};
 use engine_ecs::{ChildOf, Component};
+use engine_render::scene::BuiltinMesh;
 use engine_scene::{CompiledScene, PrimitiveShape::*};
 use serde::{Deserialize, Serialize};
 
@@ -39,7 +40,9 @@ fn cooked_placements_extract_shared_geometry_and_game_markers() {
                         .unwrap();
                 }
                 Spawn::Primitive(data) => {
-                    assert!(install_primitive(world, entity, &mut meshes, data))
+                    assert!(install_primitive(world, entity, &mut meshes, data));
+                    assert!(world.get::<engine_physics::Collider>(entity).is_none());
+                    assert!(world.get::<engine_physics::RigidBody>(entity).is_none());
                 }
                 Spawn::Marker(id) => {
                     world.insert(entity, Marker(*id)).unwrap();

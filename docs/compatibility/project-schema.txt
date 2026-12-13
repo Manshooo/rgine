@@ -1,3 +1,15 @@
+crates/scene/src/primitive.rs::PrimitiveShape enum
+crates/scene/src/primitive.rs::PrimitiveShape variant Cube unit
+crates/scene/src/primitive.rs::PrimitiveShape variant Plane unit
+crates/scene/src/primitive.rs::PrimitiveShape variant Cylinder unit
+crates/scene/src/primitive.rs::PrimitiveShape variant Sphere unit
+crates/scene/src/primitive.rs::PrimitiveSpawn struct
+crates/scene/src/primitive.rs::PrimitiveSpawn named
+crates/scene/src/primitive.rs::PrimitiveSpawn field shape: PrimitiveShape
+crates/scene/src/primitive.rs::PrimitiveSpawn field translation: [f32 ; 3]
+crates/scene/src/primitive.rs::PrimitiveSpawn field rotation: [f32 ; 4]
+crates/scene/src/primitive.rs::PrimitiveSpawn field scale: [f32 ; 3]
+crates/scene/src/primitive.rs::PrimitiveSpawn field tint: [f32 ; 4]
 crates/asset/src/lib.rs::Sidecar struct  # [serde (deny_unknown_fields)]
 crates/asset/src/lib.rs::Sidecar named
 crates/asset/src/lib.rs::Sidecar field schema_version: u32
@@ -137,3 +149,11 @@ crates/scene/src/project.rs::BoxCollider struct  # [serde (deny_unknown_fields)]
 crates/scene/src/project.rs::BoxCollider named
 crates/scene/src/project.rs::BoxCollider field half_extents: [f32 ; 3]
 crates/scene/src/project.rs::BoxCollider field sensor: bool
+crates/scene/src/project.rs::ProjectCollider struct  # [serde (deny_unknown_fields)]
+crates/scene/src/project.rs::ProjectCollider named
+crates/scene/src/project.rs::ProjectCollider field geometry: ColliderGeometry
+crates/scene/src/project.rs::ProjectCollider field sensor: bool
+crates/scene/src/project.rs::ColliderGeometry enum
+crates/scene/src/project.rs::ColliderGeometry variant Box {field half_extents: [f32 ; 3]}
+crates/scene/src/project.rs::ColliderGeometry variant Sphere {field radius: f32}
+crates/scene/src/project.rs::ColliderGeometry variant CylinderY {field half_height: f32, field radius: f32}

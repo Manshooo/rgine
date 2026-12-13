@@ -39,6 +39,11 @@ impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::ColliderShape
 impl core::panic::unwind_safe::UnwindSafe for engine_physics::ColliderShape
 pub struct engine_physics::Collider
 impl engine_physics::Collider
+pub fn engine_physics::Collider::from_project(engine_scene::project::ProjectCollider, engine_physics::PhysicsPose) -> core::result::Result<Self, &'static str>
+pub fn engine_physics::Collider::is_sensor(&self) -> bool
+pub fn engine_physics::Collider::pose(&self) -> engine_physics::PhysicsPose
+pub fn engine_physics::Collider::shape(&self) -> engine_physics::ColliderShape
+impl engine_physics::Collider
 pub fn engine_physics::Collider::new(engine_physics::ColliderShape, engine_physics::PhysicsPose, bool) -> Self
 pub fn engine_physics::Collider::with_restitution(self, f32) -> Self
 impl core::clone::Clone for engine_physics::Collider
@@ -181,4 +186,6 @@ impl core::marker::Unpin for engine_physics::RigidBody
 impl core::marker::UnsafeUnpin for engine_physics::RigidBody
 impl core::panic::unwind_safe::RefUnwindSafe for engine_physics::RigidBody
 impl core::panic::unwind_safe::UnwindSafe for engine_physics::RigidBody
+pub const engine_physics::PLANE_THICKNESS: f32
 pub const engine_physics::VERSION: &str
+pub fn engine_physics::primitive_collider(engine_scene::primitive::PrimitiveShape, glam::f32::sse2::mat4::Mat4, bool) -> core::result::Result<(engine_scene::project::ProjectCollider, engine_physics::PhysicsPose), &'static str>

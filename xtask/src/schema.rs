@@ -6,6 +6,10 @@ use quote::ToTokens;
 use syn::{Attribute, Field, Fields, Type, visit::Visit};
 
 const SOURCES: &[(&str, &[&str])] = &[
+    (
+        "crates/scene/src/primitive.rs",
+        &["PrimitiveShape", "PrimitiveSpawn"],
+    ),
     ("crates/asset/src/lib.rs", &["Sidecar"]),
     ("crates/asset/src/package_rules.rs", &["PackageRules"]),
     (
@@ -55,6 +59,8 @@ const SOURCES: &[(&str, &[&str])] = &[
             "MaterialSettings",
             "Body",
             "BoxCollider",
+            "ProjectCollider",
+            "ColliderGeometry",
         ],
     ),
 ];

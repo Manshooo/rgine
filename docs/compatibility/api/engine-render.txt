@@ -945,6 +945,7 @@ pub struct engine_render::scene::MeshRegistry
 impl engine_render::scene::MeshRegistry
 pub fn engine_render::scene::MeshRegistry::builtin(&mut self, engine_render::scene::BuiltinMesh) -> engine_render::scene::MeshKey
 pub fn engine_render::scene::MeshRegistry::insert(&mut self, engine_render::scene::Mesh) -> engine_render::scene::MeshKey
+pub fn engine_render::scene::MeshRegistry::primitive(&mut self, engine_scene::primitive::PrimitiveShape) -> engine_render::scene::MeshKey
 pub fn engine_render::scene::MeshRegistry::register_prop(&mut self, &engine_asset::gltf_prop::Prop) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>
 pub fn engine_render::scene::MeshRegistry::register_textured_prop(&mut self, &engine_asset::gltf_prop::Prop, engine_asset::ktx2::Texture) -> std::io::error::Result<alloc::vec::Vec<engine_render::scene::SceneObject>>
 pub fn engine_render::scene::MeshRegistry::set_specular_environment(&mut self, core::option::Option<engine_render::resources::SpecularEnvironment>)

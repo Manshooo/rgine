@@ -1,6 +1,5 @@
 use engine_ecs::{Entity, World};
-use engine_render::scene::BuiltinMesh;
-use engine_scene::{PrimitiveShape, PrimitiveSpawn};
+use engine_scene::PrimitiveSpawn;
 
 use super::{LocalTransform, MeshRegistry, Renderable};
 
@@ -9,12 +8,6 @@ pub fn primitive_components(
     meshes: &mut MeshRegistry,
     data: &PrimitiveSpawn,
 ) -> (LocalTransform, Renderable) {
-    let shape = match data.shape {
-        PrimitiveShape::Cube => BuiltinMesh::Cube,
-        PrimitiveShape::Plane => BuiltinMesh::Plane,
-        PrimitiveShape::Cylinder => BuiltinMesh::Cylinder,
-        PrimitiveShape::Sphere => BuiltinMesh::Sphere,
-    };
     (
         LocalTransform {
             translation: data.translation.into(),
@@ -22,7 +15,7 @@ pub fn primitive_components(
             scale: data.scale.into(),
         },
         Renderable {
-            mesh: meshes.builtin(shape),
+            mesh: meshes.primitive(data.shape),
             color: data.tint,
         },
     )

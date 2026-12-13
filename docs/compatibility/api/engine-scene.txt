@@ -18,6 +18,33 @@ impl core::marker::Unpin for engine_scene::project::Body
 impl core::marker::UnsafeUnpin for engine_scene::project::Body
 impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::Body
 impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::Body
+pub enum engine_scene::project::ColliderGeometry
+pub engine_scene::project::ColliderGeometry::Box
+pub engine_scene::project::ColliderGeometry::Box::half_extents: [f32; 3]
+pub engine_scene::project::ColliderGeometry::CylinderY
+pub engine_scene::project::ColliderGeometry::CylinderY::half_height: f32
+pub engine_scene::project::ColliderGeometry::CylinderY::radius: f32
+pub engine_scene::project::ColliderGeometry::Sphere
+pub engine_scene::project::ColliderGeometry::Sphere::radius: f32
+impl core::clone::Clone for engine_scene::project::ColliderGeometry
+pub fn engine_scene::project::ColliderGeometry::clone(&self) -> engine_scene::project::ColliderGeometry
+impl core::cmp::PartialEq for engine_scene::project::ColliderGeometry
+pub fn engine_scene::project::ColliderGeometry::eq(&self, &engine_scene::project::ColliderGeometry) -> bool
+impl core::fmt::Debug for engine_scene::project::ColliderGeometry
+pub fn engine_scene::project::ColliderGeometry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_scene::project::ColliderGeometry
+impl core::marker::StructuralPartialEq for engine_scene::project::ColliderGeometry
+impl serde_core::ser::Serialize for engine_scene::project::ColliderGeometry
+pub fn engine_scene::project::ColliderGeometry::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::ColliderGeometry
+pub fn engine_scene::project::ColliderGeometry::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::ColliderGeometry
+impl core::marker::Send for engine_scene::project::ColliderGeometry
+impl core::marker::Sync for engine_scene::project::ColliderGeometry
+impl core::marker::Unpin for engine_scene::project::ColliderGeometry
+impl core::marker::UnsafeUnpin for engine_scene::project::ColliderGeometry
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::ColliderGeometry
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::ColliderGeometry
 pub enum engine_scene::project::ProjectValue
 pub engine_scene::project::ProjectValue::Bool(bool)
 pub engine_scene::project::ProjectValue::Number(f64)
@@ -43,6 +70,8 @@ impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::ProjectValu
 pub struct engine_scene::project::BoxCollider
 pub engine_scene::project::BoxCollider::half_extents: [f32; 3]
 pub engine_scene::project::BoxCollider::sensor: bool
+impl core::convert::From<&engine_scene::project::BoxCollider> for engine_scene::project::ProjectCollider
+pub fn engine_scene::project::ProjectCollider::from(&engine_scene::project::BoxCollider) -> Self
 impl core::fmt::Debug for engine_scene::project::BoxCollider
 pub fn engine_scene::project::BoxCollider::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl serde_core::ser::Serialize for engine_scene::project::BoxCollider
@@ -131,6 +160,30 @@ impl core::marker::Unpin for engine_scene::project::NodeSystems
 impl core::marker::UnsafeUnpin for engine_scene::project::NodeSystems
 impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::NodeSystems
 impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::NodeSystems
+pub struct engine_scene::project::ProjectCollider
+pub engine_scene::project::ProjectCollider::geometry: engine_scene::project::ColliderGeometry
+pub engine_scene::project::ProjectCollider::sensor: bool
+impl core::clone::Clone for engine_scene::project::ProjectCollider
+pub fn engine_scene::project::ProjectCollider::clone(&self) -> engine_scene::project::ProjectCollider
+impl core::cmp::PartialEq for engine_scene::project::ProjectCollider
+pub fn engine_scene::project::ProjectCollider::eq(&self, &engine_scene::project::ProjectCollider) -> bool
+impl core::convert::From<&engine_scene::project::BoxCollider> for engine_scene::project::ProjectCollider
+pub fn engine_scene::project::ProjectCollider::from(&engine_scene::project::BoxCollider) -> Self
+impl core::fmt::Debug for engine_scene::project::ProjectCollider
+pub fn engine_scene::project::ProjectCollider::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for engine_scene::project::ProjectCollider
+impl core::marker::StructuralPartialEq for engine_scene::project::ProjectCollider
+impl serde_core::ser::Serialize for engine_scene::project::ProjectCollider
+pub fn engine_scene::project::ProjectCollider::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for engine_scene::project::ProjectCollider
+pub fn engine_scene::project::ProjectCollider::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for engine_scene::project::ProjectCollider
+impl core::marker::Send for engine_scene::project::ProjectCollider
+impl core::marker::Sync for engine_scene::project::ProjectCollider
+impl core::marker::Unpin for engine_scene::project::ProjectCollider
+impl core::marker::UnsafeUnpin for engine_scene::project::ProjectCollider
+impl core::panic::unwind_safe::RefUnwindSafe for engine_scene::project::ProjectCollider
+impl core::panic::unwind_safe::UnwindSafe for engine_scene::project::ProjectCollider
 pub struct engine_scene::project::ProjectNode
 pub engine_scene::project::ProjectNode::components: engine_scene::project::ProjectComponents
 pub engine_scene::project::ProjectNode::id: alloc::string::String

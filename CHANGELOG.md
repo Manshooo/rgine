@@ -7,6 +7,7 @@ Entries are written in the pull request that makes the change, under `Unreleased
 ## [Unreleased]
 
 ### Added
+- Games and tools can derive validated box, sphere and Y-cylinder colliders from authored primitive world matrices. Visual installation remains independent of physics (#188).
 - Systems can queue a spatial handoff with `Commands::edit` and `scene::reparent`. `KeepWorld` preserves the mesh transform and camera orientation using earlier queued edits, and rejects a collapsed ancestor of the new parent (#222).
 - Linked game scenes share a tracked source loader across builds and hot reload. Rejected edits identify the source node and placement. Cooked scenes can mix game data with four built-in primitive shapes (#165, #167, #168, #223).
 - [Runtime hierarchies](docs/adr/0037-runtime-transform-hierarchies.md) publish world poses from parent-relative transforms. Meshes and cameras interpolate between fixed updates, and an optional damped camera follows a target at display cadence (#166, #186, #187, #169).

@@ -27,6 +27,32 @@ pub struct ProjectNode {
     pub systems: NodeSystems,
 }
 
+/// Final dimensions in world units. Never multiply by the node scale again.
+#[derive(Debug, Copy, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectCollider {
+    pub geometry: ColliderGeometry,
+    pub sensor: bool,
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Serialize, Deserialize)]
+pub enum ColliderGeometry {
+    Box { half_extents: [f32; 3] },
+    Sphere { radius: f32 },
+    CylinderY { half_height: f32, radius: f32 },
+}
+
+impl From<&BoxCollider> for ProjectCollider {
+    fn from(value: &BoxCollider) -> Self {
+        Self {
+            geometry: ColliderGeometry::Box {
+                half_extents: value.half_extents,
+            },
+            sensor: value.sensor,
+        }
+    }
+}
+
 /// Optional built-in settings. Older scenes and project-specific hosts can omit them.
 #[derive(Default, Debug, Serialize, Deserialize)]
 pub struct NodeSystems {
