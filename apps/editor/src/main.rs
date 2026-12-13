@@ -18,6 +18,7 @@ mod hierarchy;
 mod inspector;
 mod iteration;
 mod preview;
+mod primitive;
 mod project;
 mod systems;
 mod view;

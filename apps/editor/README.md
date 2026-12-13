@@ -99,7 +99,7 @@ its project directory. New level retains the open project's registry.
 Play first runs `editor.tools["build"]` when configured. It then runs the
 configured executable in the project directory, passing its
 arguments followed by the absolute path of a temporary RON snapshot.
-A native game reads `engine_scene::CompiledScene<engine_scene::project::ProjectNode>`
+A native game reads `engine_scene::CompiledScene<engine_scene::project::PlayNode>`
 with the authoring feature disabled and instantiates its own world. Use an
 executable path relative to the manifest or an absolute path. For custom
 Cargo target directories update the sample executable path accordingly.
@@ -112,6 +112,22 @@ See [ADR 0047](../../docs/adr/0047-standalone-play.md).
 See the [capability map and migration notes](CAPABILITIES.md) and
 [project contract](../../docs/adr/0041-project-editor-contract.md).
 
+## Create a primitive
+
+Select a parent or clear the hierarchy selection to create a root.
+Open **Systems → Create primitive** and choose Cube, Plane, Cylinder or Sphere.
+The new node is selected. One Undo removes the whole node and Redo restores
+the same ID. Edit local translation, XYZW quaternion, scale and linear RGBA
+tint in the inspector. Clear the selection to see the tint without the
+orange selection highlight. Save and reopen the scene normally.
+
+The editor writes an explicit shape on each rgine.primitive node. A missing
+or unknown shape reports the node ID in preview and Play. The editor
+composes local poses up to the nearest world-space level node. Play receives
+the resolved matrix and tint in PlayNode.primitive. Custom game components
+and glTF mesh references on existing nodes keep their own data.
+See the [primitive contract](../../docs/adr/0038-authored-primitive-nodes.md).
+
 ## Author and run subsystems
 
 Select a node and open **Systems**. The rendering and physics panels offer
@@ -120,7 +136,7 @@ and CSS. Input accepts a physical key name such as `KeyE`. Clearing a
 setting removes it from the node. Node edits use the scene's Undo history.
 The samples use one active camera, one directional light and one binding
 for their Advance action. Custom Play hosts read the optional settings
-from `ProjectNode::systems` and install their own systems.
+from `PlayNode::systems` and install their own systems.
 
 The racer's Asset Browser includes a dynamic track marker prefab and a WAV
 clip. Click the prefab to instantiate it under the selected parent, or clear

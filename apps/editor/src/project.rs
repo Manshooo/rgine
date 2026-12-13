@@ -1,7 +1,7 @@
 use crate::{assets::MeshAsset, gizmo::Scale};
 use engine_scene::{
     Truth, TruthObject,
-    project::{ProjectComponents, ProjectFields, ProjectNode, ProjectValue},
+    project::{PlayNode, ProjectComponents, ProjectFields, ProjectValue},
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
@@ -122,12 +122,24 @@ impl Project {
                             .or_insert_with(|| default.clone());
                     }
                 }
-                Ok::<_, String>(ProjectNode {
+                let primitive = crate::primitive::is_primitive(truth, node)
+                    .then(|| crate::primitive::compile(truth, id, node))
+                    .transpose()?;
+                Ok::<_, String>(PlayNode {
                     id: id.to_string(),
                     name: read(node, "name")?,
                     position: read(node, "position")?,
-                    rotation: read(node, "rotation")?,
-                    scale: read::<Scale>(node, "scale")?.map(|s| s.0),
+                    rotation: if primitive.is_none() {
+                        read(node, "rotation")?
+                    } else {
+                        None
+                    },
+                    scale: if primitive.is_none() {
+                        read::<Scale>(node, "scale")?.map(|s| s.0)
+                    } else {
+                        None
+                    },
+                    primitive,
                     mesh: read::<MeshAsset>(node, "mesh")?.map(|s| s.0.to_string()),
                     components,
                     systems: crate::systems::compile(node, assets)?,

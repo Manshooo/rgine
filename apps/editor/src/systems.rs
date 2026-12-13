@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Section {
+    Primitives,
     Rendering,
     Physics,
     Interface,
@@ -19,7 +20,8 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [(Self, &'static str); 8] = [
+    pub const ALL: [(Self, &'static str); 9] = [
+        (Self::Primitives, "Create primitive"),
         (Self::Rendering, "Rendering"),
         (Self::Physics, "Physics"),
         (Self::Interface, "Game UI"),

@@ -63,6 +63,14 @@ pub fn registry() -> TypeRegistry {
         .insert_metadata(SceneTypeName("rgine.level_node"));
     register_fields(&mut registry);
     engine_scene::register_prefabs(&mut registry);
+    engine_scene::register_primitives(&mut registry);
+    register_ron::<[f32; 4]>(&mut registry, |values| {
+        values
+            .iter()
+            .all(|v| v.is_finite())
+            .then_some(())
+            .ok_or("Enter four finite numbers.")
+    });
     crate::systems::register(&mut registry);
     register_ron::<MeshAsset>(&mut registry, |_| Ok(()));
     register_ron::<Scale>(&mut registry, |scale| {
@@ -157,7 +165,9 @@ impl<'registry> Document<'registry> {
         let editor = field_editor(self.truth.registry(), field)
             .ok_or_else(|| format!("No editor is registered for {}.", field.type_name))?;
         let before = self.truth.journal().len();
-        if crate::systems::Section::default_input(name).is_some() && input.is_empty() {
+        if (crate::systems::Section::default_input(name).is_some() || name == "collider_sensor")
+            && input.is_empty()
+        {
             self.truth
                 .clear_property(id, name)
                 .map_err(|e| e.to_string())?;
@@ -395,6 +405,26 @@ impl<'registry> Document<'registry> {
         Ok(())
     }
 
+    pub fn add_primitive(
+        &mut self,
+        shape: engine_scene::PrimitiveShape,
+        colliders: bool,
+    ) -> Result<(), String> {
+        if colliders {
+            let (resolved, _) = self.resolved()?;
+            let world = crate::primitive::parent_matrix(&resolved, self.selected)?;
+            engine_physics::primitive_collider(shape, world, false)?;
+        }
+        let id = ObjectId::new_v4();
+        let before = self.truth.journal().len();
+        self.truth
+            .create_primitive(id, self.selected, shape, colliders.then_some(false))
+            .map_err(|e| e.to_string())?;
+        self.selected = Some(id);
+        self.finish_edit(before);
+        Ok(())
+    }
+
     pub fn add(&mut self) -> Result<(), TruthError> {
         let id = ObjectId::new_v4();
         let before = self.truth.journal().len();
@@ -416,6 +446,13 @@ impl<'registry> Document<'registry> {
             .object(id)
             .and_then(|object| object.property("name"))
             .and_then(|value| value.read().ok())
+            .or_else(|| {
+                self.truth
+                    .object(id)?
+                    .property("shape")?
+                    .read::<String>()
+                    .ok()
+            })
             .unwrap_or_else(|| "Node".to_owned())
     }
 
