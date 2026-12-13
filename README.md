@@ -1,77 +1,57 @@
 # rgine
 
-Модульный 3D-движок на Rust с ECS-архитектурой. Поддержка 2D ограничена игровым UI: HUD, меню и экранными элементами управления.
+rgine — модульный 3D-движок на Rust для Windows, Linux, macOS и Android.
+Игру можно запустить из редактора, собрать через CLI или проверить без окна и GPU.
+Для 2D доступны экранные интерфейсы, меню и сенсорное управление.
 
-## Цели MVP
+Завершены этапы MVP 0–7 и первые четыре этапа разработки движка для
+[Arcanists](https://github.com/Manshooo/arcanists). В [Windows-сборке с двумя колониями](docs/adr/0053-orbital-transitions.md#packaged-acceptance-run)
+проверены перелёт между планетами, работа дальней колонии и восстановление
+игры из сохранения. В [ближайших планах](docs/ROADMAP.md#scenes-and-presentation)
+иерархия трансформаций в ECS, обновление связанных префабов в запущенной
+игре и создание коллайдеров для примитивов в редакторе.
 
-- headless runtime;
-- собственный archetype ECS;
-- `wgpu` + Render Graph;
-- `winit` и Windows/Linux/macOS/Android;
-- Rapier через `PhysicsBackend`;
-- GUID-based asset pipeline;
-- RON scenes/prefabs + migrations;
-- редактор сцен с иерархией объектов и инспектором свойств;
-- [декларативный игровой UI с веб-подобной вёрсткой](docs/ROADMAP.md#game-ui);
-- launcher;
-- CLI-first workflow;
-- тестовый 3D platformer.
+[Состояние проекта](PROJECT_STATUS.md) · [План разработки](docs/ROADMAP.md#engine-development-after-01) · [Вехи на GitHub](https://github.com/Manshooo/rgine/milestones) · [История изменений](CHANGELOG.md)
 
-## Требования для сборки
+## Быстрый старт
 
-- Установите Rust и Cargo с помощью rustup. Проект использует канал `stable`. [Установка rustup](https://rustup.rs/)
-- Для сборки под Windows с тулчейном MSVC установите Visual Studio Build Tools. В Visual Studio Installer выберите **Desktop development with C++** и проверьте, что выбраны компоненты **MSVC x64/x86 build tools** и **Windows SDK**. [Инструкция по настройке MSVC для Rust](https://rust-lang.github.io/rustup/devel/installation/windows-msvc.html)
+### Из исходников
 
-## Первый запуск
+Установите [Rust и Cargo через rustup](https://rustup.rs/). Репозиторий использует
+канал `stable`. Для Windows с MSVC установите Visual Studio Build Tools с набором
+**Desktop development with C++**, компонентами **MSVC x64/x86 build tools** и
+**Windows SDK**. [Настройка MSVC для Rust](https://rust-lang.github.io/rustup/devel/installation/windows-msvc.html).
 
-```bash
-cargo check --workspace
-cargo test --workspace
-```
-
-Пустое окно можно открыть командой:
-
-```bash
-cargo run -p engine-app --example empty_window
-```
-
-После закрытия окна приложение завершится.
-
-Пример `clear_window` выводит цветной кадр через `wgpu` и Render Graph.
-
-```bash
-cargo run --locked -p engine-app --example clear_window
-```
-
-Откроется окно с синей заливкой. Измените его размер, чтобы проверить перерисовку.
-
-Пример с процедурными 3D-мешами запускается отдельно.
-
-```bash
-cargo run --locked -p engine-app --example procedural_scene
-```
-
-Стрелки вращают камеру вокруг сцены, **W** и **S** меняют расстояние, а **Пробел** добавляет или убирает куб. При изменении размера окна камера обновляет пропорции кадра.
-
-Воспроизведение ввода можно проверить без окна.
-
-```bash
-cargo test --locked -p engine-app --test input_replay
-```
-
-Тест записывает ввод по шагам симуляции, сериализует запись в JSON и воспроизводит её на заново собранной симуляции. Затем он сравнивает итоговое состояние ECS.
-
-## Тестовый 3D-платформер
+Из корня репозитория запустите готовый [3D-платформер](templates/platformer-3d/README.md).
 
 ```sh
 cargo run --locked -p platformer-3d
 ```
 
-**A/D** или стрелки двигают персонажа, **Пробел** отвечает за прыжок, **Esc** открывает меню паузы. Соберите четыре монеты и коснитесь фиолетового чекпоинта. [Управление и тесты платформера](templates/platformer-3d/README.md).
+**A/D** или стрелки двигают персонажа, **Пробел** отвечает за прыжок, **Esc**
+открывает паузу. Соберите четыре монеты и коснитесь фиолетового чекпоинта.
+После падения персонаж вернётся к нему с собранными монетами.
 
-## Новый проект из шаблона
+### Из Windows x64 SDK
 
-Запустите из корня rgine. Команда создаст проект в соседней папке `my-platformer`, если её ещё нет.
+Если у вас есть [архив SDK из сборки-кандидата](docs/phase-7-windows-candidate.md),
+распакуйте его и откройте `bin/engine-launcher.exe`. Выберите **New project → 3D Platformer**,
+укажите новую папку за пределами SDK и нажмите **Play** в редакторе.
+Лаунчер и редактор входят в архив. Для сборки и упаковки игры нужны Rust, Cargo
+и инструменты MSVC. [Работа с установленным SDK](apps/launcher/README.md#use-an-installed-sdk).
+
+## Создание проекта из исходников
+
+Соберите [редактор](apps/editor/README.md) вместе с [лаунчером](apps/launcher/README.md)
+и выберите шаблон **Empty Project** или **3D Platformer**. Лаунчер запомнит
+каталог проекта и откроет его `project.ron` в редакторе.
+
+```sh
+cargo build --locked -p engine-launcher -p engine-editor
+cargo run --locked -p engine-launcher -- new --engine .
+```
+
+Через CLI можно создать проект в соседней папке `my-platformer` и сразу запустить его.
 
 ```sh
 cargo run --locked -p engine-cli -- new platformer-3d ../my-platformer --engine .
@@ -79,14 +59,54 @@ cd ../my-platformer
 cargo run
 ```
 
-Проект содержит исходники игры, сцены, ресурсы и `project.ron`. Параметр `--engine` задаёт путь к рабочей копии rgine. Cargo использует движок по этому пути при сборке игры для настольной платформы. Первый запуск создаёт собственный `Cargo.lock` проекта.
+Параметр `--engine .` привязывает проект к текущей рабочей копии rgine.
+Первый запуск создаёт собственный `Cargo.lock`. Для пустой сцены замените
+`platformer-3d` на `empty` и откройте созданный `project.ron` в редакторе.
 
-Команда `engine-cli new empty ../my-game --engine .` создаёт проект с пустой сценой для редактора. [Лаунчер](apps/launcher/README.md) предлагает оба шаблона при создании проекта.
+## Возможности движка
+
+- **Симуляция.** Собственная архетипная ECS, фиксированный шаг, игровые часы,
+  запись и воспроизведение ввода, физика Rapier и интерполяция движения.
+- **Графика.** PBR на `wgpu`, граф рендеринга, инстансинг, отражения от окружения,
+  анимация отдельных частей glTF-моделей и смена планов камеры.
+- **Сцены и ресурсы.** Идентификаторы GUID, сцены и префабы в RON, миграции,
+  компиляция сцен для игры и обновление ресурсов во время разработки.
+- **Интерфейс и звук.** [Разметка XML](docs/game-ui-layout.md),
+  [стили CSS](docs/game-ui-styles.md), действия ввода и звук через Kira.
+- **Миры и сохранения.** Подвижные системы отсчёта, [планетарные сетки и навигация](docs/adr/0052-planet-surfaces.md),
+  [фоновая симуляция регионов и сохранение состояния](docs/adr/0051-region-simulation-and-checkpoints.md).
+- **Инструменты.** Иерархия сцены, инспектор, манипуляторы, отмена и повтор операций,
+  запуск игры отдельным процессом, [профилировщик кадров](docs/frame-profiler.md)
+  и [упаковка игры](docs/phase-6-package-verification.md).
+
+## Примеры и проверки
+
+Следующие команды выполняются из корня rgine.
+
+```sh
+cargo run --locked -p engine-app --example procedural_scene
+```
+
+Стрелки вращают камеру, **W/S** меняют расстояние, **Пробел** добавляет или
+убирает куб. Добавьте `-- --reflections` в конец команды, чтобы сравнить
+отражения на гладких и шероховатых поверхностях.
+
+Для проверки окна без сцены используйте пример `empty_window`, для проверки
+вывода кадра через `wgpu` — `clear_window`.
+
+```sh
+cargo test --locked -p engine-app --test input_replay
+cargo test --locked -p orbital-fixture
+```
+
+Первая команда проверяет воспроизведение записанного ввода и итоговое состояние ECS.
+Вторая запускает тесты анимации, камеры, паузы и восстановления двух колоний без окна.
+[Сборка и тестирование всего проекта](docs/CONTRIBUTING.md#before-submitting-changes) · [Архитектура](docs/ARCHITECTURE.md).
 
 ## Текстуры KTX2 для glTF
 
 Пример применяет KTX2 как карту базового цвета ко всем примитивам статической
-glTF-модели. Модель предоставляет координаты `TEXCOORD_0` и множители цвета:
+glTF-модели. Модель предоставляет координаты `TEXCOORD_0` и множители цвета.
 
 ```sh
 cargo run --locked -p engine-app --example gltf_prop -- crates/asset/tests/fixtures/textured-quad.gltf crates/asset/tests/fixtures/mip-colors.ktx2
@@ -125,9 +145,9 @@ Remove-Item Env:RGINE_FORCE_CLASSIC
 
 ## Лицензия
 
-Двойная лицензия, на выбор пользователя:
+Можно выбрать одну из двух лицензий.
 
-- Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE));
+- Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
 - MIT ([LICENSE-MIT](LICENSE-MIT)).
 
 `SPDX: MIT OR Apache-2.0`. Вклад в проект принимается на тех же условиях, без отдельного соглашения.
