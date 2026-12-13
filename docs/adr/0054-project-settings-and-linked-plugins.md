@@ -1,6 +1,6 @@
 # ADR 0054. Project settings and linked plugins
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 - Issue: [#226](https://github.com/Manshooo/rgine/issues/226)
 - Builds on [ADR 0045](0045-engine-extension-points.md) and [ADR 0048](0048-installed-sdk.md)
